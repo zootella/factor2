@@ -1,0 +1,41 @@
+{
+	"name": "icarus",
+	"description": "TDD runner for library functions",
+	"license": "GPL-3.0-only",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/zootella/factor2.git"
+	},
+	"main": "index.js",
+	"scripts": {
+		"icarus": "vite",
+		"build": "vite build",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"@supabase/supabase-js": "^2.95.3",
+		"@uppy/aws-s3": "^5.1.0",
+		"@uppy/core": "^5.2.0",
+		"@uppy/dashboard": "^5.1.1",
+		"@wagmi/connectors": "^7.1.6",
+		"@wagmi/core": "^3.3.2",
+		"@walletconnect/ethereum-provider": "^2.23.8",
+		"credit-card-type": "^10.1.2",
+		"h3": "^1.15.5",
+		"is-mobile": "^5.0.0",
+		"libphonenumber-js": "^1.12.36",
+		"ofetch": "^1.5.1",
+		"qrcode": "^1.5.4",
+		"viem": "^2.45.1",
+		"zod": "^4.3.6"
+	},
+	"devDependencies": {
+		"@vitejs/plugin-vue": "^5.2.4",
+		"vite": "^6.4.1",
+		"vue": "^3.5.27",
+		"vue-router": "^4.6.4"
+	}
+}

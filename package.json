@@ -1,0 +1,27 @@
+{
+	"name": "factor2",
+	"description": "Coding web2+3 serverless and JAMstack with Vue, Cloudflare, and Lambda",
+	"license": "GPL-3.0-only",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/zootella/factor2.git"
+	},
+	"scripts": {
+		"test": "node test.js",
+		"seal": "node seal.js && node test.js"
+	},
+	"dependencies": {
+		"icarus": "workspace:*"
+	},
+	"packageManager": "pnpm@10.28.2",
+	"devDependencies": {
+		"@electric-sql/pglite": "^0.3.15",
+		"fast-glob": "^3.3.3",
+		"nanoid": "^5.1.6",
+		"@scure/bip39": "^1.6.0",
+		"otpauth": "^9.5.0"
+	}
+}
