@@ -2,24 +2,23 @@
 import {//from ergo
 Time, textToTick, Tag, checkTag, isTag, checkHash,
 encryptData, decryptData, checkString, checkInt, checkInt0, checkInt1,
-isInt1,
+isInt1, cutAfterLast, Data, randomBetween, checkSameText, sameText,
+hashText, deindent, checkText, isText,
 } from '@zootella/ergo'
 import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
 inSeconds,
-say, look, defined, checkSameText, sameText,
-Data, encryptSymmetric, hashText,
+say, look, defined,
+encryptSymmetric,
 makePlain, makeObject, makeText, isPlain, checkPlain,
-randomBetween,
-safefill, deindent, cutAfterLast,
+safefill,
 random32,
 } from './core.js'
 import {//from level0
 Now, sayDate, sayStamp, isExpired,
 log, logTo, noop, test, ok, toss,
-isText, checkText,
 toStringOrBlank,
 parseKeyFile, parseKeyBlock, lookupKey, listAllKeyValues,
 sameIgnoringCase, sameIgnoringTrailingSlash,

@@ -3,6 +3,8 @@ import {//from ergo
 Time, Tag, checkTag, isTag, prefix_alphabet, otpGenerate,
 hash_size, checkHash, decryptData, hmacSha256, totp_constants, checkTotpSecret,
 checkTotpCode, checkString, isString, checkInt, checkInt0, checkInt1,
+Data, otpPrefix, sameText, hashText, totpEnroll, totpValidate,
+totpGenerate, deindent, checkText, isText, textToInt,
 } from '@zootella/ergo'
 import {//from wrapper
 wrapper,
@@ -11,18 +13,14 @@ import {//from core
 inSeconds,
 say, look, defined,
 checkTagOrBlank,
-Data, sameText,
-checkHashOrBlank, hashText, hashObject, given,
-totpEnroll, totpValidate, totpGenerate,
-otpPrefix,
+checkHashOrBlank, hashObject, given,
 makePlain, makeObject, makeText, checkPlain,
-safefill, deindent,
+safefill,
 random32,
 } from './core.js'
 import {//from level0
 Now, sayDate, sayStamp,
 log, logTo, noop, test, ok, toss,
-textToInt, isText, checkText,
 roundDown,
 isInSimulationMode, ageNow,
 } from './level0.js'

@@ -247,11 +247,9 @@ log, addLogSink, logTo,
 sameObject, sameArray,
 enterSimulationMode, isInSimulationMode, ageNow,
 
-checkText, isText,
 toBoolean, toStringOrBlank,
-intToText, textToInt,
 
-mulberryData, cutRandomWords,
+cutRandomWords,
 
 tickToDay, dayToTick,
 sayTimePage, sayWhenPage, sayWhenFeed,
@@ -274,22 +272,17 @@ demoted to become npm's @zootella/core: simple ergonomic cipherpunk primitives w
 export {
 
 inSeconds,
-cut, cutLast, cutAfterLast,
-safefill, deindent,
+safefill,
 
-Bin, Data, checkSizeStartEnd,
-dataToQuoted, quotedToData,
-Outline, textToOutline, dataToOutline,
+checkSizeStartEnd,
 
 checkTagOrBlank, isTagOrBlank,
-randomBetweenLight, randomBetween, otpPrefix,
-hashText, hashObject, random32,
-passwordStrength, passwordCycles, passwordHash, password_iterations_per_cycle,
+randomBetweenLight,
+hashObject, random32,
+passwordStrength, passwordCycles, password_iterations_per_cycle,
 encryptSymmetric,
 rsaEncrypt, rsaDecrypt,
-totpEnroll, totpValidate, totpGenerate,
 
-checkSameText, sameText,
 fraction, exponent, int, big,
 defined, given,
 squareEncode, squareDecode, checkSquare,
@@ -297,8 +290,7 @@ correctLength,
 say, look,
 makePlain, makeObject, makeText, checkPlain, isPlain,
 
-sayPlural, sayHugeInteger, saySize4, sayNumber4,
-hashFile, hashStream,
+sayPlural, sayHugeInteger, sayNumber4,
 
 liveBox,
 
@@ -311,20 +303,31 @@ export {
 
 Size, Time, month_names,
 tickToText, textToTick,
-base62ToInt, intToBase62,
+cut, cutLast, cutAfterLast,
+deindent,
+
+Bin, Data,
+base62ToInt, intToBase62, dataToQuoted, quotedToData,
+Outline, textToOutline, dataToOutline,
 
 tag_length, Tag, checkTag, isTag,
-prefix_alphabet, otpGenerate,
-hash_size, hash_length, checkHash, isHash, sha256,
-passwordBits,
+randomBetween, prefix_alphabet, otpPrefix, otpGenerate,
+hash_size, hash_length, checkHash, isHash, sha256, hashText,
+passwordBits, passwordHash,
 encryptData, decryptData,
 hmacSha1, hmacSha256,
 curveMakeSigningKeys, curveSign, curveVerify, curveMakeAgreementKeys, curveDerive,
-totp_constants, checkTotpSecret, isTotpSecret, checkTotpCode, isTotpCode, totpIdentifier,
-hash_protocol,
+totp_constants, checkTotpSecret, isTotpSecret, checkTotpCode, isTotpCode,
+totpEnroll, totpIdentifier, totpValidate, totpGenerate,
+checkSameText, sameText,
 
-checkString, isString,
+saySize4,
+hash_protocol, hashFile, hashStream,
+
+checkString, isString, checkText, isText,
 checkInt, isInt, checkInt0, isInt0, checkInt1, isInt1,
+intToText, textToInt,
 checkNumerals, isNumerals, takeNumerals,
+mulberryData,
 
 } from '@zootella/ergo'

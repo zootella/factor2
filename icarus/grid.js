@@ -3,13 +3,14 @@
 //only the monorepo root's test.js imports this file; the icarus barrel, site, and net23 have no knowledge of it, so test closures never ride in a production bundle or the lambda artifact
 
 import {//from ergo
-Time, Tag, totp_constants,
+Time, Tag, totp_constants, Data, hashText, totpGenerate,
+isText,
 } from '@zootella/ergo'
 import {
-Data, defined, hashText, hashObject, makeObject, makeText, random32, totpGenerate,
+defined, hashObject, makeObject, makeText, random32,
 } from './core.js'
 import {
-Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode, ok, runTests, isText,
+Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode, ok, runTests,
 } from './level0.js'
 import {
 Limit, validateEmail, validateEmailOrPhone, pgliteDynamicImport,

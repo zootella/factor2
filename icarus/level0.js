@@ -1,19 +1,17 @@
 
 import {//from ergo
 Size, Time, month_names, isString, checkInt, checkInt0,
-checkInt1, isInt0,
+checkInt1, cut2, Data, randomBetween, checkText,
+isText, textToInt,
 } from '@zootella/ergo'
 import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
 inSeconds,
-cut2,
 say, look, defined, given,
 int, big,
-Data, randomBetween,
 makePlain,
-checkSame,
 } from './core.js'
 
 //level0 functions work anywhere javascript does (well, current browsers and node20+), and without any module imports!
@@ -245,101 +243,12 @@ test(() => {
 
 
 
-//       _               _    
-//   ___| |__   ___  ___| | __
-//  / __| '_ \ / _ \/ __| |/ /
-// | (__| | | |  __/ (__|   < 
-//  \___|_| |_|\___|\___|_|\_\
-//                            
-
-//five fundamental types, checked at runtime by type and value together: a string, text, and three ranges of integer
-//each has a pair: is* answers true or false, and check* throws on false, for when a wrong value means a bug above
-//every check* returns the value it was given, to check and use it in one place; never test that return, as checkInt0(0) is 0
-
-//🆗 ergo ok: ergo trims by Unicode's list, which differs at two characters; our own values hold neither, and a person's text ending in one is malformed; checkText and isText, in the art below
-/*************************************************************************/
-/*                                                                       */
-/*                                  (`-.                                 */
-/*                                   \  `                                */
-/*      /)         ,   '--.           \    `                             */
-/*     //     , '          \/          \   `   `                         */
-/*    //    ,'              ./         /\    \>- `   ,----------.        */
-/*   ( \  ,'    .-.-._        /      ,' /\    \   . `            `.      */
-/*    \ \'     /.--. .)       ./   ,'  /  \     .      `           `.    */
-/*     \     -{/    \ .)        / /   / ,' \       `     `-----.     \   */
-/*     <\      )     ).:)       ./   /,' ,' \        `.  /\)    `.    \  */
-/*      >^,  //     /..:)       /   //--'    \         `(         )    ) */
-/*       | ,'/     /. .:)      /   (/         \          \       /    /  */
-/*       ( |(_    (...::)     (                \       .-.\     /   ,'   */
-/*       (O| /     \:.::)                      /\    ,'   \)   /  ,'     */
-/*        \|/      /`.:::)                   ,/  \  /         (  /       */
-/*                /  /`,.:)                ,'/    )/           \ \       */
-/*              ,' ,'.'  `:>-._._________,<;'    (/            (,'       */
-/*            ,'  /  |     `^-^--^--^-^-^-'                              */
-/*  .--------'   /   |                                                   */
-/* (       .----'    |   *************************************************/
-/*  \ <`.  \         |   */
-/*   \ \ `. \        |   */  // Make sure s is text: a string that isn't blank,
-/*    \ \  `.`.      |   */  // with no whitespace at the start or the end
-/*     \ \   `.`.    |   */  export function checkText(s) {
-/*      \ \    `.`.  |   */    if (!isText(s)) toss('type', {s})
-/*       \ \     `.`.|   */    return s//pass the text through
-/*        \ \      `.`.  */  }
-/*         \ \     ,^-'  */  export function isText(s) {
-/*          \ \    |     */    return (
-/*           `.`.  |     */      typeof s == 'string' &&
-/*              .`.|     */      s != '' &&
-/*               `._>    */      s.trim() == s
-/*                       */    )
-/*       g o o d w i n   */  }
-/*                       */  test(() => {
-/*************************/    ok(isText('a'))
-	ok(isText('a b'))//whitespace inside is part of the text
-	ok(isText('a  b\tc\nd'))//of any kind and amount
-
-	ok(!isText())//nothing
-	ok(!isText(5))//not a string
-	ok(!isText(''))//blank
-	ok(!isText(' '))//only whitespace
-	ok(!isText('\t\r\n'))
-
-	ok(!isText(' a'))//whitespace at the start
-	ok(!isText('a '))//or at the end
-	ok(!isText('a\n'))//a trailing newline counts, the one a line read from a file often carries
-	ok(!isText('\ta'))
-	ok(!isText('a\u00a0'))//a no-break space, which trim() takes off like any other
-	ok(!isText('\ufeffa'))//and a byte order mark, invisible at the start of text exported from some programs
-
-	ok(isText('a') === true)//the answers are real booleans
-	ok(isText('') === false)
-	ok(checkText('a') == 'a')//passes the value through
-})
 
 //use when you don't just need if truthy, you really need the type boolean
 export function toBoolean(r) { return r ? true : false }
 //use like toStringOrBlank(something?.deeper?.maybe) to get the string there or blank--always returns a string!
 export function toStringOrBlank(r) { return isString(r) ? r : '' }//only turns missing into blank; what the string holds is for the caller's next check
 
-//🆗 ergo ok: ergo's takes no minimum; no call here leans on ours, since dayToTick checks its own numbers and the hit counter is never negative; these two
-export function intToText(i, m = 0) { return _intToText(i, m, true) }//default minimum zero, or pass custom minimum like 1 or -1
-export function textToInt(s, m = 0) { return _textToInt(s, m, true) }
-function _intToText(i, m, trip) {//true to check conversion in a round trip
-	checkInt(i); checkInt(m); if (i < m) toss('bounds', {i, m})//check minimum, starting with given number
-	let s = i+''//convert
-	if (trip) checkSame(i, _textToInt(s, m, false))//check round trip
-	return s
-}
-function _textToInt(s, m, trip) {
-	let i = parseInt(s, 10)//convert, specify radix of base10
-	if (trip) checkSame(s, _intToText(i, m, false))//check round trip
-	checkInt(i); checkInt(m); if (i < m) toss('bounds', {i, m})//check minimum, now that we have the number
-	return i
-}
-test(() => {
-	ok(textToInt('-1', -1) == -1)
-	ok(textToInt('0') == 0)
-	ok(textToInt('1') == 1)
-})
 
 
 
@@ -400,27 +309,6 @@ test(() => {
 
 
 
-
-//given an integer seed like 12345 and a byte size, make random-looking but deterministic and repeatable data
-//🆗 ergo ok: ergo's bytes differ past about 19 megabytes; that reaches only a switched-off test's six pinned hashes of larger files
-export function mulberryData({seed, size}) {
-	if (!isInt0(seed) || seed > 0xFFFFFFFF) toss('bounds', {seed})//the generator's state is 32 bits, so a seed is too
-	checkInt0(size)
-	function rng() {//Mulberry32 is a well-known small PRNG by Tommy Ettinger from 2018
-		seed += 0x6D2B79F5
-		let t = seed
-		t = Math.imul(t ^ t >>> 15, t | 1)
-		t ^= t + Math.imul(t ^ t >>> 7, t | 61)
-		return (t ^ t >>> 14) >>> 0
-	}
-	const a = new Uint8Array(size)
-	let v = 0
-	for (let i = 0; i < size; i++) {
-		if (i % 4 === 0) v = rng()//generate a new 32-bit value every 4 bytes
-		a[i] = (v >>> ((i % 4) * 8)) & 0xFF//extract the appropriate byte from the 32-bit value
-	}
-	return Data({array: a})
-}
 
 //split a long string of characters into words so it wraps nicely, none longer than max
 export function cutRandomWords(s, min, max) {

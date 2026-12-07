@@ -2,8 +2,9 @@
 import {//from ergo
 Size, Time, month_names, tag_length, Tag, checkTag,
 isTag, hash_size, hash_length, isHash, sha256, isString,
-checkInt, checkInt0, isInt, isInt0, isInt1, checkNumerals,
-takeNumerals,
+checkInt, checkInt0, isInt, isInt0, isInt1,
+takeNumerals, cut, Bin, Data, randomBetween, hashText,
+totpValidate, deindent, checkText, isText, mulberryData, isLuhn,
 } from '@zootella/ergo'
 import {//from wrapper
 wrapper,
@@ -12,20 +13,16 @@ import {//from core
 inSeconds,
 say, look, defined,
 checkTagOrBlank, isTagOrBlank,
-Bin, Data, checkSizeStartEnd, randomBetween,
-cut,
+checkSizeStartEnd,
 fraction, exponent, int, big,
-hashText, isHashOrBlank, given,
+isHashOrBlank, given,
 makePlain, makeObject, makeText, isPlain,
-totpValidate,
-safefill, deindent,
+safefill,
 } from './core.js'
 import {//from level0
 Now, sayDate, sayStamp,
-noop, test, ok, toss, isText,
+noop, test, ok, toss,
 log,
-checkText,
-mulberryData,
 commas,
 } from './level0.js'
 
@@ -950,33 +947,6 @@ test(() => {
 	b(`4111 1111 1111 1111\n`, '4111 1111 1111 1111', '4111111111111111')
 	b('3782 822463 10005',  '3782 822463 10005', '378282246310005')
 	b('3782 8224 6310 005', '3782 822463 10005', '378282246310005')
-})
-
-//🆗 ergo ok: ergo's answers false for text that isn't numerals, where ours throws; its one caller passes only numerals
-function isLuhn(s) {
-	checkNumerals(s)//make sure s is one or more numerals
-	const digits = s.split('').reverse().map(d => Number(d))//turn s like "12345" into [5, 4, 3, 2, 1]
-	let sum = 0
-	for (let i = 0; i < digits.length; i++) {
-		let digit = digits[i]
-		if (i % 2 === 1) {//for the inner stripe color digits
-			digit = digit * 2//double
-			if (digit > 9) digit -= 9//if there are two digits like 12 sum them like 3
-		}
-		sum += digit
-	}
-	return sum % 10 == 0//if ends with a 0 Hans Peter Luhn says looks good
-}
-test(() => {
-	ok(isLuhn('0'))//single zero passes
-	ok(isLuhn('79927398713'))//classic test vector
-	ok(isLuhn('4539578763621486'))//valid visa
-	ok(isLuhn('5555555555554444'))//mastercard
-	ok(isLuhn('378282246310005'))//don't leave home without it
-
-	ok(!isLuhn('79927398714'))//classic vector with bad check digit
-	ok(!isLuhn('4539578763621487'))//visa with last digit off
-	ok(!isLuhn('1234567812345678'))//random 16-digit fails
 })
 
 //      _       _          __              _     _            _   _ _         
