@@ -17,7 +17,7 @@ safefill,
 } from './core.js'
 import {//from level0
 Now, sayStamp, isExpired,
-log, logTo, noop, test, ok, toss,
+log, logTo, noop, test, toss,
 toStringOrBlank,
 parseKeyFile, parseKeyBlock, lookupKey, listAllKeyValues,
 sameIgnoringCase, sameIgnoringTrailingSlash,
@@ -436,23 +436,6 @@ return task//the task object is the response body to the POST
 
 Everything else is custom: .hits, .user, .cycles, .envelope, .otps, .lives, whatever the handler needs to communicate back. The task is just a bag of results shaped for its caller, as our convention for the response body from an api call.
 */
-test(() => {
-	let task = {success: true}//valid simple minimal and used lots of places
-	if (task.success) ok(true)//returned as the response body, here's how you check it in the caller
-
-	task = {outcome: 'WrongPassword.'}//didn't set success true
-	ok(!task.success)//caller can still check for it
-	ok(task.outcome == 'WrongPassword.')//and sort the unhappy path trail we're on, and choose where to go from here
-	//none of this involves an exception; we reserve those for truly exceptional cases, user malice and staff mistake, not chaos user
-
-	let t = Now()//sometimes you may want to record how long something took
-	//do something that maybe takes some time...
-	task.duration = Now() - t//here's the pattern to use to do that
-
-	try {//let's say you're calling a third party api, either their code in our bundle, or HTTP out to their endpoint
-		ok(true)//who knows what can happen in here
-	} catch (e) { task.error = e }//instead of letting their mistake blow up our page, catch and pin the Error object they made
-})
 
 //   __      _       _     
 //  / _| ___| |_ ___| |__  
@@ -997,18 +980,6 @@ export function headerGet(headers, name) {
 	Object.keys(headers).forEach(header => { if (sameIgnoringCase(header, name)) v = headers[header] })
 	return v
 }
-test(() => {
-	let o = {name: 'value1', Name: 'value2'}//javascript property names are unique case sensitive, so case insensitive collisions like this are possible!
-	ok(o.name == 'value1' && o.Name == 'value2')
-
-	ok(0 == headerCount({},                                                'Origin'))
-	ok(1 == headerCount({'origin': 'o1'},                                  'Origin'))
-	ok(2 == headerCount({'referer': 'r1', 'origin': 'o1', 'Origin': 'o2'}, 'Origin'))
-
-	ok(null === headerGet({'referer': 'r1'}, 'Origin'))
-	ok('o1' == headerGet({'origin': 'o1'},   'Origin'))
-	ok('o1' == headerGet({'ORIGIN': 'o1'},   'Origin'))
-})
 
 export function headerGetOne(headers, name) {
 	if (!headers)                     toss('no headers',    {headers, name})
@@ -1030,7 +1001,7 @@ function headerOrigin({headers}) {
 	//workerEvent.req.url should be useful, but it's just the route, like "/api/something", which is the part we don't need!
 	//the lambda door assembles its origin from the same two headers, which a function url sets the same way
 }
-function headerGeography({headers}) {//where cloudflare placed the request's ip, from the headers it adds: country always, and city, region, and postal when it knows them; a key cloudflare didn't send stays absent, and without cloudflare the object is {}
+export function headerGeography({headers}) {//where cloudflare placed the request's ip, from the headers it adds: country always, and city, region, and postal when it knows them; a key cloudflare didn't send stays absent, and without cloudflare the object is {}
 	let geography = {}
 	let country = headerGetOne(headers, 'cf-ipcountry');   if (country) geography.country = country
 	let city    = headerGetOne(headers, 'cf-ipcity');      if (city)    geography.city    = city
@@ -1038,21 +1009,11 @@ function headerGeography({headers}) {//where cloudflare placed the request's ip,
 	let postal  = headerGetOne(headers, 'cf-postal-code'); if (postal)  geography.postal  = postal
 	return geography
 }
-test(() => {
-	ok(makeText(headerGeography({headers: {host: 'localhost:3000'}})) == '{}')//no cloudflare, no geography
-	let g = headerGeography({headers: {host: 'cold3.cc', 'cf-ipcountry': 'US', 'cf-ipcity': 'Akron', 'cf-region-code': 'OH', 'cf-postal-code': '44301'}})
-	ok(g.country == 'US' && g.city == 'Akron' && g.region == 'OH' && g.postal == '44301')
-	ok(!('city' in headerGeography({headers: {host: 'cold3.cc', 'cf-ipcountry': 'US'}})))//only the country, when that's all cloudflare knew
-})
-function headerBrowser({headers}) {//the browser's account of itself from the headers: its user-agent string, or {} on the rare request that sends none
+export function headerBrowser({headers}) {//the browser's account of itself from the headers: its user-agent string, or {} on the rare request that sends none
 	let browser = {}
 	let agent = headerGetOne(headers, 'user-agent'); if (agent) browser.agent = agent
 	return browser
 }
-test(() => {
-	ok(headerBrowser({headers: {host: 'cold3.cc', 'user-agent': 'Mozilla/5.0'}}).agent == 'Mozilla/5.0')
-	ok(makeText(headerBrowser({headers: {host: 'cold3.cc'}})) == '{}')//no agent header, no claim
-})
 
 /*
 CORS
@@ -1149,6 +1110,7 @@ export async function awaitDoorPromises(door) {//takes door just to log it
 	}
 	return results
 }
+//🔧 demonstration: waiting for door promises
 noop(async () => {//a demonstration of waiting for door promises, success and fail, fast and slow
 
 	//change between 1 and 10 seconds, and with and without failing door promises, to see different behaviors working
@@ -1192,6 +1154,7 @@ noop(async () => {//a demonstration of waiting for door promises, success and fa
 	let results = await awaitDoorPromises()//returns when all are done, or the timeout happened first
 	log(look(results))
 })
+//🔧 demonstration: a promise race
 noop(() => {//first, a demonstration of a promise race
 	let p1 = new Promise((resolve, reject) => { setTimeout(() => { resolve('quick success')  }, 1*Time.second) })
 	let p2 = new Promise((resolve, reject) => { setTimeout(() => { reject('gave up waiting') }, 2*Time.second) })
@@ -1294,42 +1257,6 @@ export function brownieAdd(letter, note) {//add this note alongside this user's 
 	brownieCheck(note)
 	letter.notes.push(note)
 }
-test(() => {//the helpers above, walked with two housemates sharing one letter
-	let alice = Tag(), bob = Tag()
-	let letter = {notes: []}
-
-	brownieSet(letter, {type: 'Totp.', expiration: Now() + Time.minute, userTag: alice, secret: 's1'})
-	brownieSet(letter, {type: 'Totp.', expiration: Now() + Time.minute, userTag: bob, secret: 's2'})//housemates' notes coexist
-	ok(letter.notes.length == 2)
-	ok(brownieGet(letter, 'Totp.', alice).secret == 's1')//find answers each owner their own
-	ok(brownieGet(letter, 'Totp.', bob).secret == 's2')
-
-	brownieSet(letter, {type: 'Totp.', expiration: Now() + Time.minute, userTag: alice, secret: 's3'})//set replaces the same owner's note of the same type
-	ok(letter.notes.length == 2)
-	ok(brownieGet(letter, 'Totp.', alice).secret == 's3')
-
-	brownieRemove(letter, 'Totp.', alice)
-	ok(!brownieGet(letter, 'Totp.', alice))//hers is gone
-	ok(brownieGet(letter, 'Totp.', bob).secret == 's2')//his rides on
-	brownieRemove(letter, 'Totp.', alice)//dropping again is a harmless no-op
-	ok(letter.notes.length == 1)
-
-	//multiplicity types use add and the plural find: alice holds two email challenges at once, beside her housemate's phone challenge
-	brownieAdd(letter, {type: 'Email.', expiration: Now() + Time.minute, userTag: alice, tag: 't1'})
-	brownieAdd(letter, {type: 'Email.', expiration: Now() + Time.minute, userTag: alice, tag: 't2'})
-	brownieAdd(letter, {type: 'Phone.', expiration: Now() + Time.minute, userTag: bob, tag: 't3'})
-	ok(brownieGetAll(letter, 'Email.', alice).length == 2)//both of hers, in the order she added them
-	ok(brownieGetAll(letter, 'Email.', alice)[0].tag == 't1')
-	ok(brownieGetAll(letter, 'Email.', bob).length == 0)//none of his are email
-	ok(brownieGetAll(letter, 'Phone.', bob).length == 1)
-
-	let tossed
-	tossed = false; try { brownieSet(letter, {type: 'Totp.', userTag: bob}) } catch (e) { tossed = true }
-	ok(tossed)//a note without its positive integer expiration is refused at the write
-	ok(brownieGet(letter, 'Totp.', bob).secret == 's2')//and set validates before it drops, so the malformed replacement didn't remove his good note
-	tossed = false; try { brownieAdd(letter, {type: 'Email.', userTag: alice, tag: 't4'}) } catch (e) { tossed = true }
-	ok(tossed)//add trips the same wires
-})
 
 
 
@@ -1873,7 +1800,7 @@ function checkQueryFillRows(rows) {
 function checkQueryTitle(title) {//make sure the given title looks ok as a table name or column title
 	if (!isQueryTitle(title)) toss('check title', {title})
 }
-function checkQueryRow(row) {//check a row like {"name_text": "bob", "hits": 789}
+export function checkQueryRow(row) {//check a row like {"name_text": "bob", "hits": 789}
 	for (let [title, cell] of Object.entries(row)) checkQueryCell(title, cell)
 }
 function checkQueryCells(cells) {//check filter cells for the helpers that take them, where a plain-object value holds json path filters
@@ -1888,17 +1815,10 @@ function checkQueryCells(cells) {//check filter cells for the helpers that take 
 	}
 }
 function checkQueryPathKey(key) { if (!isQueryPathKey(key)) toss('check path', {key}) }
-function isQueryPathKey(key) {//a path key is a bare word in javascript property style, like provider or browserHash
+export function isQueryPathKey(key) {//a path key is a bare word in javascript property style, like provider or browserHash
 	return typeof key == 'string' && key.length > 0 && key.length <= 63 && /^[A-Za-z][A-Za-z0-9]*$/.test(key)
 }
-test(() => {
-	ok(isQueryPathKey('provider'))
-	ok(isQueryPathKey('browserHash'))
-	ok(!isQueryPathKey('some_json'))//underscores are for column titles, never path keys
-	ok(!isQueryPathKey('4score'))//must start with a letter
-	ok(!isQueryPathKey(''))
-})
-function checkQueryCell(title, cell){//in a column with the given title, check the value in a cell
+export function checkQueryCell(title, cell){//in a column with the given title, check the value in a cell
 	if (!isQueryTitle(title)) toss('check title', {title, cell})
 	let type = _type(title)
 	if      (type == 'tag')  checkTag(cell)
@@ -1907,65 +1827,15 @@ function checkQueryCell(title, cell){//in a column with the given title, check t
 	else if (type == 'json') checkPlain(cell)//a json cell is exactly a plain object of plain data, which core knows how to recognize
 	else                     checkInt(cell)//a cell with no type suffix holds an integer, and negative ones are fine here, unlike a count
 }
-function _type(s) {//from a column title like "name_type", clip out "type"
+export function _type(s) {//from a column title like "name_type", clip out "type"
 	let i = s.lastIndexOf('_')
 	return i == -1 ? s : s.slice(i + 1)//return whole thing if not found
 }
 
 //this simple and nearby function keeps us safe from making a bad query
-function isQueryTitle(s) {//table names and column titles are like "some_name_text"
+export function isQueryTitle(s) {//table names and column titles are like "some_name_text"
 	return (
 		typeof s == 'string' && s.length > 0 && s.length <= 63 &&//PostgreSQL table and column names must fit in 63 bytes
 		/^[a-z](?:[a-z0-9_]*[a-z0-9])?$/.test(s))//lowercase, can have numerals but not start with one, can have underscores but not start or end with one
 }
-test(() => {
-	checkQueryRow({
-		'name_text': 'bob',
-		'optional_text': '',
-		'count': 7,
-		'some_tag': 'yz5OjTi1aeD4YnEM47gUD',
-		'some_hash': 'VNTDBXDMLKBBT7YICWOHGYE2DKIM7HND55KNAMXXFOWUYAK6CXJQ',
-		'preference': -1,
-		'settings_json': {sound: true, volume: 7},
-	})
-})
-test(() => {
-	checkQueryCell('browser_tag', '5WWs2JIIZQZ6UFJj2bHH2')
-	checkQueryCell('password_hash', '2KJNI2IKXJPFHUGIUZRAB4AN7WD4OJUY7OWUGGYB3CQ75AD4MBNQ')
-	checkQueryCell('name_text', 'bob')//because column title ends "_text" cell value must be a string
-	checkQueryCell('name_text', '')//blank is ok
-	checkQueryCell('count', 7)//without a type suffix in the title, the cell must hold an integer
-	checkQueryCell('geography_json', {country: 'US'})//because column title ends "_json" cell value must be a plain object
-	checkQueryCell('json', {})//a column can be titled just json, the way a column can be titled just hash; blank is the empty object
-})
-test(() => {
-	ok(_type('name_text') == 'text')
-	ok(_type('other') == 'other')
-	ok(_type('longer_name_hash') == 'hash')
-	ok(_type('browser_json') == 'json')
-	ok(_type('json') == 'json')//no underscore returns the whole title, which is how bare json and bare hash columns resolve
-})
-test(() => {
-
-	//table names and column titles are like "name" or "some_longer_name"
-	ok(isQueryTitle('name'))
-	ok(isQueryTitle('some_longer_name'))
-	//titles can't be blank, or have spaces or even uppercase letters, by our convention
-	ok(!isQueryTitle(''))
-	ok(!isQueryTitle('has space'))
-	ok(!isQueryTitle('Title_Case'))
-	//underscores are fine
-	ok(isQueryTitle('a'))
-	ok(isQueryTitle('a_b'))
-	ok(isQueryTitle('a__b'))
-	//except not at the start or end
-	ok(!isQueryTitle('_'))
-	ok(!isQueryTitle('a_'))
-	ok(!isQueryTitle('_b'))
-	//digits are fine, but not at the start
-	ok(isQueryTitle('name2_text'))
-	ok(isQueryTitle('a2'))
-	ok(!isQueryTitle('2b'))
-	ok(!isQueryTitle('2'))
-})
 

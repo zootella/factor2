@@ -1,7 +1,7 @@
 
 import {//from ergo
 Time, Tag, checkTag, isTag, prefix_alphabet, otpGenerate,
-hash_size, checkHash, decryptData, hmacSha256, totp_constants, checkTotpSecret,
+checkHash, decryptData, hmacSha256, totp_constants, checkTotpSecret,
 checkTotpCode, checkString, isString, checkInt, checkInt0, checkInt1,
 Data, otpPrefix, sameText, hashText, totpEnroll, totpValidate,
 totpGenerate, deindent, checkText, isText, textToInt,
@@ -18,7 +18,7 @@ safefill,
 } from './core.js'
 import {//from level0
 Now, sayStamp,
-log, logTo, noop, test, ok, toss,
+log, logTo, noop, toss,
 roundDown,
 isInSimulationMode, ageNow,
 } from './level0.js'
@@ -94,21 +94,12 @@ note the uri encoding that turns / into %2F and = into %3D; path and hash can ha
 export async function vhsSign(path, expiration) {
 	return await _vhsSign(Data({base16: Key('vhs, secret')}), path, Now(), expiration, Tag())
 }
-async function _vhsSign(secret, path, now, expiration, seed) {//so we've factored out this core for testing, below
+export async function _vhsSign(secret, path, now, expiration, seed) {//so we've factored out this core for testing, below
 	let message = `path=${encodeURIComponent(path)}&tick=${now+expiration}&seed=${seed}`
 	let hash = await hmacSha256(secret, Data({text: message}))
 	let query = `${message}&hash=${encodeURIComponent(hash.base64())}`
 	return query
 }
-test(async () => {
-	let secret = Data({base16: '8d64b043e91a4e08e492ae37b8ac96bdb89877865b9dbcbe7789766216854f90'})//example test secret
-	ok(secret.size() == hash_size)
-	let path = '/folder1/folder2/'
-	let now = 1733858021895
-	let expiration = 2*Time.hour
-	let seed = 'LsX2IlDdSRQ5ioFccXBOL'
-	ok(await _vhsSign(secret, path, now, expiration, seed) == 'path=%2Ffolder1%2Ffolder2%2F&tick=1733865221895&seed=LsX2IlDdSRQ5ioFccXBOL&hash=tZt6CmoGaTrPCQeIpAfwmhKUn4rfpCpS9AmMx4GY2Js%3D')
-})
 
 
 
@@ -1149,10 +1140,6 @@ export async function credentialGet({userTag}) {//get all the credential informa
 }
 export function isEvent(event) { return event == 'Challenged.' || event == 'Proven.' }//true for the two stages a credential row can be in, a flow in flight or a credential held, and nothing else
 export function checkEvent(event) { if (!isEvent(event)) toss('check', {event}); return event }
-test(() => {
-	ok(isEvent('Challenged.') && isEvent('Proven.'))
-	ok(!isEvent('Mentioned.') && !isEvent('Validated.') && !isEvent('proven.') && !isEvent('') && !isEvent(4))//a mention is a ledger row, never a credential row
-})
 
 //every credential_table row matching cells, newest first: the read every credential function starts from, and the grid tests read through it too
 export async function credentialRows(cells) { return await queryGet('credential_table', cells) }

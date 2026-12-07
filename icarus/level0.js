@@ -1,7 +1,7 @@
 
 import {//from ergo
-Size, Time, month_names, isString, checkInt, checkInt0,
-checkInt1, cut2, Data, randomBetween, checkText,
+Time, month_names, isString, checkInt, checkInt0,
+checkInt1, cut2, randomBetween, checkText,
 isText, textToInt,
 sayTick,
 } from '@zootella/ergo'
@@ -193,22 +193,6 @@ export function sameArray(a1, a2) {
 	}
 	return true
 }
-test(() => {
-	ok(sameObject({a:5, b:7}, {a:5, b:7}))
-	ok(!sameObject({a:5, b:7}, {a:5, b:8}))//different value
-	ok(!sameObject({a:5, b:7}, {a:5}))//missing key
-
-	ok(!sameObject({a:5, b:7}, {a:5, b:undefined}))
-	ok(!sameObject({a:5, b:undefined}, {a:5, b:7}))
-
-	//ok, here's the corner case sameObject can't do, but to be really fast we're ok with that
-	ok(!sameObject({a:5, corner:9}, {a:5, b:undefined}))//correct
-	ok(sameObject({a:5, b:undefined}, {a:5, corner:9}))//incorrect, absent b in o2 matches undefined value in o1
-
-	ok(sameArray([2, 4, 6, 8], [2, 4, 6, 8]))
-	ok(!sameArray([2, 4, 6, 8], [2, 4, 7, 8]))//different value
-	ok(!sameArray([2, 4, 6, 8], [2, 4, 6]))//different length
-})
 
 
 
@@ -241,20 +225,6 @@ export function isExpired(t) {//false if t is in the future, true if t is in the
 	checkInt1(t)
 	return t < Now()
 }
-test(() => {
-	ok(!isExpired(Now() + Time.second))
-	ok(isExpired(Now() - Time.second))//normal use
-
-	if (false) {//manually confirm these all throw
-		let o = {}
-		ok(isExpired(o?.expiration))
-		ok(isExpired())
-		ok(isExpired(undefined))
-		ok(isExpired(null))
-		ok(isExpired(false))//different kinds of not there
-		ok(isExpired(true))
-	}
-})
 
 
 
@@ -305,13 +275,6 @@ export function cutRandomWords(s, min, max) {
 	}
 	return words.join(' ')
 }
-noop(() => {
-	let l = randomBetween(10, Size.kb)
-	let s = Data({random: l}).base62()
-	let w = cutRandomWords(s, 10, 20)
-	log(w)
-	ok(w.replaceAll(' ', '') == s)//round trip, remove spaces and confirm we get the original back
-})
 
 
 
@@ -353,29 +316,6 @@ export function dayToTick(s) {//read a day like "2025apr11" back to the tick tha
 	let day = textToInt(s.slice(7)); checkInt1(day); if (day > 31) toss('data', {s})
 	return Date.UTC(year, month-1, day)//returns a tick count
 }
-test(() => {
-	let t1 = 1744387476267//tick within a day
-	let t2 = 1744329600000//tick at the start of that day
-	let s = '2025apr11'
-	ok(sayTick(t1, 'YYYYmmmD') == s)
-	ok(sayTick(t2, 'YYYYmmmD') == s)
-	ok(dayToTick(s) == t2)
-})
-noop(() => {
-	const durationSeconds = 4
-	const spanYears = 30
-	let checks = 0
-	let now = Now()
-	function f() {
-		let t1 = randomBetween(now-(spanYears*Time.year), now)
-		let s1 = sayTick(t1, 'YYYYmmmD')
-		let t2 = dayToTick(s1)
-		let s2 = sayTick(t2, 'YYYYmmmD')
-		ok(s1 == s2)
-	}
-	while (Now() < now + (durationSeconds*Time.second)) { f(); checks++ }
-	log(`round tripped ${checks} random dates spanning the past ${spanYears} years in ${durationSeconds} seconds`)
-})
 
 //      _       _          __                                     
 //   __| | __ _| |_ ___   / _| ___  _ __   _ __   __ _  __ _  ___ 
@@ -429,6 +369,7 @@ export function sayWhenFeed(t, n) {//takes a tick in the past, and the tick righ
 	else if (t2.year == n2.year) { return `${t2.month} ${t2.day}` }//same year
 	else { return `${t2.year} ${t2.month} ${t2.day}` }//last year or earlier
 }
+//🔧 demonstration: one moment said every way we say a time
 noop(() => {
 	let t = Now()
 		log(`
@@ -537,41 +478,6 @@ export function lookupKey(list, search) {//look up the value in list from search
 }
 export function listAllKeyValues(list) { return list.map(([k, v]) => v) }//make an array of just the values
 
-test(() => {
-let contents = `
-here's an example key file
-a comment is just a line that *doesn't* begin with double equals!
-
-== key1               == value1
-== key1, key2         == value2
-== key1, public, page == value3
-== key4, public, page == value4`
-
-	let blocks = parseKeyFile(contents)
-	ok(blocks.publicBlock.includes('value3') && blocks.publicBlock.includes('value4'))
-	ok(blocks.secretBlock.includes('value1') && blocks.secretBlock.includes('value2'))
-	ok(!blocks.publicBlock.includes('value1'))
-	ok(!blocks.publicBlock.includes('value2'))//important to make sure can't leak!
-})
-test(() => {
-let contents = `
-== tag1               == value1
-== tag2, tag3         == value2
-== tag4, public, page == value4
-== with space, tag2   == value5`
-
-	let blocks = parseKeyFile(contents)
-	let list = parseKeyBlock(blocks.publicBlock+blocks.secretBlock)//fine to just add blocks together because they always end \n
-
-	ok(lookupKey(list, 'tag1')       == 'value1')//basic use
-	ok(lookupKey(list, 'tag2, tag3') == 'value2')//two tags, both required, order doesn't matter
-	ok(lookupKey(list, 'tag3, tag2') == 'value2')
-	ok(lookupKey(list, 'tag2, with space') == 'value5')//tags can have spaces, note order still doesn't matter
-
-	ok(!lookupKey(list, 'tag2'))//not found because must specify all identifying tags
-	ok(!lookupKey(list, 'tag3'))
-	ok(!lookupKey(list, 'tag5'))//not in use at all
-})
 //ttd december2025, you could make this simpler to not split up tags, block double spaces, and only sort public names that end ", public"; you don't need to have tags where you can reverse order, you do want seal to block setting a duplicate
 
 
@@ -668,10 +574,6 @@ export function sameIgnoringTrailingSlash(s1, s2) {
 	if (s2.endsWith('/')) s2 = s2.slice(0, -1)
 	return s1 == s2
 }
-test(() => {
-	ok(sameIgnoringCase('origin', 'Origin'))
-	ok(sameIgnoringTrailingSlash('https://example.com/', 'https://example.com'))
-})
 
 
 
@@ -679,23 +581,6 @@ test(() => {
 
 
 
-
-//sanity checking this as you use these getting data out of the database
-test(() => {
-	function t(x) { if (x); else ok(false) }//if (x) must work
-	function f(x) { if (x) ok(false)}//if (x) must not work
-
-	t(true)
-	t([])//empty arrays and objects are also true, because the container is there
-	t({})
-
-	f(false)
-	f(undefined)//undefined and null are also false
-	f(null)
-
-	t('hi')//text is true
-	f('')//to your surprise just now, a blank string is false!
-})
 
 
 
@@ -725,9 +610,6 @@ export function roundDown(i, d) {
 	checkInt0(i); checkInt1(d)
 	return (Math.floor(i / d)) * d
 }
-test(() => {
-	ok(roundDown(10, 3) == 9)
-})
 
 
 
@@ -749,13 +631,6 @@ export function commas(s, thousandsSeparator) {//pass comma, period, or leave ou
 	}
 	return minus+s
 }
-test(() => {
-	ok(commas('') == '')
-	ok(commas('1234') == '1234')
-	ok(commas('12345') == '12,345')
-	ok(commas('-50') == '-50')
-	ok(commas('-70800') == '-70,800')
-})
 
 
 
@@ -770,14 +645,6 @@ export function anyIncludeAny(strings, tags) {//true if any string contains any 
 	}
 	return false
 }
-test(() => {
-	ok(anyIncludeAny(['red green blue'], ['green']))
-	ok(!anyIncludeAny(['red green blue'], ['purple']))
-	ok(anyIncludeAny(['red green blue'], ['orange', 'Red']))
-
-	ok(!anyIncludeAny(['a b', 'c d'], ['e']))
-	ok(anyIncludeAny(['a b', 'c d'], ['e', 'C']))
-})
 
 
 

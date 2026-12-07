@@ -10,8 +10,8 @@
 		"url": "https://github.com/zootella/factor2.git"
 	},
 	"scripts": {
-		"test": "node test.js",
-		"seal": "node seal.js && node test.js"
+		"test": "vitest run && node test.js",
+		"seal": "node seal.js && vitest run && node test.js"
 	},
 	"dependencies": {
 		"@zootella/ergo": "link:../ergo/javascript",

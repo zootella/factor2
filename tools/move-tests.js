@@ -3,7 +3,7 @@ Move icarus's inline tiny tests into Vitest sidecar files, byte for byte.
 
 Each level file holds its tests inline: top-level test(() => {...}) calls beside the functions they cover, plus noop(() => {...}) blocks, which are tests and demonstrations switched off. This script parses each file with acorn, finds those statements by their exact character ranges, and moves the text unchanged into core.test.js, level0.test.js, and so on. The only edits inside a moved test are at its head: test( gains a blank name, test('', ...), and noop( becomes test.skip('', ...).
 
-A switched-off block that is a tool stays where it is. A tool makes something the developer uses, like new keys, and isn't a test at all, so it doesn't belong in a test file as a skipped one. The source marks each with a comment line that begins with the wrench, directly above the block or above the comment lines that sit on it, and the script leaves any block so marked alone.
+A switched-off block that is a tool or a demonstration stays where it is. A tool makes something the developer uses, like new keys, and a demonstration prints something to look at; neither proves anything, so neither belongs in a test file as a skipped test. The source marks each with a comment line that begins with the wrench, directly above the block or above the comment lines that sit on it, and the script leaves any block so marked alone.
 
 Around the move, the script does what keeps the moved text working. It writes an import header for every name the tests read, from the same module the source file got it from. It adds export to private functions the tests call, without adding them to the index.js barrel. The exception is test scaffolding, private helpers that exist only to serve tests, like testCycle: those move with the tests. Telling scaffolding from library code that simply has no caller yet takes judgment, so the scaffolding list below is written out by hand, and the script moves nothing that isn't on it. Comment lines sitting directly above a moved statement, with no blank line between, go with it.
 
@@ -22,7 +22,7 @@ const provided = new Set(['test', 'ok', 'bad'])// The test file header supplies 
 const scaffolding = new Set(['testCycle', 'cycle4648', 'cycle6238'])// Private helpers in core that exist only to serve tests, so they move with them.
 const essaysStay = ['RSA vs Elliptic Curve', 'task 📋']// Block comments that sit directly above a test but document the library, so they stay; matched by how their text begins.
 function commentText(comment) { return comment.value.trim() }
-const toolMark = '//🔧'// A comment line that begins this way marks the switched-off block beneath it as a tool, which stays in the source.
+const toolMark = '//🔧'// A comment line that begins this way marks the switched-off block beneath it as a tool or a demonstration, which stays in the source.
 function isTool(s, statement) {// Read up through the comment lines sitting directly on the statement, looking for the mark.
 	let start = lineStart(s, statement.start)
 	while (start > 0) {
@@ -99,7 +99,7 @@ function planFile(file) {
 	}
 	for (let name of listedExports) if (declarations.has(name)) declarations.get(name).exported = true
 
-	// The statements that move: tests, and noop blocks that become skipped tests. A noop block marked as a tool stays.
+	// The statements that move: tests, and noop blocks that become skipped tests. A noop block marked with the wrench stays.
 	let movers = [], tools = []
 	for (let st of ast.body) {
 		if (st.type != 'ExpressionStatement' || st.expression.type != 'CallExpression') continue
@@ -309,8 +309,8 @@ for (let file of files) {
 for (let {plan, check} of results) {
 	let {file, s, chunks, toExport, helpers} = plan
 	let tests = chunks.filter(c => c.kind == 'test').length, skips = chunks.filter(c => c.kind == 'skip').length
-	console.log(`\n${file}: ${tests} tests, ${skips} skipped, ${plan.tools.length} tools stay, ${helpers.size} helpers move, ${toExport.size} names gain export`)
-	for (let st of plan.tools) console.log(`  tool stays at line ${lineNumber(s, st.start)}: ${s.slice(st.start, lineEnd(s, st.start)).slice(0, 90)}`)
+	console.log(`\n${file}: ${tests} tests, ${skips} skipped, ${plan.tools.length} marked blocks stay, ${helpers.size} helpers move, ${toExport.size} names gain export`)
+	for (let st of plan.tools) console.log(`  stays at line ${lineNumber(s, st.start)}: ${s.slice(st.start, lineEnd(s, st.start)).slice(0, 90)}`)
 	if (toExport.size) console.log(`  export: ${[...toExport].join(', ')}`)
 	for (let c of chunks) {
 		let where = `line ${lineNumber(s, c.statement.start)}`
