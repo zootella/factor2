@@ -3,6 +3,7 @@ import {//from ergo
 Size, Time, month_names, isString, checkInt, checkInt0,
 checkInt1, cut2, Data, randomBetween, checkText,
 isText, textToInt,
+sayTick,
 } from '@zootella/ergo'
 import {//from wrapper
 wrapper,
@@ -91,27 +92,12 @@ export function ageNow(delay) {
 }
 
 //say a tick count like "2024sep09" in UTC, for logs and staff
-//🎁 ergo wrap: stays here, and its body becomes ergo's sayTick with the template YYYYmmmDD
-export function sayDate(t) {
-	let d = new Date(t)
-	let year = d.getUTCFullYear()
-	let month = month_names[d.getUTCMonth()].slice(0, 3).toLowerCase()
-	let day = d.getUTCDate().toString().padStart(2, '0')
-	return `${year}${month}${day}`
-}
+export function sayDate(t) { return sayTick(t, 'YYYYmmmDD') }//the year, a lowercase month like "sep", and the day in two digits
 
 //say a tick count like "Fri04:09p39.470s" using the local offset in the wrapper, for logs and staff
-//🎁 ergo wrap: stays here, and its body becomes ergo's sayTick with the template Dddhh12:mmass.ttts, after the local offset and our answer for zero
 export function sayStamp(t) {
 	if (!t) return '(not yet)'//don't render 1970jan1 as a time something actually happened
-	let d = new Date(t - wrapper.local)//offset manually, then we'll use UTC methods below
-	let weekday = d.toUTCString().slice(0, 3)
-	let hours = (d.getUTCHours() % 12 || 12).toString().padStart(2, '0')//convert hours 0-23 to 1-12
-	let meridiem = d.getUTCHours() < 12 ? 'a' : 'p'
-	let minutes = d.getUTCMinutes().toString().padStart(2, '0')
-	let seconds = d.getUTCSeconds().toString().padStart(2, '0')
-	let milliseconds = d.getUTCMilliseconds().toString().padStart(3, '0')
-	return `${weekday}${hours}:${minutes}${meridiem}${seconds}.${milliseconds}s`
+	return sayTick(t - wrapper.local, 'Dddhh12:mmass.ttts')//offset manually, then say it as UTC; a tick the offset carries back before 1970 throws, as no clock we read gives one
 }
 
 //  _                
@@ -365,15 +351,7 @@ noop(() => {
 
 //date for route: t <--> "2002feb2" zone UTC
 
-//🎁 ergo wrap: stays here, and its body becomes ergo's sayTick with the template YYYYmmmD
-export function tickToDay(t) {//rounds back to the start of the day t is in
-	checkInt0(t)
-	let date = new Date(t)
-	let year = date.getUTCFullYear()//all UTC
-	let month = month_names[date.getUTCMonth()].slice(0, 3).toLowerCase()//lowercase like "jan"
-	let day = date.getUTCDate()//day of the month, no starting 0
-	return `${year}${month}${day}`
-}
+export function tickToDay(t) { return sayTick(t, 'YYYYmmmD') }//rounds back to the start of the day t is in; all UTC, a lowercase month like "jan", and the day with no starting 0
 export function dayToTick(s) {
 	let year = textToInt(s.slice(0, 4)); if (year < 1970) toss('bounds', {s, year})//start of the Unix epoch
 	let month = month_names.findIndex(name => name.slice(0, 3).toLowerCase() == s.slice(4, 7)) + 1; if (!month) toss('data', {s})//january is 1 here, and a name we don't find is 0

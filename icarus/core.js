@@ -1,7 +1,7 @@
 
 import {//from ergo
 Time, tag_length, Tag, isTag, hash_size,
-hash_length, isHash, sha256, passwordBits, symmetricMakeKey, encryptData,
+hash_length, isHash, passwordBits, symmetricMakeKey, encryptData,
 decryptData, curveMakeSigningKeys, curveMakeAgreementKeys, curveSign, curveVerify,
 curveDerive,
 checkInt0, checkNumerals, checkText, isText,
@@ -196,7 +196,6 @@ test(() => {
 // | .__/ \__,_|___/___/ \_/\_/ \___/|_|  \__,_|
 // |_|                                          
 
-//🎁 ergo wrap: stays here with its four words; its body already calls passwordBits, which becomes ergo's
 export function passwordStrength(s) {//simple password strength meter, saying in a word what passwordBits counts
 	let bits = passwordBits(s)
 	if (bits < 50) return 'Weak'
@@ -223,7 +222,6 @@ const password_laps = 3//run three laps of the speed test to discount a slow war
 const password_duration_target = 500//take half a second on the user's computer to secure their password
 export const password_iterations_per_cycle = 100_000//for convenience, we'll count iterations in units of 100k each
 
-//🎁 ergo wrap: stays here; its lap times our own _pbkdf2 today, and becomes a lap of ergo's passwordHash, so _pbkdf2 can go
 export async function passwordCycles() {//suggest a number of 100k iterations for PBKDF2 on this processor, 1-500
 	let splits = []
 	for (let i = 0; i < password_laps; i++) splits.push(await lap())
@@ -236,43 +234,16 @@ export async function passwordCycles() {//suggest a number of 100k iterations fo
 
 	async function lap() {
 		let saltData = Data({random: password_salt_size})//random salt for this speed test
-		let password = Tag()//random example password cleartext
-		let messageData = await sha256(Data({text: password}))
+		let passwordText = Tag()//random example password cleartext
 
 		let t = performance.now()
-		await _pbkdf2({iterations: password_iterations_per_cycle, saltData, messageData})
+		await passwordHash({passwordText, iterations: password_iterations_per_cycle, saltData})//one cycle, timed the way a real hashing runs
 		let duration = performance.now() - t
 		return duration
 	}
 }
-async function _pbkdf2({iterations, saltData, messageData}) {//helper function which does PBKDF2
-
-	//first, format the password text as key material for PBKDF2
-	let materia = await crypto.subtle.importKey(
-		'raw',
-		messageData.array(),
-		{name: 'PBKDF2'},//the Password Based Key Derivation Function 2, from the fine folks at RSA Laboratories
-		false,//not extractable
-		['deriveBits', 'deriveKey'])
-
-	//second, derive the key using PBKDF2 with the given salt and number of iterations
-	let derived = await crypto.subtle.deriveKey(
-		{name: 'PBKDF2', salt: saltData.array(), iterations, hash: 'SHA-256'},
-		materia,
-		{name: 'AES-GCM', length: 256},//256 bit derived key length
-		true,//extractable
-		['encrypt', 'decrypt'])//we use the key to securely store the password, but it also works for encryption and decryption!
-
-	return Data({array: new Uint8Array(await crypto.subtle.exportKey('raw', derived))})//export the derived key as raw bytes
-}
 noop(async () => {//intentionally slow so not a part of always on unit tests
 	let howToMakeASalt = Data({random: 16}).base32()//here's how you make a salt
-
-	let h = await _pbkdf2({//test PBKDF2 directly in not exported _pbkdf2()
-		iterations: 2_000,
-		saltData: Data({base32: '774GOUNJC2OSI3X76LCZLPTPZQ'}),
-		messageData: Data({text: '12345'})})//this is not a great password
-	ok(h.base32() == 'J7SRY4JEKVNQF3DSFFDP2J6ECKJBOFEIBIMCZ7RVQNIJL5THSATA')
 
 	let cycles = await passwordCycles()
 	log(`passwordCycles() reccommends ${cycles} cycles, which is ${commas(cycles*password_iterations_per_cycle)} iterations`)
@@ -318,7 +289,6 @@ noop(async () => {//here's how you make new keys to store one in .env and cloudf
 })
 
 //even more convenient with key storage, methods, type conversion, and stringification
-//🎁 ergo wrap: stays here for its key and its json; its body already calls encryptData and decryptData, which become ergo's
 export function encryptSymmetric(key62) {
 	let keyData = Data({base62: key62})//note we keep the key in this factory function enclosure, *not* the returned object
 	let o = {}
