@@ -51,6 +51,9 @@ importers:
       '@walletconnect/ethereum-provider':
         specifier: ^2.23.8
         version: 2.23.10(@types/react@19.2.17)(db0@0.3.4(@electric-sql/pglite@0.3.16))(ioredis@5.11.1)(typescript@5.9.3)(zod@4.4.3)
+      '@zootella/ergo':
+        specifier: link:../../ergo/javascript
+        version: link:../../ergo/javascript
       credit-card-type:
         specifier: ^10.1.2
         version: 10.2.0

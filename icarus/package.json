@@ -23,6 +23,7 @@
 		"@wagmi/connectors": "^7.1.6",
 		"@wagmi/core": "^3.3.2",
 		"@walletconnect/ethereum-provider": "^2.23.8",
+		"@zootella/ergo": "link:../../ergo/javascript",
 		"credit-card-type": "^10.1.2",
 		"h3": "^1.15.5",
 		"is-mobile": "^5.0.0",
