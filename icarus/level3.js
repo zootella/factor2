@@ -1,16 +1,20 @@
 
+import {//from ergo
+Time, Tag, checkTag, isTag, prefix_alphabet, otpGenerate,
+hash_size, checkHash, decryptData, hmacSha256, totp_constants, checkTotpSecret,
+checkTotpCode, checkString, isString, checkInt, checkInt0, checkInt1,
+} from '@zootella/ergo'
 import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-Time, inSeconds,
+inSeconds,
 say, look, defined,
-Tag, isTag, checkTagOrBlank, checkTag,
-Data, decryptData, hash_size, sameText,
-hmacSha256,
-checkHash, checkHashOrBlank, hashText, hashObject, given,
-totpEnroll, totpValidate, totpGenerate, checkTotpCode, checkTotpSecret, totp_constants,
-otpGenerate, otpPrefix, prefix_alphabet,
+checkTagOrBlank,
+Data, sameText,
+checkHashOrBlank, hashText, hashObject, given,
+totpEnroll, totpValidate, totpGenerate,
+otpPrefix,
 makePlain, makeObject, makeText, checkPlain,
 safefill, deindent,
 random32,
@@ -18,8 +22,8 @@ random32,
 import {//from level0
 Now, sayDate, sayStamp,
 log, logTo, noop, test, ok, toss,
-textToInt, isText, checkText, checkString, isString,
-checkInt, checkInt0, checkInt1, roundDown,
+textToInt, isText, checkText,
+roundDown,
 isInSimulationMode, ageNow,
 } from './level0.js'
 import {//from level1

@@ -247,11 +247,9 @@ log, addLogSink, logTo,
 sameObject, sameArray,
 enterSimulationMode, isInSimulationMode, ageNow,
 
-checkString, isString, checkText, isText,
-checkInt, isInt, checkInt0, isInt0, checkInt1, isInt1,
+checkText, isText,
 toBoolean, toStringOrBlank,
 intToText, textToInt,
-checkNumerals, isNumerals, takeNumerals,
 
 mulberryData, cutRandomWords,
 
@@ -275,24 +273,21 @@ demoted to become npm's @zootella/core: simple ergonomic cipherpunk primitives w
 */
 export {
 
-Time, month_names, inSeconds, Size,
-tickToText, textToTick,
+inSeconds,
 cut, cutLast, cutAfterLast,
 safefill, deindent,
 
 Bin, Data, checkSizeStartEnd,
-base62ToInt, intToBase62, dataToQuoted, quotedToData,
+dataToQuoted, quotedToData,
 Outline, textToOutline, dataToOutline,
 
-Tag, tag_length, checkTagOrBlank, isTagOrBlank, checkTag, isTag,
-randomBetweenLight, randomBetween, otpPrefix, otpGenerate,
-hash_size, hash_length, checkHash, isHash, sha256, hashText, hashObject, random32,
-passwordBits, passwordStrength, passwordCycles, passwordHash, password_iterations_per_cycle,
-encryptData, decryptData, encryptSymmetric,
-hmacSha1, hmacSha256,
+checkTagOrBlank, isTagOrBlank,
+randomBetweenLight, randomBetween, otpPrefix,
+hashText, hashObject, random32,
+passwordStrength, passwordCycles, passwordHash, password_iterations_per_cycle,
+encryptSymmetric,
 rsaEncrypt, rsaDecrypt,
-curveMakeSigningKeys, curveSign, curveVerify, curveMakeAgreementKeys, curveDerive,
-totpEnroll, totpIdentifier, totpValidate, totpGenerate, totp_constants, checkTotpSecret, isTotpSecret, checkTotpCode, isTotpCode,
+totpEnroll, totpValidate, totpGenerate,
 
 checkSameText, sameText,
 fraction, exponent, int, big,
@@ -303,9 +298,33 @@ say, look,
 makePlain, makeObject, makeText, checkPlain, isPlain,
 
 sayPlural, sayHugeInteger, saySize4, sayNumber4,
-hashFile, hashStream, hash_protocol,
+hashFile, hashStream,
 
 liveBox,
-prefix_alphabet,
 
 } from './core.js'
+
+/*
+simple helper functions icarus takes from ergo, the library beneath it, and passes along under the same names
+*/
+export {
+
+Size, Time, month_names,
+tickToText, textToTick,
+base62ToInt, intToBase62,
+
+tag_length, Tag, checkTag, isTag,
+prefix_alphabet, otpGenerate,
+hash_size, hash_length, checkHash, isHash, sha256,
+passwordBits,
+encryptData, decryptData,
+hmacSha1, hmacSha256,
+curveMakeSigningKeys, curveSign, curveVerify, curveMakeAgreementKeys, curveDerive,
+totp_constants, checkTotpSecret, isTotpSecret, checkTotpCode, isTotpCode, totpIdentifier,
+hash_protocol,
+
+checkString, isString,
+checkInt, isInt, checkInt0, isInt0, checkInt1, isInt1,
+checkNumerals, isNumerals, takeNumerals,
+
+} from '@zootella/ergo'

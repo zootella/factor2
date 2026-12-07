@@ -1,9 +1,13 @@
 
+import {//from ergo
+Size, Time, month_names, isString, checkInt, checkInt0,
+checkInt1, isInt0,
+} from '@zootella/ergo'
 import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-Time, month_names, Size, inSeconds,
+inSeconds,
 cut2,
 say, look, defined, given,
 int, big,
@@ -252,22 +256,6 @@ test(() => {
 //each has a pair: is* answers true or false, and check* throws on false, for when a wrong value means a bug above
 //every check* returns the value it was given, to check and use it in one place; never test that return, as checkInt0(0) is 0
 
-//✅ ergo use, these two
-export function checkString(s) { if (!isString(s)) toss('type', {s}); return s }
-export function isString(s) { return typeof s == 'string' }//any string at all, blank included
-test(() => {
-	ok(isString('a'))
-	ok(isString(''))//blank is a fine string
-	ok(isString(' '))
-
-	ok(!isString())//nothing
-	ok(!isString(null))
-	ok(!isString(5))//a number that could print as text is still not a string
-	ok(!isString(['a']))
-
-	ok(checkString('') === '')//passes the value through, here a blank one, which is falsy and still correct
-})
-
 //🆗 ergo ok: ergo trims by Unicode's list, which differs at two characters; our own values hold neither, and a person's text ending in one is malformed; checkText and isText, in the art below
 /*************************************************************************/
 /*                                                                       */
@@ -327,47 +315,6 @@ test(() => {
 	ok(checkText('a') == 'a')//passes the value through
 })
 
-//✅ ergo use, these six
-export function checkInt(i)  { if (!isInt(i))  toss('bounds', {i}); return i }
-export function checkInt0(i) { if (!isInt0(i)) toss('bounds', {i}); return i }
-export function checkInt1(i) { if (!isInt1(i)) toss('bounds', {i}); return i }
-export function isInt(i)  { return Number.isSafeInteger(i)           }//a whole number javascript holds exactly, negative ones included
-export function isInt0(i) { return Number.isSafeInteger(i) && i >= 0 }//zero or more, like a count, a size, or a tick
-export function isInt1(i) { return Number.isSafeInteger(i) && i >= 1 }//one or more, like a quantity, or the tick of something that happened
-test(() => {
-	/*
-	JavaScript has no integer type. Every count, tick, and index we keep is a 64 bit float that lands on a whole number, so 5 and 5.0 are the same value. BigInt is a separate type that will not mix with arithmetic, so these checks turn it away rather than treating it as a way to hold a count.
-
-	A value arriving in isInt() may be a fraction like 2.5, or written in scientific notation like 5e-7. It may be NaN, which is not equal to itself and makes every comparison against it false. It may be Infinity or -Infinity, or -0, which equals zero and prints without its sign. It may also not be a number at all while behaving like one: "5" compares as five but concatenates instead of adding, null compares as zero, true compares as one, an object with a valueOf method converts on contact, and a BigInt throws if you add it to a number.
-
-	isInt() uses Number.isSafeInteger to turn all of that away. It requires a real number, whole, within plus or minus (2^53)-1, which is 9,007,199,254,740,991. The range matters because past it, floating point values stop holding every whole number: the literal 9007199254740993 is already 9007199254740992 before any code runs.
-
-	A PostgreSQL BIGINT reaches (2^63)-1, much further, so JavaScript sets the limit here. Inside the range a whole number has one exact decimal form, so it makes the trip to text, into the database, and back without changing.
-	*/
-	ok(isInt(-5) && !isInt0(-5) && !isInt1(-5))//each range starts where its name says
-	ok(isInt(0)  &&  isInt0(0)  && !isInt1(0))
-	ok(isInt(1)  &&  isInt0(1)  &&  isInt1(1))
-	ok(isInt(7)  &&  isInt0(7)  &&  isInt1(7))
-
-	function none(i) { ok(!isInt(i) && !isInt0(i) && !isInt1(i)) }//a value none of the three accept
-	none()//nothing
-	none(null)
-	none(2.5)//a fraction
-	none('5')//text that compares as five and concatenates instead of adding
-	none(true)//compares as one
-	none(5n)//a BigInt, a separate type that throws when mixed into arithmetic
-	none(NaN)
-	none(Infinity)
-	none(Number.MAX_SAFE_INTEGER + 1)//one past the largest javascript still holds exactly, where it starts rounding without saying so
-
-	ok(isInt(Number.MAX_SAFE_INTEGER) && isInt(Number.MIN_SAFE_INTEGER))//the range runs this far each way
-	ok(isInt0(-0))//negative zero is a distinct value that equals zero, prints as "0", and reaches a BIGINT column as plain zero
-
-	ok(checkInt(-7) == -7)//each passes the value through
-	ok(checkInt0(0) === 0)//including zero, which is falsy and still correct
-	ok(checkInt1(1) == 1)
-})
-
 //use when you don't just need if truthy, you really need the type boolean
 export function toBoolean(r) { return r ? true : false }
 //use like toStringOrBlank(something?.deeper?.maybe) to get the string there or blank--always returns a string!
@@ -392,40 +339,6 @@ test(() => {
 	ok(textToInt('-1', -1) == -1)
 	ok(textToInt('0') == 0)
 	ok(textToInt('1') == 1)
-})
-
-//✅ ergo use
-export function checkNumerals(s, length) {//s must be one or many numerals, optional required length
-	if (!isNumerals(s, length)) toss('valid', {s})
-	return s
-}
-//✅ ergo use
-export function isNumerals(s, length) {//true if s is not blank and only numerals 0-9, can start 0
-	if (!isText(s)) return false//blank or not a string
-	if (!/^\d+$/.test(s)) return false//not all numerals
-	if (length != undefined && s.length != length) return false//required length wrong, and zero is a length, which no numerals have
-	return true
-}
-//✅ ergo use
-export function takeNumerals(s) {//remove all characters but the numerals 0-9
-	return s.replace(/[^0-9]/g, '')
-}
-test(() => {
-	ok(!isNumerals())
-	ok(!isNumerals(''))
-	ok(isNumerals('0'))
-	ok(!isNumerals('0 '))
-
-	ok(isNumerals('123', 3))
-	ok(!isNumerals('123', 4))
-	ok(!isNumerals('', 0))//length is correct, but is numerals needs non-blank
-	ok(!isNumerals('123', 0))//and zero is a length to require, not a way to require none
-
-	ok(takeNumerals('') == '')
-	ok(takeNumerals('A') == '')
-	ok(takeNumerals('0123456789') == '0123456789')
-	ok(takeNumerals(`  012345\t6789\n`) == '0123456789')
-	ok(takeNumerals(' 0123456789 一二三 abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ .-_ 🌴? yes ') == '0123456789')
 })
 
 

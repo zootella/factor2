@@ -2,8 +2,11 @@
 //grid tests--the integration suite over the simulated database, moved out of the level files august 2026
 //only the monorepo root's test.js imports this file; the icarus barrel, site, and net23 have no knowledge of it, so test closures never ride in a production bundle or the lambda artifact
 
+import {//from ergo
+Time, Tag, totp_constants,
+} from '@zootella/ergo'
 import {
-Data, Tag, Time, defined, hashText, hashObject, makeObject, makeText, random32, totpGenerate, totp_constants,
+Data, defined, hashText, hashObject, makeObject, makeText, random32, totpGenerate,
 } from './core.js'
 import {
 Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode, ok, runTests, isText,

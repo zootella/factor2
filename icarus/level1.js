@@ -1,23 +1,28 @@
 
+import {//from ergo
+Size, Time, month_names, tag_length, Tag, checkTag,
+isTag, hash_size, hash_length, isHash, sha256, isString,
+checkInt, checkInt0, isInt, isInt0, isInt1, checkNumerals,
+takeNumerals,
+} from '@zootella/ergo'
 import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-Time, month_names, inSeconds, Size,
+inSeconds,
 say, look, defined,
-tag_length, Tag, checkTagOrBlank, isTagOrBlank, checkTag, isTag,
+checkTagOrBlank, isTagOrBlank,
 Bin, Data, checkSizeStartEnd, randomBetween,
 cut,
 fraction, exponent, int, big,
-hash_size, hash_length, hashText, sha256, isHash, isHashOrBlank, given,
+hashText, isHashOrBlank, given,
 makePlain, makeObject, makeText, isPlain,
 totpValidate,
 safefill, deindent,
 } from './core.js'
 import {//from level0
 Now, sayDate, sayStamp,
-noop, test, ok, toss, checkInt, checkInt0, isText, isString, isInt, isInt0, isInt1,
-checkNumerals, takeNumerals,
+noop, test, ok, toss, isText,
 log,
 checkText,
 mulberryData,

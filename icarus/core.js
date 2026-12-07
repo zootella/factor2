@@ -1,11 +1,17 @@
 
+import {//from ergo
+Size, Time, tag_length, Tag, isTag, hash_size,
+hash_length, isHash, sha256, passwordBits, symmetricMakeKey, encryptData,
+decryptData, hmacSha1, curveMakeSigningKeys, curveMakeAgreementKeys, curveSign, curveVerify,
+curveDerive, totp_constants, isTotpCode, totpIdentifier, hash_protocol, checkString,
+checkInt0, checkInt1, checkNumerals,
+} from '@zootella/ergo'
 import {//from level0
 noop, test, ok, bad,
 Now, sayStamp,
 toss, log, commas,
-checkInt0, checkInt1, checkText, isText, checkString, isNumerals, textToInt,
+checkText, isText, textToInt,
 mulberryData,
-checkNumerals,
 _customErrorKeys,
 } from './level0.js'
 
@@ -14,23 +20,6 @@ _customErrorKeys,
 
 
 
-//      _         
-//  ___(_)_______ 
-// / __| |_  / _ \
-// \__ \ |/ /  __/
-// |___/_/___\___|
-//                
-
-//✅ ergo use
-export const Size = {}
-Size.b  = 1//one byte
-Size.kb = 1024*Size.b//number of bytes in a kibibyte, a kilobyte would be 1000 instead of 1024
-Size.mb = 1024*Size.kb//number of bytes in a mebibyte
-Size.gb = 1024*Size.mb//gibibyte
-Size.tb = 1024*Size.gb//tebibyte
-Size.pb = 1024*Size.tb//pebibyte, really big
-Object.freeze(Size)
-
 //  _   _                
 // | |_(_)_ __ ___   ___ 
 // | __| | '_ ` _ \ / _ \
@@ -38,156 +27,8 @@ Object.freeze(Size)
 //  \__|_|_| |_| |_|\___|
 //                       
 
-//✅ ergo use
-export const Time = {}
-Time.millisecond = 1//just for documentation in code
-Time.second = 1000//number of milliseconds in a second
-Time.minute = 60*Time.second//number of milliseconds in a minute
-Time.hour = 60*Time.minute
-Time.day = 24*Time.hour
-Time.week = 7*Time.day
-Time.year = Math.floor(365.25 * Time.day)
-Time.month = Math.floor((Time.year) / 12)
-Object.freeze(Time)//prevents changes and additions
-//✅ ergo use
-export const month_names = Object.freeze(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'])//a short name like "Jan" is the first three letters
 export function inSeconds(t) { return t / Time.second }//cookies and some other configurations use units of seconds, not milliseconds
 
-
-
-
-
-
-
-
-//reversible but readable UTC tick count, and it's max 20 characters
-//✅ ergo use, these two
-export function tickToText(t) { let s = _tickToText(t); let t2 = _textToTick(s); checkSame(t, t2); return s }
-export function textToTick(s) { let t = _textToTick(s); let s2 = _tickToText(t); checkSame(s, s2); return t }
-function _tickToText(tick) {
-	checkInt0(tick)
-	let date = new Date(tick)
-	let y = date.getUTCFullYear()//year, 1970+
-	let m = date.getUTCMonth()//month index, 0 january through 11 december
-	let d = date.getUTCDate()//day of month, 1+
-	let h = date.getUTCHours()//hours of 24 hour clock, 0+
-	let i = date.getUTCMinutes()//minutes of hour, 0+
-	let s = tick - Date.UTC(y, m, d, h, i)//seconds and milliseconds in milliseconds into current minute, 0+
-
-	let depth = s > 0 ? 5 : i > 0 ? 4 : h > 0 ? 3 : d > 1 ? 2 : m > 0 ? 1 : 0//required unit depth, 0 if all we need is year
-	let text = String(y)//begin composed text with year
-	if (depth >= 1) text += month_names[m].slice(0, 3).toLowerCase()//to that, append month if nonzero or later unit nonzero
-	if (depth >= 2) text += d//and then day if day is nonzero or a smaller unit is nonzero
-	if (depth >= 3) text += '.' + String(h).padStart(2, '0')//and so on
-	if (depth >= 4) text += String(i).padStart(2, '0')
-	if (depth >= 5) text += '.' + s
-	return text
-}
-function _textToTick(text) {
-	let [p1, p2, p3] = text.split('.')//split the up to three parts of the given text like "2022feb17.1234.56789"
-	if (!p1 || ![4, 7, 8, 9].includes(p1.length)) toss('data', {text})//4 just year, 7 "1990may", 8 and 9 day digits after that
-
-	let y = textToInt(p1.slice(0, 4), 1970)//1970+ year; round-trip validates numerals
-	let m = 0, d = 1, h = 0, i = 0, s = 0//0+ month, 1+ day, 0+ hour, 0+ minute, 0+ second and millisecond in milliseconds
-
-	if (p1.length > 4) {//first part has a month
-		let found = month_names.findIndex(name => name.slice(0, 3).toLowerCase() == p1.slice(4, 7))//which month starts with these three letters, counting from zero
-		if (found == -1) toss('data', {text})//month name not found
-		m = found
-		if (p1.length > 7) {//beyond that, first part also has a day
-			d = textToInt(p1.slice(7), 1)//checks only numerals with round trip; checks value is 1+
-		}
-	}
-	if (p2 !== undefined) {//text has a second part
-		if (!isNumerals(p2) || (p2.length != 2 && p2.length != 4)) toss('data', {text})//must be like "00" just hours or "0030" military
-		h = Number(p2.slice(0, 2))
-		if (p2.length == 4) i = Number(p2.slice(2, 4))
-	}
-	if (p3 !== undefined) s = textToInt(p3, 1)//text has a third part, seconds and milliseconds as a count of milliseconds
-
-	if (d < 1 || d > 31 || h > 23 || i > 59 || s > 59999) toss('data', {text})//check bounds on individual units
-	return Date.UTC(y, m, d, h, i) + s
-}
-test(() => {
-	function f(t, s) {
-		ok(tickToText(t) == s)
-		ok(textToTick(s) == t)
-	}
-	function t(t, s, d) {
-		ok(t == Date.parse(d))
-		f(t, s)
-	}
-	f(631152000000, '1990')//every millisecond since 1970 has a single understandable text form; it's one-to-one, so, reversible
-	t(1322319720000, '2011nov26.1502', '2011-11-26T15:02:00Z')//Curiosity launch
-	t(1344230277300, '2012aug6.0517.57300', '2012-08-06T05:17:57.3Z')//and landing
-})
-test(() => {
-	function f(t, s) {
-		ok(tickToText(t) == s)
-		ok(textToTick(s) == t)
-	}
-	f(631152000000, '1990')//start of year
-	f(633830400000, '1990feb')//start of month (not jan, so we show month but omit day 1)
-	f(633916800000, '1990feb2')//start of day
-	f(633949200000, '1990feb2.09')//start of hour (2 digit time)
-	f(633949500000, '1990feb2.0905')//start of minute (4 digit time)
-	f(633949500001, '1990feb2.0905.1')//one ms into minute
-	f(633949512345, '1990feb2.0905.12345')//full form
-
-	f(946684799999, '1999dec31.2359.59999')//check around a...
-	f(946684800000, '2000')//year boundary
-	f(946684800001, '2000jan1.0000.1')//shows initial month, day, hour, and minute to get to nonzero millisecond
-
-	f(949363199999, '2000jan31.2359.59999')
-	f(949363200000, '2000feb')//month boundary
-	f(949363200001, '2000feb1.0000.1')
-
-	f(949449599999, '2000feb1.2359.59999')
-	f(949449600000, '2000feb2')//day boundary
-	f(949449600001, '2000feb2.0000.1')
-
-	f(949453199999, '2000feb2.0059.59999')
-	f(949453200000, '2000feb2.01')//hour boundary
-	f(949453200001, '2000feb2.0100.1')
-
-	f(949453259999, '2000feb2.0100.59999')
-	f(949453260000, '2000feb2.0101')//minute boundary
-	f(949453260001, '2000feb2.0101.1')
-
-	f(951836400000, '2000feb29.15')//mid afternoon on leap day 2000
-	f(983458800000, '2001mar1.15')//one year later, that's March 1st; JavaScript Date uses POSIX time, which ignores leap seconds
-})
-noop(() => {//fuzz test round trip
-	let cycles = 0, seconds = 0
-	function f(center, radius) {//center date and radius duration; loops to test randomly as rapidly as possible for 1 second
-		let c = _textToTick(center)
-		let start = Now()//when we started on this center
-		while (Now() < start + Time.second) {//true until we've been centered here for more than a second
-			let t = c + randomBetween(-radius, radius)
-			let s = _tickToText(t)
-			let t2 = _textToTick(s)
-			ok(t == t2)
-			cycles++
-		}
-		seconds++
-	}
-	f('2005', 30*Time.year)//broad sweep 1975-2035
-	f('2000feb29', 3*Time.day)//around leap day 2000
-
-	f('2000', Time.hour)//fuzz around each unit boundary with a narrow radius for dense coverage
-	f('2000mar', Time.hour)
-	f('2000jan1.12', 6*Time.hour)
-	f('2000jan1.1230', 30*Time.minute)
-	f('2000jan1.1230.30000', 30*Time.second)
-
-	f('2000', 15*Time.day)//same boundaries, wider aperture to cross multiple boundary levels
-	f('2000mar', 15*Time.day)
-	f('2000jan1.12', 15*Time.day)
-	f('2000jan1.1230', 12*Time.hour)
-	f('2000jan1.1230.30000', 30*Time.minute)
-
-	log(`round trip fuzz tested ${commas(cycles)} cycles in ${seconds} seconds`)
-})
 
 
 
@@ -349,7 +190,7 @@ export function Data(p) {//a Data wraps Uint8Array for type and bounds checks an
 		return Data({array: _array.slice(start, end)})
 	}
 
-	d.hash = async function() { return await sha256(d) }
+	d.hash = async function() { return Data({buffer: await crypto.subtle.digest('SHA-256', d.array())}) }//hash here rather than through sha256, which is ergo's and answers with ergo's Data
 	return d
 }
 
@@ -544,7 +385,6 @@ function _base32ToArray(s) {
 // |_.__/ \__,_|___/\___|\___/_____|
 //                                  
 
-const base62_int_alphabet    = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'//ascii order, for integers, below
 const base62_stream_alphabet = '1023456789ABCDEFIGHJKLMNOPQRSTUVjWXYZabcdefghkmnlopqrstuvwxyzi'//narrow characters in popular spots, for data
 /*                        ^               ^               ^               ^            ^
 				 moved character '1'             'I'             'j'             'l'          'i'
@@ -613,31 +453,6 @@ function _base62ToArray(s) {
 	return b.array()
 }
 
-//express integers the user may see, like a tick count in the location bar, in base62
-//✅ ergo use, these two
-export function base62ToInt(s) { return _base62ToInt(s, true) }//true to perform round-trip check
-export function intToBase62(i) { return _intToBase62(i, true) }
-function _base62ToInt(s, trip) {
-	checkText(s)
-	let i = 0
-	for (let sIndex = 0; sIndex < s.length; sIndex++) {
-		i = (i * 62) + base62_int_alphabet.indexOf(s[sIndex])
-	}
-	if (trip) checkSame(s, _intToBase62(i, false))//runs checkInt0(i), which you should do before returning it
-	return i
-}
-function _intToBase62(i, trip) {
-	checkInt0(i)
-	if (i == 0) return base62_int_alphabet[0]
-	let remaining = i
-	let s = ''
-	while (remaining > 0) {//loop until there's no quantity remaining to encode
-		s = base62_int_alphabet[remaining % 62] + s//prefix s with the character the distance into alphabet of the base62 remainder 
-		remaining = Math.floor(remaining / 62)//move 62x larger
-	}
-	if (trip) checkSame(i, _base62ToInt(s, false))
-	return s
-}
 
 //turn this test back on when you're done messing with the base62 alphabet!
 test(() => {
@@ -696,23 +511,6 @@ test(() => {
 	ok(d.base16() == '414243')
 	ok(d.text() == 'ABC')
 })
-test(() => {
-	ok(intToBase62(0) == '0')
-	ok(intToBase62(9) == '9')//same as base10
-	ok(intToBase62(10) == 'A')
-	ok(intToBase62(15) == 'F')//same as base16
-	ok(intToBase62(16) == 'G')
-	ok(intToBase62(61) == 'z')
-	ok(intToBase62(62) == '10')//now base62 needs a second digit
-
-	let n1 = c(1716404608909, '1716404608909', 'UDX0oqz')//tick counts go from 13 characters to just 7!
-	let n2 = c(9999999999999, '9999999999999', '2q3Rktod')//biggest number in same base10 length
-	let n3 = c(Number.MAX_SAFE_INTEGER, '9007199254740991', 'fFgnDxSe7')
-	function c(i, b10, b62) {
-		ok(say(i) == b10)
-		ok(intToBase62(i) == b62)
-	}
-})
 
 
 
@@ -733,59 +531,11 @@ test(() => {
 //  \__\__,_|\__, |
 //           |___/ 
 
-//✅ ergo use
-export const tag_length = 21//tag length 21, long enough to be unique, short enough to be reasonable, and nanoid's default length
-let _tagMaker//make the tag maker only if we need it, and then reuse it
-//✅ ergo use
-export function Tag() {//generate a new universally unique double-clickable tag of 21 letters and numbers
-	if (!_tagMaker) {
-
-		//copied from nanoid 5.1.5 from ./node_modules/nanoid/index.browser.js
-		let random = bytes => crypto.getRandomValues(new Uint8Array(bytes))
-		let customRandom = (alphabet, defaultSize, getRandom) => {
-			let mask = (2 << Math.log2(alphabet.length - 1)) - 1
-			let step = -~((1.6 * mask * defaultSize) / alphabet.length)
-			return (size = defaultSize) => {
-				let id = ''
-				while (true) {
-					let bytes = getRandom(step)
-					let j = step | 0
-					while (j--) {
-						id += alphabet[bytes[j] & mask] || ''
-						if (id.length >= size) return id
-					}
-				}
-			}
-		}
-		let customAlphabet = (alphabet, size = 21) => customRandom(alphabet, size | 0, random)
-
-		_tagMaker = customAlphabet(
-			//removed -_ for double-clickability, reducing 149 to 107 billion years, according to https://zelark.github.io/nano-id-cc/
-			'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-			tag_length)
-	}
-	return _tagMaker()
-}
 
 //make sure a tag is exactly 21 letters and numbers, for the database
 export function checkTagOrBlank(s) { if (!isTagOrBlank(s)) toss('data', {s}); return s }
 export function isTagOrBlank(s) { return s === '' || isTag(s) }//a cell that holds a tag or the blank; === because 0 and false are not the blank
-//✅ ergo use
-export function checkTag(s) { if (!isTag(s)) toss('data', {s}); return s }//return to pass valid tag through
-//✅ ergo use
-export function isTag(s) {
-	return (
-		typeof s == 'string' &&
-		s.length == tag_length &&
-		/^[0-9A-Za-z]+$/.test(s)
-	)
-}
 test(() => {
-	ok( isTag('AgKxru95C7jFp5iPuK9O7'))
-	ok(!isTag('AgKxru95C7jFp5iPuK9O7b'))//too long
-	ok(!isTag('AgKxru95C7jFp5iPuK9_7'))//invalid character
-
-	ok(!isTag(''))
 	ok(isTagOrBlank(''))//the blank is fine here
 	ok(isTagOrBlank('21j3i1DJMw6JPkxYgTt1B'))//and so is a tag
 	ok(!isTagOrBlank(' ') && !isTagOrBlank(0) && !isTagOrBlank())//but nothing in between, and nothing that only compares equal to blank
@@ -851,8 +601,6 @@ test(() => {
 //  \___\___/ \__,_|\___|
 //                       
 
-//✅ ergo use
-export const prefix_alphabet = 'ABCDEFHJKMNPQRTUVWXYZ'//21 letters that don't look like numbers, omitting gG~9, iI~1, lL~1, oO~0, sS~5
 //choose a letter from the given alphabet that is a result of the hash of s
 //🆗 ergo ok: ergo judges text by its own trim, which differs at two characters; both calls here pass a tag
 export async function otpPrefix(s, alphabet) {
@@ -864,60 +612,6 @@ test(async () => {
 	ok(await otpPrefix('3IXdnF46zWIYmRb9TYFuw', 'ABCD') == 'A')
 	ok(await otpPrefix('4195KLh3ApK74M5gFHnbJ', 'ABCD') == 'D')
 	ok(await otpPrefix('6MIg9Bwj1ZC8wx6BLSgML', 'ABCD') == 'B')
-})
-
-//✅ ergo use
-export function otpGenerate(strength) {//generate a random numeric code avoiding starting 0 and any three in a row
-	checkInt1(strength)//provide strength as the desired length, like 4 "1234" or 6 "123456"
-	const ten = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-	let random = crypto.getRandomValues(new Uint32Array(strength))//we'll modulo each random 32bit/4byte/0-4.2million value unsigned integer into a single digit 0-9
-	let i = 0
-	function pick(avoid) {//pick a random number 0-9, avoiding what's given, or null to play the whole table
-		let digits = avoid === null ? ten : ten.filter(d => d != avoid)//triple equals because we're using null or a number
-		return digits[random[i++] % digits.length]
-	}
-	let code = ''+pick(0)//for the first digit, we exclude 0; pick will use random's first uint32 to choose random 1-9
-	for (let n = 1; n < strength; n++) {//loop adding remaining digits
-		let avoid = (n >= 2 && code[n-1] == code[n-2]) ? Number(code[n-1]) : null//if code ends double, avoid that digit
-		code += pick(avoid)
-	}
-	return code
-}
-test(() => {//sanity check
-	for (let strength of [4, 6, 8, 12]) {
-		let code = otpGenerate(strength)
-		ok(code.length == strength)//correct length
-		ok(/^\d+$/.test(code))//only digits 0-9
-		ok(code[0] != '0')//no leading zero
-		ok(!/(\d)\1\1/.test(code))//no triple digits (e.g. "111")
-	}
-})
-noop(() => {//demonstration
-	const n = 100
-	log(deindent`
-		example short codes:
-		${Array.from({length: n}, () => otpGenerate(4)).join(', ')}
-
-		and some standard ones:
-		${Array.from({length: n}, () => otpGenerate(6)).join(', ')}
-	`)
-})
-noop(() => {//fuzz test
-	const seconds = 4
-	function f(code) {
-		ok(code[0] != '0')//can't start 0
-		ok(!/(\d)\1\1/.test(code))//cant have three of the same in a row anywhere
-		return code
-	}
-	let cycles = 0
-	let start = Now()
-	while (Now() < start + (seconds*Time.second)) {
-		f(otpGenerate(4))
-		f(otpGenerate(6))
-		f(otpGenerate(20))
-		cycles += 3//check codes of three different lengths in each cycle
-	}
-	log(`generated and checked ${commas(cycles)} OTP codes in ${seconds} seconds`)
 })
 
 //  _   _                        _   _             _    
@@ -966,15 +660,6 @@ test(() => {
 // |_| |_|\__,_|___/_| |_|
 //                        
 
-//compute the 32 byte SHA-256 hash value of data
-//✅ ergo use, these two
-export const hash_size = 32//the hash value is 32 bytes
-export const hash_length = 52//which is 52 characters in base 32 without padding
-//✅ ergo use
-export function checkHash(s) { if (!isHash(s)) toss('data', {s}); return s }
-const hash_pattern = new RegExp(`^[A-Z2-7]{${hash_length - 1}}[AQ]$`)//52 base32 characters hold 260 bits and a hash is 256, so the last character's four spare bits must be zero, leaving it A or Q
-//✅ ergo use
-export function isHash(s) { return typeof s == 'string' && hash_pattern.test(s) }
 export function checkHashOrBlank(s) { if (!isHashOrBlank(s)) toss('data', {s}); return s }
 export function isHashOrBlank(s) { return s === '' || isHash(s) }//a cell that holds a hash or the blank, like credential_table's hash_text
 //🆗 ergo ok: ergo's also answers for blank text; every call here passes text that was checked or built not to be blank
@@ -985,27 +670,9 @@ export async function hashObject(o) {//hash a plain object by what it holds rath
 	checkPlain(o)
 	return await hashText(sortObjectToText(o))
 }
-//✅ ergo use
-export async function sha256(data) {
-	return Data({buffer: await crypto.subtle.digest('SHA-256', data.array())})
-}
 test(() => {
 	let h = 'OJW3O2W4BCQTNLXSZPFMOTMVRSAXI354UD4HIHNQC6U35ZW3QZBA'//a real hash
-	ok(isHash(h))
 	ok(isHash(random32()))//and what a fresh one looks like
-
-	ok(!isHash())//nothing
-	ok(!isHash(''))//blank
-	ok(!isHash(h.slice(1)))//too short
-	ok(!isHash(h+'A'))//too long
-	ok(!isHash(h.toLowerCase()))//our base32 is uppercase only
-	ok(!isHash('1'+h.slice(1)))//base32 has no 0, 1, 8, or 9
-	ok(!isHash(' '+h.slice(1)))//nor any space
-
-	ok(isHash(h.slice(0, -1)+'Q'))//the last character can be A or Q
-	ok(!isHash(h.slice(0, -1)+'B'))//and nothing else, as B would set a bit past the end of the hash
-
-	ok(checkHash(h) == h)//passes the value through
 	ok(isHashOrBlank(h) && isHashOrBlank(''))//a real hash passes, and so does the blank
 	ok(!isHashOrBlank(' ') && !isHashOrBlank('not a hash') && !isHashOrBlank(0))//but nothing in between
 	ok(checkHashOrBlank(h) == h)//passes the value through
@@ -1016,13 +683,6 @@ test(async () => {
 	ok((await hashText('hi'))      == 'R5BUGRTER5VZNX4J3WUQDRIXNMIKNWBZMHOTYGWIRNM3FXBSPKSA')//🍔
 })
 test(async () => {
-	let d = Data({random: 500})//hash 500 random bytes, different every time we run the test
-	let h = await sha256(d)
-	ok(h.size() == hash_size)//32 byte hash value, around 44 base62 characters
-	let d2 = await sha256(Data({text: 'hello'}))
-	ok(d2.base16() == '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824')//found on the web
-	ok(d2.base32() == 'FTZE3OS7WCRQ4JXIHMVMLOPCTYNRMHS4D6TUEXTTAQZWFE4LTASA')//not found on the web
-	ok(d2.base32().length == hash_length)
 	ok((await Data({text: 'hello'}).hash()).base32() == 'FTZE3OS7WCRQ4JXIHMVMLOPCTYNRMHS4D6TUEXTTAQZWFE4LTASA')//hash method with await is somewhat clumsy, ttd november2025
 })
 export function random32() {//return 32 random bytes in base32, quickly making a fake new hash value for testing
@@ -1039,20 +699,6 @@ test(() => {
 // | .__/ \__,_|___/___/ \_/\_/ \___/|_|  \__,_|
 // |_|                                          
 
-const password_pool_lower = 26//how many characters a password could be drawing from if it has any lowercase letter
-const password_pool_upper = 26//any uppercase letter
-const password_pool_numerals = 10//any numeral
-const password_pool_other = 12//anything else; we assume a dozen different likely "special characters" like ~!@#$...
-//✅ ergo use
-export function passwordBits(s) {//roughly how many bits of strength a password has, from the variety of its characters and its length; the caller decides how many is enough
-	checkString(s)
-	let pool = (
-		(/[a-z]/.test(s)        ? password_pool_lower    : 0) +
-		(/[A-Z]/.test(s)        ? password_pool_upper    : 0) +
-		(/[0-9]/.test(s)        ? password_pool_numerals : 0) +
-		(/[^a-zA-Z0-9]/.test(s) ? password_pool_other    : 0))//add up the pools this password draws from
-	return Math.floor(s.length * Math.log2(pool || 1))//each character could be any in the pool; total possibilities is pool^length; log2 of that gives bits, rounded down to a whole number
-}
 //🎁 ergo wrap: stays here with its four words; its body already calls passwordBits, which becomes ergo's
 export function passwordStrength(s) {//simple password strength meter, saying in a word what passwordBits counts
 	let bits = passwordBits(s)
@@ -1062,17 +708,6 @@ export function passwordStrength(s) {//simple password strength meter, saying in
 	return 'Very Strong'//note we correctly rate a long simple password like https://www.eff.org/dice unlike everyone else
 }
 test(() => {
-	ok(passwordBits('') == 0)//nothing typed is no strength at all
-	ok(passwordBits('a') == 4)//one lowercase letter is one of 26, and log2(26) is 4.7, which rounds down
-
-	ok(passwordBits('password') == 37)//eight lowercase letters
-	ok(passwordBits('Password') == 45)//one capital widens the pool for every character
-	ok(passwordBits('Password1') == 53)//a numeral widens it again, and the password is one longer
-	ok(passwordBits('Password1!') == 62)//and so does anything that isn't a letter or a numeral
-	ok(passwordBits('12345678') == 26)//only numerals is a small pool
-
-	ok(passwordBits('correct horse battery staple') == 146)//length counts for more than variety
-
 	ok(passwordStrength('password') == 'Weak')
 	ok(passwordStrength('Password1') == 'Fair')//53 bits, past the 50 that ends weak
 	ok(passwordStrength('Tr0ub4dor&3') == 'Strong')//68 bits
@@ -1193,96 +828,10 @@ test(() => {//canonical normalization is important when passwords might be 🇫�
 // |___/\__, |_| |_| |_|_| |_| |_|\___|\__|_|  |_|\___|
 //      |___/                                          
 
-const symmetric_strength = 256//256-bit AES, only slightly slower than 128, and the strongest ever
-const symmetric_vector_size = 12//12 byte initialization vector for AES-GCM, random for each encryption and kept plain with the ciphertext
-
-//✅ ergo use
-async function symmetricMakeKey() {
-	let key = await symmetric_createKey()
-	let keyData = await symmetric_exportKey(key)
-	return keyData
-}
-//✅ ergo use
-export async function encryptData(keyData, plainData) {
-	let key = await symmetric_importKey(keyData)
-	let cipherData = await symmetric_encrypt(key, plainData)
-	return cipherData
-}
-//✅ ergo use
-export async function decryptData(keyData, cipherData) {
-	let key = await symmetric_importKey(keyData)
-	let plainData = await symmetric_decrypt(key, cipherData)
-	return plainData
-}
 noop(async () => {//here's how you make new keys to store one in .env and cloudflare secrets
 	let s = ''
 	for (let i = 0; i < 100; i++) s += '\n'+(await symmetricMakeKey()).base62()
 	log(s)
-})
-test(async () => {
-	let plainText = 'hello, this is a short message'
-	let keyData = await symmetricMakeKey()
-	let cipherData = await encryptData(keyData, Data({text: plainText}))
-	let decryptedText = (await decryptData(keyData, cipherData)).text()
-	ok(decryptedText == plainText)
-})
-
-async function symmetric_createKey() {
-	return await crypto.subtle.generateKey({name: 'AES-GCM', length: symmetric_strength}, true, ['encrypt', 'decrypt'])
-}
-async function symmetric_exportKey(key) {//do this once per application instance launch. the length is 64 base16 characters
-	return Data({buffer: await crypto.subtle.exportKey('raw', key)})//key is an imported CryptoKey object
-}
-async function symmetric_importKey(keyData) {//do this once per script run, not every time a function that needs it is called!
-	return await crypto.subtle.importKey('raw', keyData.array(), {name: 'AES-GCM', length: symmetric_strength}, true, ['encrypt', 'decrypt'])
-}
-async function symmetric_encrypt(key, plainData) {
-	let vector = Data({random: symmetric_vector_size})//every encrypt operation has its own initialization vector of 12 secure random bytes
-	let cipher = Data({buffer: await crypto.subtle.encrypt({name: 'AES-GCM', iv: vector.array()}, key, plainData.array())})
-	let storeBin = Bin(vector.size() + cipher.size())
-	storeBin.add(vector)//it's ok to keep the initialization vector with the cipher bytes, pack them together for storage
-	storeBin.add(cipher)
-	return storeBin.data()
-}
-async function symmetric_decrypt(key, storeData) {//stored data that is initialization vector followed by cipher bytes
-	let vector = storeData.clipView(0, symmetric_vector_size)//unpack
-	let cipher = storeData.clipView(symmetric_vector_size, storeData.size())
-	return Data({buffer: await crypto.subtle.decrypt({name: 'AES-GCM', iv: vector.array()}, key, cipher.array())})
-}
-test(async () => {
-
-	//create and export key for symmetric encryption
-	let key = await symmetric_createKey()
-	let keyData = await symmetric_exportKey(key)
-	ok(keyData.size() == 32)//symmetric keys are 32 bytes
-
-	//import it again, taking it through base62 text
-	let keyImported = await symmetric_importKey(Data({base62: keyData.base62()}))
-	ok(key instanceof CryptoKey)//both keys look good
-	ok(keyImported instanceof CryptoKey)
-
-	//encrypt a short message
-	let p = 'a short message'//plaintext p, a string
-	let c = await symmetric_encrypt(keyImported, Data({text: p}))//ciphertext c, a Data
-	let d = await symmetric_decrypt(keyImported, c)//decrypted plaintext d, a Data
-	ok(p == d.text())//we got the same message back out again!
-})
-test(async () => {
-
-	//import a premade key
-	let key = await symmetric_importKey(Data({base62: 'EtVcrWWKwMRSkcOwI0GjztMltipZXlKieRXJygDiveLh'}))
-	ok(key instanceof CryptoKey)
-
-	//test it encrypting and decrypting
-	let p = "Another message, let's make this one a little bit longer. There's important stuff to keep safe in here, no doubt!"
-	let c = await symmetric_encrypt(key, Data({text: p}))
-	let d = await symmetric_decrypt(key, c)
-	ok(p == d.text())
-
-	//here's some premade ciphertext, let's decrypt it as well
-	let c2 = Data({base62: '9rvozTn89KacmVq0SNJB3DbRRdrJNARwr7I7szYrm17igrKdiav90UOlzTV1OgOcgnBzggjz4dzdMQ2UcwLiteSrmHWH1AHJrZH9XmRLJomhQQK33xzrRHuH9Gtbv7RIowaebie3rlxvh8Ucagz1K8Iz6r3lSI33bmlwmaqs0ANiGFZaFrAWLfxuSHlDEZ'})
-	let d2 = await symmetric_decrypt(key, c2)
-	ok(p == d2.text())
 })
 
 //even more convenient with key storage, methods, type conversion, and stringification
@@ -1320,54 +869,6 @@ test(async () => {
 	opened = await symmetric.decryptObject(envelope)
 	ok(opened.number == 7)
 	ok(opened.users.length == 2 && opened.users[1] == 'Bob')
-})
-
-//  _                          
-// | |__  _ __ ___   __ _  ___ 
-// | '_ \| '_ ` _ \ / _` |/ __|
-// | | | | | | | | | (_| | (__ 
-// |_| |_|_| |_| |_|\__,_|\___|
-//                             
-
-//✅ ergo use, these two
-export async function hmacSha1(secretData, messageData)   { return await _hmac('SHA-1',   secretData, messageData) }//what TOTP is built on
-export async function hmacSha256(secretData, messageData) { return await _hmac('SHA-256', secretData, messageData) }
-async function _hmac(hashAlgorithm, secretData, messageData) {//given shared secret key should be 32 bytes of random data
-	let key = await crypto.subtle.importKey(
-		'raw',
-		secretData.array(),
-		{name: 'HMAC', hash: {name: hashAlgorithm}},//the keyed-Hash Message Authentication Code, by Mihir Bellare, Ran Canetti, and Hugo Krawczyk in their 1997 RFC 2104
-		false,//not extractable
-		['sign']
-	)
-	let b = await crypto.subtle.sign(
-		'HMAC',
-		key,
-		messageData.array()
-	)/*
-	.------------------------.
-	|\\////////       90 min |
-	| \/  __  ______  __     |
-	|    /  \|\.....|/  \    |
-	|    \__/|/_____|\__/    |
-	| B         HMAC Secured |
-	|    ________________    |
-	|___/_._o________o_._\___| wtx */return Data({buffer: b})
-}
-test(async () => {
-	//log(Data({random: hash_size}).base16())//uncomment to generate secure random secret to share and store securely
-
-	let sharedSecretData = Data({base16: 'f9b9079fa7021b0c67f26de8758cde5b02e1944dade0e9041d00e808a4b21cc7'})//example shared secret both sides have secure
-	let signature = await hmacSha256(sharedSecretData, Data({text: 'example message'}))
-	ok(signature.size() == hash_size)//hmac hashes are 32 bytes
-	ok(signature.base16() == '1b8f8b63c8bacedebe05f030e05f325c185cb8fe771abcb07987688e823928b4')
-	ok(signature.base64() == 'G4+LY8i6zt6+BfAw4F8yXBhcuP53GryweYdojoI5KLQ=')
-
-	let path = '/folder1/folder2/'
-	let tick = '1733765298051'
-	let seed = 'gFpzqGE3YVZkpazvNC9hQ'//we're throwing in a random seed, probably unnecessarily
-	let message = `path=${encodeURIComponent(path)}&tick=${tick}&seed=${seed}`//compose a query string
-	ok((await hmacSha256(sharedSecretData, Data({text: message}))).base64() == 'qDOJXeFRSZLnuI5mm+YnZ9lIBCr87y/yA7vyXxfGqTc=')
 })
 
 //                 
@@ -1457,50 +958,7 @@ const curve_number_size = 32//each number in a P-256 key or signature is 32 byte
 const curve_point_full = 4//the byte that starts a public key, saying the point's x and y both follow in full
 const curve_public_size = 1 + (2*curve_number_size)//65 bytes: a public key is that starting byte, then x, then y
 const curve_private_size = curve_public_size + curve_number_size//97 bytes: a private key is its own public key, then its secret number
-const curve_signature_size = 2*curve_number_size//64 bytes: a signature is two numbers, r and then s
 
-//✅ ergo use, these two
-export async function curveMakeSigningKeys()   { return await _curveMakeKeys('ECDSA', ['sign', 'verify']) }//a new ECDSA P-256 pair for signing
-export async function curveMakeAgreementKeys() { return await _curveMakeKeys('ECDH',  ['deriveBits'])      }//a new ECDH P-256 pair for key agreement
-//✅ ergo use
-export async function curveSign(key, messageData) {//sign a message with a private key, returns signature Data
-	let privateKey = await _curveImportPrivate(key, 'ECDSA', ['sign'])
-	return Data({buffer: await crypto.subtle.sign({name: 'ECDSA', hash: {name: 'SHA-256'}}, privateKey, messageData.array())})
-}
-//✅ ergo use
-export async function curveVerify(key, signatureData, messageData) {//verify a signature with a public key, returns boolean
-	let publicKey = await _curveImportPublic(key, 'ECDSA', ['verify'])
-	return await crypto.subtle.verify({name: 'ECDSA', hash: {name: 'SHA-256'}}, publicKey, signatureData.array(), messageData.array())
-}
-//✅ ergo use
-export async function curveDerive(myPrivateKey, theirPublicKey) {//derive a shared 32 byte secret from my private key and their public key
-	let myPrivate = await _curveImportPrivate(myPrivateKey, 'ECDH', ['deriveBits'])
-	let theirPublic = await _curveImportPublic(theirPublicKey, 'ECDH', [])
-	let bits = await crypto.subtle.deriveBits({name: 'ECDH', public: theirPublic}, myPrivate, 8*curve_number_size)//the x of the point both sides arrive at, all 256 bits of it
-	return Data({buffer: await crypto.subtle.digest('SHA-256', bits)})//hash the raw x-coordinate to remove bias and produce a uniform key
-}
-async function _curveMakeKeys(name, uses) {//make a new pair of keys, returns {publicKey, privateKey}, each as bytes in a Data
-	let keys = await crypto.subtle.generateKey({name, namedCurve: 'P-256'}, true, uses)
-	let publicKey = Data({buffer: await crypto.subtle.exportKey('raw', keys.publicKey)})//the platform's raw form of a public key is exactly our 65 bytes
-	let j = await crypto.subtle.exportKey('jwk', keys.privateKey)//but it has no raw form for a private key, and hands out the secret number only inside a jwk
-	let b = Bin(curve_private_size)
-	b.add(publicKey); b.add(_base64urlToData(j.d))//the public key, then the secret number
-	return {publicKey, privateKey: b.data()}
-}
-async function _curveImportPublic(key, name, uses) {//hand a public key's bytes to the platform
-	if (key.size() != curve_public_size || key.get(0) != curve_point_full) toss('data', {key})//the one form we take: the right size, starting with the byte 4
-	return await crypto.subtle.importKey('raw', key.array(), {name, namedCurve: 'P-256'}, false, uses)
-}
-async function _curveImportPrivate(key, name, uses) {//hand a private key's bytes to the platform, which takes one only as a jwk object
-	let n = curve_number_size
-	if (key.size() != curve_private_size || key.get(0) != curve_point_full) toss('data')//the right size, starting with a public key; no watch, to keep a private key out of the error
-	return await crypto.subtle.importKey('jwk', {
-		kty: 'EC', crv: 'P-256',
-		x: _dataToBase64url(key.clipView(1,     1+n)),//past the byte that starts the public key
-		y: _dataToBase64url(key.clipView(1+n,   1+n+n)),
-		d: _dataToBase64url(key.clipView(curve_public_size, curve_private_size)),//the secret number, after the public key
-	}, {name, namedCurve: 'P-256'}, false, uses)//the platform refuses a secret number that doesn't produce the point beside it
-}
 function _dataToBase64url(d) { return d.base64().replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '') }//jwk writes its numbers in the url flavor of base64, with no padding
 function _base64urlToData(s) { return Data({base64: s.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - s.length % 4) % 4)}) }
 
@@ -1541,21 +999,6 @@ noop(async () => {//use to make new keypairs
 	}))
 })
 
-test(async () => {//sign and verify with fresh keys each run
-	let keys = await curveMakeSigningKeys()
-	let trueMessage = 'here is a plaintext message to sign. file 456789, please.'
-	let signatureData = await curveSign(keys.privateKey, Data({text: trueMessage}))
-	ok(signatureData.size() == curve_signature_size)//signature is 64 bytes, around 87 base62 characters
-	let signatureDataRemade = Data({base62: signatureData.base62()})//go through text like we sent it over the wire
-
-	ok(await curveVerify(keys.publicKey, signatureDataRemade, Data({text: trueMessage})))
-
-	let signatureDataWrong = Data({base16: '701a04a33314603371b7833301191deea5cf1d70ce93ffb0707fdb8ca400e1132351ac2e11bb12472d2992e61d3d668e5442caa620d3aaf34db61d26aeffbad9'})
-	ok(!(await curveVerify(keys.publicKey, signatureDataWrong, Data({text: trueMessage}))))//transplanted signature
-
-	let wrongMessage = 'here is a plaintext message to sign. file 111222, please.'
-	ok(!(await curveVerify(keys.publicKey, signatureDataRemade, Data({text: wrongMessage}))))//tampered message
-})
 test(async () => {//sign and verify with premade keys, as they will come from access secrets
 	let privateKeyData = curveJwkToKey(Data({base62: 'Up9YScOXEX9IBJ8sDX8h8bIXEX9KD75pCbP5JrkQINCtKtoQSMapTrW4BMkQU49ZNqLbMcebTtzpP6eQDa5u8XlXPNWr8YerScLaB29gPNaVRu0q8YeR8cDePtvXNHlXQuGw8YdXGKCXB29v8YdXUYaaDN1qJZ5JRKG8MbeQPtwxOa9bGLDrG3PpCrjpHNIoLN9KSJ9uGLP0Sp8h8cZXEX8uGb9pP4wwDbLeCLGoH3L4H6PmRNG2Jc5QIqLoHZoKPMwFSKGgKsLmMYag8cr'}))//a jwk of 206 bytes
 	let publicKeyData = curveJwkToKey(Data({base62: 'Up9YScOXEX9IBJ8sDX8h8bLvT28xT79sPHlXQtLwNtiS7CXEahXTbLpQMPw8arh8bkrUH8x8ZL38XlXU28x8cdwPJLlCrw0Kts4H5efMbTmUb9HPZLJT4ItSYD8CZarCLLpL74pTrLMINCXB29w8YdXDrPXSbGEUJPaQJ5KSKjsG4WbRbsrIZwoMZCsSKeCL6LmJu54QsDLRadwQp9iI'}))//a jwk of 158 bytes
@@ -1575,15 +1018,6 @@ test(async () => {//sign and verify with premade keys, as they will come from ac
 	ok(!(await curveVerify(publicKeyData, wrongSignatureData, Data({text: trueMessage}))))
 	ok(!(await curveVerify(publicKeyData, premadeSignatureData, Data({text: wrongMessage}))))
 })
-test(async () => {//alice and bob derive the same shared secret from each other's public keys
-	let alice = await curveMakeAgreementKeys()
-	let bob = await curveMakeAgreementKeys()
-
-	let secretAlice = await curveDerive(alice.privateKey, bob.publicKey)
-	let secretBob = await curveDerive(bob.privateKey, alice.publicKey)
-	ok(secretAlice.base62() == secretBob.base62())//same shared secret from both sides
-	ok(secretAlice.size() == hash_size)//32 bytes, ready to use as an AES-256 key
-})
 test(async () => {//premade ecdh keys produce the expected shared secret
 	let alicePrivate = curveJwkToKey(Data({base62: 'Up9gPNaVRu0q8YeR8bGaSbatPKkaUH8h8bGaSbatPK9eT7CXNHlXPNWr8YerScLaB29gT7ZXEX95Ip8h8cjXEX9MQJDIGNPCTtTZGtLwQpsZSMaKTaTwHMItG6iGZiPsIrOs0LIY0lHrLgD7SXB29w8YdXIu8wUcWrM50fGriIHsAK70hNsTwT3aYCZadQaGuE4IuKbLDTqamPrLMC3jXB29YScOXEX9IBJ8sDX8h8bIXEX8kDqT8HteuIqGBD5WxNriPZPESZk2H6iNtPwGMD2J3KtC4PAUZ5xK4ecINSXVI'}))//a jwk of 224 bytes
 	let bobPublic = curveJwkToKey(Data({base62: 'Up9gPNaVRu0q8YeRNHlXPNWr8YerScLaB29gT7ZXEX95Ip8h8cjXEX8lT4vkPMZsLZ9KTYWgTbzkObCoHboqRa08IM8kD5TKIsaeR3abP4okLu9c8XlXUH8x8Y0CL6LbKb9gLcarOZW9MY0IDLiPJLpPJWxSNLgObzoTbobJKCrHreYGYPg8XlXOu9t8YdXK2rpDJOXVI'}))//a jwk of 150 bytes
@@ -1599,30 +1033,6 @@ test(async () => {//premade ecdh keys produce the expected shared secret
 	let secretEve = await curveDerive(evePrivate, bobPublic)
 	ok(secretEve.base62() != secretAlice.base62())//eve can't derive the same secret
 })
-
-test(async () => {//what a key looks like: a public key is 65 bytes, and a private key is 97, starting with its own public key
-	for (let keys of [await curveMakeSigningKeys(), await curveMakeAgreementKeys()]) {
-		ok(keys.publicKey.size() == curve_public_size && keys.publicKey.get(0) == curve_point_full)//65 bytes: the byte 4, then x, then y
-		ok(keys.privateKey.size() == curve_private_size)//97 bytes: the public key, then the secret number
-		ok(keys.privateKey.clipView(0, curve_public_size).base16() == keys.publicKey.base16())//the first 65 bytes of a private key are the public key that goes with it
-	}
-})
-test(async () => {//the premade keys above written out as bytes, with no jwk anywhere; these values pin the key format for any other implementation
-	let signPrivate = Data({base16: '04cfd7b9a773404a60c76636609f36d17c44ad0faaf71f622dd54ad3ab6c04540bec56eb74dcba7a2d53a87e431df9e6b4136a642e6a24b4de9cea8391252767d94f8aabd9f10e29902ce92959aa2af01c3fa467105dff97d9cdfc28d9d8d9e90c'})
-	let signPublic  = Data({base16: '04cfd7b9a773404a60c76636609f36d17c44ad0faaf71f622dd54ad3ab6c04540bec56eb74dcba7a2d53a87e431df9e6b4136a642e6a24b4de9cea8391252767d9'})
-	let message = 'another plaintext message. file 852963, please.'
-	ok(await curveVerify(signPublic, Data({base62: '5pinSlkiWpC73iszJtg5QUsFKcAfxP5lQaOnzEP6MeJUWiQ7ihLRNUpKzF6QiS5Zl6OhksO9Zz9jmoMSFRXlIcQI'}), Data({text: message})))//a signature made earlier still verifies
-	ok(await curveVerify(signPublic, await curveSign(signPrivate, Data({text: message})), Data({text: message})))//and so does one made now, which is different every time
-	ok(!(await curveVerify(signPublic, await curveSign(signPrivate, Data({text: message})), Data({text: message+' '}))))//but not against a message even one space longer
-	ok(!(await curveVerify(signPublic, Data({base62: 'ZLOrDBRVT4gf5FS53He0WFNqCKp4tI2rY9fVYf5bG7ZqGQyHFjM97YCHr660soNiVvxPUuU1KkZuhUtwAia3k8'}), Data({text: message}))))//nor does a signature that was never made with this key
-
-	let alicePrivate = Data({base16: '04562dcf12f2f081d19eca4f9daa24ef5b221de83a053a04f870f501d29284938c0abf73c6d5cf8c6380f893e997f5b2b7d7362218d3c3c0fb45e330f67804574ffbbec72a3c02e0ae17cff39f14daca047a3f7f211c04be7ad052730333c9800c'})
-	let alicePublic  = Data({base16: '04562dcf12f2f081d19eca4f9daa24ef5b221de83a053a04f870f501d29284938c0abf73c6d5cf8c6380f893e997f5b2b7d7362218d3c3c0fb45e330f67804574f'})
-	let bobPrivate   = Data({base16: '04d2d37e7a2e55053bfc92fa3e6dcd4996c9cf1c06fee164c262297d7dd2e65ab8d0b4de7d16e4572b5b1c86743f9fdee6b7bcceaba46e8d6f95f302e0a25c17a9baa886b1b23349a30c8c2747c8d6706ce499d14238d259c4b57755e08dfa662a'})
-	let bobPublic    = Data({base16: '04d2d37e7a2e55053bfc92fa3e6dcd4996c9cf1c06fee164c262297d7dd2e65ab8d0b4de7d16e4572b5b1c86743f9fdee6b7bcceaba46e8d6f95f302e0a25c17a9'})
-	ok((await curveDerive(alicePrivate, bobPublic)).base62() == 'Y0N4czvmiVylHBsDiLdSMdoYiTQ394MYYLXgsgryNar8')//the known shared secret, from alice's side
-	ok((await curveDerive(bobPrivate, alicePublic)).base62() == 'Y0N4czvmiVylHBsDiLdSMdoYiTQ394MYYLXgsgryNar8')//and from bob's
-})
 test(() => {//between our bytes and the web's jwk, both ways
 	let publicKey  = Data({base16: '04cfd7b9a773404a60c76636609f36d17c44ad0faaf71f622dd54ad3ab6c04540bec56eb74dcba7a2d53a87e431df9e6b4136a642e6a24b4de9cea8391252767d9'})
 	let privateKey = Data({base16: '04cfd7b9a773404a60c76636609f36d17c44ad0faaf71f622dd54ad3ab6c04540bec56eb74dcba7a2d53a87e431df9e6b4136a642e6a24b4de9cea8391252767d94f8aabd9f10e29902ce92959aa2af01c3fa467105dff97d9cdfc28d9d8d9e90c'})
@@ -1636,39 +1046,6 @@ test(() => {//between our bytes and the web's jwk, both ways
 
 	let fromPlatform = '{"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"z9e5p3NASmDHZjZgnzbRfEStD6r3H2It1UrTq2wEVAs","y":"7FbrdNy6ei1TqH5DHfnmtBNqZC5qJLTenOqDkSUnZ9k"}'
 	ok(curveJwkToKey(Data({text: fromPlatform})).base16() == publicKey.base16())//a jwk the platform exported names its uses and lists its fields in another order, and reads to the same key
-})
-
-test(async () => {//alice signs an open letter that anyone can verify is from her
-	let alice = await curveMakeSigningKeys()
-
-	let letter = 'To whom it may concern: the bridge grant is approved and construction may begin.'
-	let signature = await curveSign(alice.privateKey, Data({text: letter}))
-
-	ok(await curveVerify(alice.publicKey, signature, Data({text: letter})))//anyone with alice's public key can verify
-
-	let tampered = 'To whom it may concern: the bridge grant is denied.'
-	ok(!(await curveVerify(alice.publicKey, signature, Data({text: tampered}))))//tampered letter fails
-})
-test(async () => {//alice sends bob a private message; bob knows only alice could have sent it
-	let aliceSign = await curveMakeSigningKeys()//alice's signing keypair (ECDSA)
-	let aliceAgree = await curveMakeAgreementKeys()//alice's key agreement keypair (ECDH)
-	let bobAgree = await curveMakeAgreementKeys()//bob's key agreement keypair (ECDH)
-
-	//alice composes and signs her message
-	let message = 'Dear Bob, meet me at the library at noon.'
-	let signature = await curveSign(aliceSign.privateKey, Data({text: message}))
-
-	//alice derives the shared secret with bob and encrypts message+signature together
-	let sharedKey = await curveDerive(aliceAgree.privateKey, bobAgree.publicKey)
-	let envelope = await encryptData(sharedKey, Data({text: makeText({message, signature: signature.base62()})}))
-
-	//bob derives the same shared secret and opens the envelope
-	let sharedKeyBob = await curveDerive(bobAgree.privateKey, aliceAgree.publicKey)
-	let opened = makeObject((await decryptData(sharedKeyBob, envelope)).text())
-	ok(opened.message == message)//bob reads the message
-
-	//bob verifies alice's signature to confirm she wrote it
-	ok(await curveVerify(aliceSign.publicKey, Data({base62: opened.signature}), Data({text: opened.message})))
 })
 
 /*
@@ -1737,40 +1114,6 @@ But there's an app for that: npm otpauth is popular and works in a web worker, b
 
 Also, about backup codes: Many TOTP implementations at the user level include setting backup codes, but they're not part of the standard, and we're going to use other credentials as multiple factors for account recovery instead
 */
-//✅ ergo use
-export const totp_constants = Object.freeze({//about the totp standard and our typical use of it
-	secret_size: 20,//20 bytes = 160 bits is standard and secure; longer would make the QR code denser
-	algorithm: 'SHA1',//SHA1-HMAC is what authenticator apps expect
-	code_length: 6,//6 digit codes, what users are used to
-	period: 30,//30 second refresh, also what users are used to
-	window: 1,//permit codes from the previous and next 1 time periods to work with clock synchronization and user delay
-})
-
-//make sure codes and secret from the page are present and look ok with these helper functions
-//✅ ergo use, these two
-export function checkTotpSecret(secret) { if (!isTotpSecret(secret)) toss('check'); return secret }//and nothing of the secret in the error
-export function isTotpSecret(secret) {//a totp secret is 20 bytes encoded in base 32 like "X7C25WC6CUCF77BO7BOCVUHAZ553UKYA"
-	return typeof secret == 'string' && /^[A-Z2-7]{32}$/.test(secret)//20 bytes are 160 bits, exactly 32 characters of 5 bits each, with none to spare
-}
-//✅ ergo use, these two
-export function checkTotpCode(code) { if (!isTotpCode(code)) toss('check', {code}); return code }
-export function isTotpCode(code) {//code is a string of 6 numerals that can start 0 like "012345"
-	return isNumerals(code, totp_constants.code_length)
-}
-test(() => {
-	ok(isTotpSecret('X7C25WC6CUCF77BO7BOCVUHAZ553UKYA'))
-	ok(!isTotpSecret('x7c25wc6cucf77bo7bocvuhaz553ukya'))//lowercase
-	ok(!isTotpSecret('X7C25WC6CUCF77BO7BOCVUHAZ553UKY'))//a character short
-	ok(!isTotpSecret(''))
-	ok(!isTotpSecret())
-
-	ok(isTotpCode('012345'))//a code can start with zero
-	ok(!isTotpCode('12345'))
-	ok(!isTotpCode('1234567'))
-	ok(!isTotpCode(' 12345'))
-	ok(!isTotpCode(123456))//a number is not a code
-	ok(!isTotpCode(['123456']))//and neither is an array holding one
-})
 
 //make the qr code for the user to scan to set up their authenticator app
 //🆗 ergo ok: ergo judges the brand and account by its own trim, which differs at two characters; ours are the site's domain and a user's name
@@ -1798,14 +1141,6 @@ export async function totpEnroll({brand, account, secret, label}) {//call with l
 			})
 		),
 	}
-}
-//compute the given totp secret's hash identifier like "g3" to show the user text like "... [g3]" to make it easier to find in the authenticator app
-//✅ ergo use
-export async function totpIdentifier({secret}) {//one letter and one digit like "a2", 260 unique values, 50% collision after ~19 hashes
-	let v = (await Data({text: secret.base32()}).hash()).view()//read both from the hash, so the identifier doesn't help reveal the secret
-	let letter = String.fromCharCode(97 + v.getUint32(0, false) % 26)//bytes 0-3 for letter, 2^32 mod 26 = 22, ~0.0000006% bias
-	let digits = (v.getUint32(4, false) % 10000).toString().padStart(4, '0')//bytes 4-7 for digits, 2^32 mod 10000 = 7296, ~0.0002% bias
-	return letter + digits.slice(0, 1)
 }
 
 //determine if a code is valid for a secret at the given time
@@ -2872,8 +2207,9 @@ function look30Instance(q) {
 test(async () => {
 	ok(look30Instance(/abc/).type == 'RegExp')
 	ok(look30Instance(new Promise((resolve, reject) => resolve('done'))).type == 'Promise')
-	ok(look30Instance(symmetric_createKey()).type == 'Promise')//forgot await
-	ok(look30Instance(await symmetric_createKey()).type == 'CryptoKey')//there it is
+	let key = crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt'])//the platform hands back a promise of a key
+	ok(look30Instance(key).type == 'Promise')//forgot await
+	ok(look30Instance(await key).type == 'CryptoKey')//there it is
 
 	let d = look30Instance(new Date(15*Time.minute))
 	ok(d.type == 'Date' && d.show == '1970-01-01T00:15:00.000Z')
@@ -4391,12 +3727,6 @@ test(() => {
 //                                                                                              
 
 //a new simple protocol that can hash huge files on both the server and the page; introducing the "Fuji" system 🗻
-//✅ ergo use
-export const hash_protocol = {
-	pieces: Object.freeze({title: 'Fuji.Pieces.SHA256.4MiB.', size: 4*Size.mb}),
-	tips:   Object.freeze({title: 'Fuji.Tips.SHA256.4KiB.',   size: 4*Size.kb}),
-}
-test(() => { ok(hash_protocol.pieces.size == 4_194_304); ok(hash_protocol.tips.size == 4096) })
 /*
 4 MiB hashes in ~10ms similar to the frequency of page animation frames,
 uploads in under a second over a typical cable modem, and
