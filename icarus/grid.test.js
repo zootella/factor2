@@ -1,7 +1,9 @@
 
 //grid tests--the integration suite over the simulated database, moved out of the level files august 2026
-//only the monorepo root's test.js imports this file; the icarus barrel, site, and net23 have no knowledge of it, so test closures never ride in a production bundle or the lambda artifact
+//vitest runs this file with the unit tests; nothing imports it, so the tests, their helpers, and the fake database adapter never ride in a production bundle or the lambda artifact
 
+import {test, assert, beforeAll} from 'vitest'
+const {ok} = assert//keep the short name tiny tests used, so test bodies stay as they were
 import {//from ergo
 Time, Tag, totp_constants, Data, hashText, totpGenerate,
 isText, hash_size,
@@ -10,7 +12,7 @@ import {
 defined, hashObject, makeObject, makeText,
 } from './core.js'
 import {
-Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode, ok, runTests,
+Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode,
 } from './level0.js'
 import {
 Limit, validateEmail, validateEmailOrPhone, pgliteDynamicImport,
@@ -38,9 +40,8 @@ credentialOtpMentioned, credentialOtpChallenged, credentialOtpProven,
 credentialCloseAccount,
 } from './level3.js'
 
-let _grid = []//grid test functions collected by grid(); run by runDatabaseTests()
 const gridDoor = {origin: 'https://example.com', ip: '203.0.113.7', geography: {country: 'US', city: 'Akron'}, browser: {agent: 'Mozilla/5.0'}, browserHash: 'VNTDBXDMLKBBT7YICWOHGYE2DKIM7HND55KNAMXXFOWUYAK6CXJQ', tag: Tag()}//the door grid tests run below, holding the four cells, the browser hash, and the tag that ledger writes read from a door, so every row they write names the request it came from
-function grid(f) { _grid.push(f) }
+function grid(f) { test('', () => doorAsyncLocalStorageRun(gridDoor, f)) }//every grid test runs with the test door retrievable below it, the way request code does; they run in the order written, and share one database
 function random32() { return Data({random: hash_size}).base32() }//32 random bytes in base32, a made-up hash for a test to put where a real one goes; the tests below want a great many of them
 
 //the otp tests read each code from the inbox the simulation database carries, which send fills in place of handing the message to the lambda, the way a person reads the code from their email or texts
@@ -1837,7 +1838,8 @@ grid(async () => {
 //                                                                                       
 
 //after running all the isomorphic test() tests, $ yarn test calls here to run the grid() tests
-export async function runDatabaseTests() {
+beforeAll(async () => {//once, before the first grid test
+	process.loadEnvFile()//load .env to be able to access secrets; vitest doesn't
 	enterSimulationMode()//replace Now() and Tag() with simulated versions for local Node tests
 
 	let sources = []
@@ -1847,9 +1849,7 @@ export async function runDatabaseTests() {
 	await decryptKeys('grid', sources)//grid() tests can use public and secret keys with Key()
 
 	await setupTestDatabase()//stand up PGlite and park it in level2 before any test calls getDatabase()
-
-	return await doorAsyncLocalStorageRun(gridDoor, () => runTests(_grid))//every grid test runs with the test door retrievable below it, the way request code does
-}
+})
 async function setupTestDatabase() {//build ephemeral in-memory PostgreSQL, wrap it in the supafake adapter, and register the package so getDatabase() returns it in simulation mode
 	let {pglite} = await pgliteDynamicImport()
 	let p = new pglite.PGlite()

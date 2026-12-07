@@ -1580,16 +1580,16 @@ the design is simple:
 //                                            
 
 let _supabase//Supabase client connected to real cloud database; used in all environments except grid tests
-let _testDatabase//in simulation mode, runDatabaseTests in grid.js builds PGlite and the supafake adapter, and parks the package here
+let _testDatabase//in simulation mode, the setup in grid.test.js builds PGlite and the supafake adapter, and parks the package here
 
-let _sql = []//SQL schema statements collected by SQL(); grid.js reads them with sqlList() to build matching PGlite tables
+let _sql = []//SQL schema statements collected by SQL(); grid.test.js reads them with sqlList() to build matching PGlite tables
 export function SQL(s) { _sql.push(s) }
 export function sqlList() { return _sql }
 export function setTestDatabase(o) { _testDatabase = o }
 
 export async function getDatabase() {
 	if (isInSimulationMode()) {//running in local Node, $ yarn test has entered simulation mode to run grid tests
-		if (!_testDatabase) toss('state')//runDatabaseTests in grid.js registers the test database before any grid test runs
+		if (!_testDatabase) toss('state')//the setup in grid.test.js registers the test database before any grid test runs
 		return _testDatabase
 	} else {//every other environment and runtime, including local development and deployed production
 		if (!_supabase) {//first call in this mode, setup supabase
