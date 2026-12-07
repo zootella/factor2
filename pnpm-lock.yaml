@@ -10,7 +10,7 @@ importers:
     dependencies:
       icarus:
         specifier: workspace:*
-        version: link:icarus2
+        version: link:icarus
     devDependencies:
       '@electric-sql/pglite':
         specifier: ^0.3.15
@@ -28,7 +28,7 @@ importers:
         specifier: ^9.5.0
         version: 9.5.1
 
-  icarus2:
+  icarus:
     dependencies:
       '@supabase/supabase-js':
         specifier: ^2.95.3

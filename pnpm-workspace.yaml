@@ -1,4 +1,4 @@
 
 #workspaces for pnpm
 packages:
-  - icarus2 #shared isomorphic library, package name icarus, copied from cold3's icarus
+  - icarus #shared isomorphic library, package name icarus, copied from cold3's icarus

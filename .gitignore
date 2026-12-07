@@ -45,6 +45,12 @@ vite.config.ts.timestamp-*
 env.js
 card.js
 
+#hidden, anything with hide as its own part of the name stays out of git, like letters between projects
+*.hide
+*.hide.*
+hide/
+/hide.*
+
 #logs and diffs
 logs
 *.log

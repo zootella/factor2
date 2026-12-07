@@ -31,12 +31,12 @@ process.loadEnvFile()//put .env properties on process.env
 
 	./seal.js             $ npm run seal to generate the next two files:
 	./wrapper.txt         first, a file manifest
-	./icarus2/wrapper.js  from that, hash and date of the manifest, versioning the code
+	./icarus/wrapper.js   from that, hash and date of the manifest, versioning the code
 												and including the contents of .env.keys with secrets encrypted with the server symmetric key
-	./icarus2/level0.js   level0.js imports wrapper.js, adding environment detection, a tick and tag
+	./icarus/level0.js    level0.js imports wrapper.js, adding environment detection, a tick and tag
 */
 const pathWrapperTxt = 'wrapper.txt'
-const pathWrapperJs  = 'icarus2/wrapper.js'
+const pathWrapperJs  = 'icarus/wrapper.js'
 const pathReadme     = 'README.md'//github.com renders as cover
 async function main() {
 	let list = await listFiles()
