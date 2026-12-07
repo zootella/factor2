@@ -266,6 +266,7 @@ test(() => {//canonical normalization is important when passwords might be 🇫�
 // |___/\__, |_| |_| |_|_| |_| |_|\___|\__|_|  |_|\___|
 //      |___/                                          
 
+//🔧 tool: make new symmetric keys
 noop(async () => {//here's how you make new keys to store one in .env and cloudflare secrets
 	let s = ''
 	for (let i = 0; i < 100; i++) s += '\n'+(await symmetricMakeKey()).base62()
@@ -427,6 +428,7 @@ export function curveKeyToJwk(key) {
 	j.y = _dataToBase64url(p.clipView(1+n, 1+n+n))
 	return Data({text: makeText(j)})
 }
+//🔧 tool: make new curve keypairs, for signing and for key agreement
 noop(async () => {//use to make new keypairs
 	let s = await curveMakeSigningKeys()
 	let a = await curveMakeAgreementKeys()
@@ -1854,6 +1856,7 @@ noop(async () => {
 
 
 
+//🔧 tool: hash a file on disk, named on the command line
 //turn on: try out on the command line with real files $ yarn test ~/Downloads/big.mov
 noop(async () => {
 	const node = await (await import('./level1.js')).nodeDynamicImport()

@@ -25,7 +25,7 @@ makePlain,
 //  \__|_|_| |_|\__, |  \__\___||___/\__|___/
 //              |___/                        
 
-export const noop = (() => {})//no operation, a function that does nothing
+export function noop() {}//no operation, a function that does nothing; a declaration, so core.js can call it while this file and that one are still loading each other
 
 let _passes
 const _tests = []//presenting, tiny tests! all you need for blissful TDD, and in half a screenful of code
