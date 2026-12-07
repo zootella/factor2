@@ -4,10 +4,10 @@
 
 import {//from ergo
 Time, Tag, totp_constants, Data, hashText, totpGenerate,
-isText,
+isText, hash_size,
 } from '@zootella/ergo'
 import {
-defined, hashObject, makeObject, makeText, random32,
+defined, hashObject, makeObject, makeText,
 } from './core.js'
 import {
 Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode, ok, runTests,
@@ -41,6 +41,7 @@ credentialCloseAccount,
 let _grid = []//grid test functions collected by grid(); run by runDatabaseTests()
 const gridDoor = {origin: 'https://example.com', ip: '203.0.113.7', geography: {country: 'US', city: 'Akron'}, browser: {agent: 'Mozilla/5.0'}, browserHash: 'VNTDBXDMLKBBT7YICWOHGYE2DKIM7HND55KNAMXXFOWUYAK6CXJQ', tag: Tag()}//the door grid tests run below, holding the four cells, the browser hash, and the tag that ledger writes read from a door, so every row they write names the request it came from
 function grid(f) { _grid.push(f) }
+function random32() { return Data({random: hash_size}).base32() }//32 random bytes in base32, a made-up hash for a test to put where a real one goes; the tests below want a great many of them
 
 //the otp tests read each code from the inbox the simulation database carries, which send fills in place of handing the message to the lambda, the way a person reads the code from their email or texts
 async function _otpCode(f0) { return (await getDatabase()).inbox.findLast(m => m.f0 == f0) }//the newest message to an address: {type, f0, tag, answer}

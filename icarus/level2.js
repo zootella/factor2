@@ -4,20 +4,19 @@ Time, textToTick, Tag, checkTag, isTag, checkHash,
 encryptData, decryptData, checkString, checkInt, checkInt0, checkInt1,
 isInt1, cutAfterLast, Data, randomBetween, checkSameText, sameText,
 hashText, deindent, checkText, isText,
+sayTick,
 } from '@zootella/ergo'
 import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-inSeconds,
 say, look, defined,
 encryptSymmetric,
 makePlain, makeObject, makeText, isPlain, checkPlain,
 safefill,
-random32,
 } from './core.js'
 import {//from level0
-Now, sayDate, sayStamp, isExpired,
+Now, sayStamp, isExpired,
 log, logTo, noop, test, ok, toss,
 toStringOrBlank,
 parseKeyFile, parseKeyBlock, lookupKey, listAllKeyValues,
@@ -82,7 +81,7 @@ export function stickerParts() {
 
 	//from wrapper
 	sticker.sealed     = textToTick(wrapper.tick) //1750962934957, when the shrinkwrap was sealed
-	sticker.sealedText = sayDate(sticker.sealed)  //"2025jun26", the UTC day that tick happened in
+	sticker.sealedText = sayTick(sticker.sealed, 'YYYYmmmDD')  //"2025jun26", the UTC day that tick happened in
 	sticker.hash       = wrapper.hash             //"PKM3EYYNZLNJHSQLOI67R6BLEY77EUNDDLQV2MX6PJ3RLX2BS5GQ" ‹52›
 	sticker.hashText   = wrapper.label            //"Word12" short human-readable form of the wrapper hash, computed by seal
 
@@ -205,7 +204,7 @@ const floppy_capacity = 1_474_560//1.44 MB capacity of a 3.5" floppy disk
 const floppy_width = 16
 export function sayFloppy(wrapper) {
 	let tick = textToTick(wrapper.tick)
-	let date = sayDate(tick)
+	let date = sayTick(tick, 'YYYYmmmDD')//like "2024sep09", in UTC
 	let year = date.slice(0, 4)
 	let label = wrapper.label
 	let full = Math.floor(wrapper.codeSize*100/floppy_capacity)
@@ -1081,7 +1080,7 @@ function handleLambdaCorsPreflight(headers) {//browsers send OPTIONS before POST
 				'Access-Control-Allow-Origin': originApex(),//we tell the browser we only talk to script at our domain
 				'Access-Control-Allow-Methods': 'POST, OPTIONS',//we accept POST (the real request) and OPTIONS (this preflight)
 				'Access-Control-Allow-Headers': 'Content-Type',//page is allowed to send Content-Type header
-				'Access-Control-Max-Age': ''+inSeconds(2*Time.hour),//2 hours in seconds as a string; if we said longer, Chrome would cut to 2 hours, anyway; tell the browser that it can use this answer for the next 2 hours, rather than asking OPTIONS before every POST
+				'Access-Control-Max-Age': ''+(2*Time.hour / Time.second),//2 hours in seconds as a string; if we said longer, Chrome would cut to 2 hours, anyway; tell the browser that it can use this answer for the next 2 hours, rather than asking OPTIONS before every POST
 			},
 			body: '',//no content; just the headers above matter
 		}

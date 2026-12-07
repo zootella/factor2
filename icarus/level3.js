@@ -10,16 +10,14 @@ import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-inSeconds,
 say, look, defined,
 checkTagOrBlank,
 checkHashOrBlank, hashObject, given,
 makePlain, makeObject, makeText, checkPlain,
 safefill,
-random32,
 } from './core.js'
 import {//from level0
-Now, sayDate, sayStamp,
+Now, sayStamp,
 log, logTo, noop, test, ok, toss,
 roundDown,
 isInSimulationMode, ageNow,

@@ -14,6 +14,7 @@
 		"seal": "node seal.js && node test.js"
 	},
 	"dependencies": {
+		"@zootella/ergo": "link:../ergo/javascript",
 		"icarus": "workspace:*"
 	},
 	"packageManager": "pnpm@10.28.2",

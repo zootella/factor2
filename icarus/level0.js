@@ -9,7 +9,6 @@ import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-inSeconds,
 say, look, defined, given,
 int, big,
 makePlain,
@@ -90,9 +89,6 @@ export function ageNow(delay) {
 	checkInt0(delay)
 	_simulationDelay += delay//move the clock forward by delay milliseconds to test expiration
 }
-
-//say a tick count like "2024sep09" in UTC, for logs and staff
-export function sayDate(t) { return sayTick(t, 'YYYYmmmDD') }//the year, a lowercase month like "sep", and the day in two digits
 
 //say a tick count like "Fri04:09p39.470s" using the local offset in the wrapper, for logs and staff
 export function sayStamp(t) {
@@ -351,8 +347,7 @@ noop(() => {
 
 //date for route: t <--> "2002feb2" zone UTC
 
-export function tickToDay(t) { return sayTick(t, 'YYYYmmmD') }//rounds back to the start of the day t is in; all UTC, a lowercase month like "jan", and the day with no starting 0
-export function dayToTick(s) {
+export function dayToTick(s) {//read a day like "2025apr11" back to the tick that starts it; to write one, ergo's sayTick takes the template YYYYmmmD
 	let year = textToInt(s.slice(0, 4)); if (year < 1970) toss('bounds', {s, year})//start of the Unix epoch
 	let month = month_names.findIndex(name => name.slice(0, 3).toLowerCase() == s.slice(4, 7)) + 1; if (!month) toss('data', {s})//january is 1 here, and a name we don't find is 0
 	let day = textToInt(s.slice(7)); checkInt1(day); if (day > 31) toss('data', {s})
@@ -362,8 +357,8 @@ test(() => {
 	let t1 = 1744387476267//tick within a day
 	let t2 = 1744329600000//tick at the start of that day
 	let s = '2025apr11'
-	ok(tickToDay(t1) == s)
-	ok(tickToDay(t2) == s)
+	ok(sayTick(t1, 'YYYYmmmD') == s)
+	ok(sayTick(t2, 'YYYYmmmD') == s)
 	ok(dayToTick(s) == t2)
 })
 noop(() => {
@@ -373,9 +368,9 @@ noop(() => {
 	let now = Now()
 	function f() {
 		let t1 = randomBetween(now-(spanYears*Time.year), now)
-		let s1 = tickToDay(t1)
+		let s1 = sayTick(t1, 'YYYYmmmD')
 		let t2 = dayToTick(s1)
-		let s2 = tickToDay(t2)
+		let s2 = sayTick(t2, 'YYYYmmmD')
 		ok(s1 == s2)
 	}
 	while (Now() < now + (durationSeconds*Time.second)) { f(); checks++ }

@@ -1,7 +1,7 @@
 
 import {//from ergo
 Time, tag_length, Tag, isTag, hash_size,
-hash_length, isHash, passwordBits, symmetricMakeKey, encryptData,
+isHash, passwordBits, symmetricMakeKey, encryptData,
 decryptData, curveMakeSigningKeys, curveMakeAgreementKeys, curveSign, curveVerify,
 curveDerive,
 checkInt0, checkNumerals, checkText, isText,
@@ -20,14 +20,6 @@ _customErrorKeys,
 
 
 
-//  _   _                
-// | |_(_)_ __ ___   ___ 
-// | __| | '_ ` _ \ / _ \
-// | |_| | | | | | |  __/
-//  \__|_|_| |_| |_|\___|
-//                       
-
-export function inSeconds(t) { return t / Time.second }//cookies and some other configurations use units of seconds, not milliseconds
 
 
 
@@ -174,20 +166,12 @@ export async function hashObject(o) {//hash a plain object by what it holds rath
 }
 test(() => {
 	let h = 'OJW3O2W4BCQTNLXSZPFMOTMVRSAXI354UD4HIHNQC6U35ZW3QZBA'//a real hash
-	ok(isHash(random32()))//and what a fresh one looks like
 	ok(isHashOrBlank(h) && isHashOrBlank(''))//a real hash passes, and so does the blank
 	ok(!isHashOrBlank(' ') && !isHashOrBlank('not a hash') && !isHashOrBlank(0))//but nothing in between
 	ok(checkHashOrBlank(h) == h)//passes the value through
 	ok(checkHashOrBlank('') === '')//even the blank
 })
 //hash method with await is somewhat clumsy, ttd november2025
-
-export function random32() {//return 32 random bytes in base32, quickly making a fake new hash value for testing
-	return Data({random: hash_size}).base32()
-}
-test(() => {
-	ok(random32().length == hash_length)
-})
 
 //                                            _ 
 //  _ __   __ _ ___ _____      _____  _ __ __| |

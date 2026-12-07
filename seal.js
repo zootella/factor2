@@ -1,8 +1,12 @@
 
 import {
-wrapper, sayFloppy, runTests, Time,
-log, look, Data, Now, Tag, tickToText,
-parseKeyFile, randomBetween, encryptData, cutAfterLast, cutRandomWords,
+Time, Data, Tag, tickToText,
+randomBetween, encryptData, cutAfterLast,
+} from '@zootella/ergo'
+import {
+wrapper, sayFloppy, runTests,
+log, look, Now,
+parseKeyFile, cutRandomWords,
 prefix39,
 } from 'icarus'
 import {promises as fs} from 'fs'

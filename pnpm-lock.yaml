@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@zootella/ergo':
+        specifier: link:../ergo/javascript
+        version: link:../ergo/javascript
       icarus:
         specifier: workspace:*
         version: link:icarus

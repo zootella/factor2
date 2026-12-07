@@ -10,7 +10,6 @@ import {//from wrapper
 wrapper,
 } from './wrapper.js'
 import {//from core
-inSeconds,
 say, look, defined,
 checkTagOrBlank, isTagOrBlank,
 checkSizeStartEnd,
@@ -20,7 +19,7 @@ makePlain, makeObject, makeText, isPlain,
 safefill,
 } from './core.js'
 import {//from level0
-Now, sayDate, sayStamp,
+Now, sayStamp,
 noop, test, ok, toss,
 log,
 commas,

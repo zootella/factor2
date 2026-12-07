@@ -240,7 +240,7 @@ helpful javascript functions with no module imports
 export {
 
 noop,
-Now, sayDate, sayStamp,
+Now, sayStamp,
 test, ok, runTests,
 toss,
 log, addLogSink, logTo,
@@ -251,7 +251,7 @@ toBoolean, toStringOrBlank,
 
 cutRandomWords,
 
-tickToDay, dayToTick,
+dayToTick,
 sayTimePage, sayWhenPage, sayWhenFeed,
 
 parseKeyFile, parseKeyBlock, lookupKey, listAllKeyValues,
@@ -271,14 +271,13 @@ demoted to become npm's @zootella/core: simple ergonomic cipherpunk primitives w
 */
 export {
 
-inSeconds,
 safefill,
 
 checkSizeStartEnd,
 
 checkTagOrBlank, isTagOrBlank,
 randomBetweenLight,
-hashObject, random32,
+hashObject,
 passwordStrength, passwordCycles, password_iterations_per_cycle,
 encryptSymmetric,
 rsaEncrypt, rsaDecrypt,
@@ -295,39 +294,3 @@ sayPlural, sayHugeInteger, sayNumber4,
 liveBox,
 
 } from './core.js'
-
-/*
-simple helper functions icarus takes from ergo, the library beneath it, and passes along under the same names
-*/
-export {
-
-Size, Time, month_names,
-tickToText, textToTick,
-cut, cutLast, cutAfterLast,
-deindent,
-
-Bin, Data,
-base62ToInt, intToBase62, dataToQuoted, quotedToData,
-Outline, textToOutline, dataToOutline,
-
-tag_length, Tag, checkTag, isTag,
-randomBetween, prefix_alphabet, otpPrefix, otpGenerate,
-hash_size, hash_length, checkHash, isHash, sha256, hashText,
-passwordBits, passwordHash,
-encryptData, decryptData,
-hmacSha1, hmacSha256,
-curveMakeSigningKeys, curveSign, curveVerify, curveMakeAgreementKeys, curveDerive,
-totp_constants, checkTotpSecret, isTotpSecret, checkTotpCode, isTotpCode,
-totpEnroll, totpIdentifier, totpValidate, totpGenerate,
-checkSameText, sameText,
-
-saySize4,
-hash_protocol, hashFile, hashStream,
-
-checkString, isString, checkText, isText,
-checkInt, isInt, checkInt0, isInt0, checkInt1, isInt1,
-intToText, textToInt,
-checkNumerals, isNumerals, takeNumerals,
-mulberryData,
-
-} from '@zootella/ergo'
