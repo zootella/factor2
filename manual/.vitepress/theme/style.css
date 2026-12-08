@@ -1,0 +1,9 @@
+/* task lists, drawn by the markdown-it-task-lists plugin as a disabled checkbox at the head of each item; the list drops its bullets, since the box takes their place, and the box keeps a little room before its text */
+.vp-doc ul.contains-task-list {
+	list-style: none;
+	padding-left: 0;
+}
+
+.vp-doc .task-list-item-checkbox {
+	margin-right: 8px;
+}

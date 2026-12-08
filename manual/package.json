@@ -1,0 +1,21 @@
+{
+	"name": "manual",
+	"description": "Our notes, sprintdocs and design documents, which VitePress shows on this machine and never publishes",
+	"license": "GPL-3.0-only",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/zootella/factor2.git"
+	},
+	"scripts": {
+		"local": "vitepress dev",
+		"build": "vitepress build",
+		"preview": "vitepress preview"
+	},
+	"devDependencies": {
+		"markdown-it-task-lists": "^2.1.1",
+		"vitepress": "^1.6.4"
+	}
+}

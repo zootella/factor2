@@ -30,6 +30,9 @@ build
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
+#vitepress, whose build output is covered by dist above
+**/.vitepress/cache/
+
 #supabase
 .temp
 .branches
