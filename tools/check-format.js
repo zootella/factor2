@@ -29,8 +29,10 @@ function commentKeys(source, comments) {
 		return (trailing ? 'ends a line: ' : 'own line: ') + text
 	})
 }
-function bare(body) {
-	return body?.type == 'BlockStatement' && body.body.length == 1 ? body.body[0] : body
+function bare(body) { // A braced body of one statement is that statement; the guarding ; a formatter may put in front of it doesn't count.
+	if (body?.type != 'BlockStatement') return body
+	let statements = body.body.filter(x => x.type != 'EmptyStatement')
+	return statements.length == 1 ? statements[0] : body
 }
 function strip(tree) {
 	return JSON.stringify(tree, (key, value) => {

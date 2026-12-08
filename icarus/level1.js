@@ -1,49 +1,84 @@
-
-import {//from ergo
-Size, Time, month_names, tag_length, Tag, checkTag,
-isTag, hash_size, hash_length, isHash, isString,
-checkInt, checkInt0, isInt, isInt0, isInt1,
-takeNumerals, cut, Bin, Data, randomBetween, hashText,
-totpValidate, deindent, checkText, isText, mulberryData, isLuhn,
+import { // from ergo
+	Size,
+	Time,
+	month_names,
+	tag_length,
+	Tag,
+	checkTag,
+	isTag,
+	hash_size,
+	hash_length,
+	isHash,
+	isString,
+	checkInt,
+	checkInt0,
+	isInt,
+	isInt0,
+	isInt1,
+	takeNumerals,
+	cut,
+	Bin,
+	Data,
+	randomBetween,
+	hashText,
+	totpValidate,
+	deindent,
+	checkText,
+	isText,
+	mulberryData,
+	isLuhn,
 } from '@zootella/ergo'
-import {//from wrapper
-wrapper,
+import { // from wrapper
+	wrapper,
 } from './wrapper.js'
-import {//from core
-say, look, defined,
-checkTagOrBlank, isTagOrBlank,
-checkSizeStartEnd,
-fraction, exponent, int, big,
-isHashOrBlank, given,
-makePlain, makeObject, makeText, isPlain,
-safefill,
+import { // from core
+	say,
+	look,
+	defined,
+	checkTagOrBlank,
+	isTagOrBlank,
+	checkSizeStartEnd,
+	fraction,
+	exponent,
+	int,
+	big,
+	isHashOrBlank,
+	given,
+	makePlain,
+	makeObject,
+	makeText,
+	isPlain,
+	safefill,
 } from './core.js'
-import {//from level0
-Now, sayStamp,
-noop, test, toss,
-log,
-commas,
+import { // from level0
+	Now,
+	sayStamp,
+	noop,
+	test,
+	toss,
+	log,
+	commas,
 } from './level0.js'
 
-//(1) static imports
-import {email as zodEmail} from 'zod/mini'//use to validate email; zod mini is 2kb gzipped https://zod.dev/packages/mini
-import creditCardType from 'credit-card-type'//use to validate card; from Braintree owned by PayPal
-import {parsePhoneNumberFromString} from 'libphonenumber-js'//use to validate phone; from Google for Android
-import isMobile from 'is-mobile'//use to guess if we're in a mobile browser next to an app store
+// (1) static imports
+import {email as zodEmail} from 'zod/mini' // use to validate email; zod mini is 2kb gzipped https://zod.dev/packages/mini
+import creditCardType from 'credit-card-type' // use to validate card; from Braintree owned by PayPal
+import {parsePhoneNumberFromString} from 'libphonenumber-js' // use to validate phone; from Google for Android
+import isMobile from 'is-mobile' // use to guess if we're in a mobile browser next to an app store
 import {getAddress as viem_getAddress} from 'viem'
 
-//(2) dynamic imports of big modules, kept dynamic so they stay out of bundles that don't need them
+// (2) dynamic imports of big modules, kept dynamic so they stay out of bundles that don't need them
 let _qrcode, _uppy, _viem, _wagmi
 export async function qrcodeDynamicImport() {
-	if (import.meta.client && !_qrcode) {//use Nuxt's import meta to tree shake these modules out of the server build entirely
+	if (import.meta.client && !_qrcode) { // use Nuxt's import meta to tree shake these modules out of the server build entirely
 		let [qrcode] = await Promise.all([
-			import ('qrcode')
+			import('qrcode'),
 		])
 		_qrcode = {qrcode}
 	}
 	return _qrcode
 }
-export async function uppyDynamicImport() {//🧐🎩
+export async function uppyDynamicImport() { // 🧐🎩
 	if (import.meta.client && !_uppy) {
 		let [uppy_core, uppy_dashboard, uppy_aws_s3] = await Promise.all([
 			import('@uppy/core'),
@@ -54,42 +89,42 @@ export async function uppyDynamicImport() {//🧐🎩
 	}
 	return _uppy
 }
-export async function viemDynamicImport() {//viem is our ethereum library: the page signs SIWE messages with it, the worker validates them
-	if (!_viem) {//no import.meta.client guard, unlike its neighbors: the worker needs viem too
+export async function viemDynamicImport() { // viem is our ethereum library: the page signs SIWE messages with it, the worker validates them
+	if (!_viem) { // no import.meta.client guard, unlike its neighbors: the worker needs viem too
 		let [viem, viem_chains, viem_siwe, viem_utils] = await Promise.all([
 			import('viem'),
 			import('viem/chains'),
-			import('viem/siwe'),//createSiweMessage on the page, parse/validate/verifySiweMessage on the worker
-			import('viem/utils'),//verifyMessage lives here as a pure function of message, signature, and address; the export of the same name from 'viem' is a client action that reaches the chain on every call
+			import('viem/siwe'), // createSiweMessage on the page, parse/validate/verifySiweMessage on the worker
+			import('viem/utils'), // verifyMessage lives here as a pure function of message, signature, and address; the export of the same name from 'viem' is a client action that reaches the chain on every call
 		])
 		_viem = {viem, viem_chains, viem_siwe, viem_utils}
 	}
 	return _viem
 }
-export async function wagmiDynamicImport() {//wagmi is the wallet-connection layer over viem: injected wallets, WalletConnect, the QR and relay; wagmi and viem are by the same team https://wevm.dev/
-	if (import.meta.client && !_wagmi) {//server bundle builds with import.meta.client is false, so wagmi isn't included
+export async function wagmiDynamicImport() { // wagmi is the wallet-connection layer over viem: injected wallets, WalletConnect, the QR and relay; wagmi and viem are by the same team https://wevm.dev/
+	if (import.meta.client && !_wagmi) { // server bundle builds with import.meta.client is false, so wagmi isn't included
 		let [wagmi_core, wagmi_connectors] = await Promise.all([
 			import('@wagmi/core'),
-			import('@wagmi/connectors'),//these modules are big, and static imports break the deploy to Cloudflare
+			import('@wagmi/connectors'), // these modules are big, and static imports break the deploy to Cloudflare
 		])
 		_wagmi = {wagmi_core, wagmi_connectors}
 	}
 	return _wagmi
 }
 
-//(3) dynamic imports that use vite ignore to stay out of all bundles
+// (3) dynamic imports that use vite ignore to stay out of all bundles
 let _node, _asyncHooks, _fuzz, _grid, _wordlist
-export async function nodeDynamicImport() {//modules for calls from lambda and local node testing; don't call from web worker or page!
+export async function nodeDynamicImport() { // modules for calls from lambda and local node testing; don't call from web worker or page!
 	if (!_node) {
 		let [fs, stream] = await Promise.all([
-			import(/* @vite-ignore */ 'node:fs'),//tells Vite "don't resolve or bundle this; Node will resolve this module when it runs"
+			import(/* @vite-ignore */ 'node:fs'), // tells Vite "don't resolve or bundle this; Node will resolve this module when it runs"
 			import(/* @vite-ignore */ 'node:stream'),
-		])//note that crypto is not here because Node exposes it under crypto.subtle matching the browser API
+		]) // note that crypto is not here because Node exposes it under crypto.subtle matching the browser API
 		_node = {fs, stream}
 	}
 	return _node
 }
-export async function asyncHooksDynamicImport() {//node:async_hooks for level2's door store, which lets code below a door get the door without being handed it. The rule above still stands, the worker doesn't use node modules, and this is the one exception: workerd provides AsyncLocalStorage natively under nodejs_compat rather than as a polyfill shim, and it was the first Node api Cloudflare shipped that way, in 2023, before Buffer or EventEmitter, because it can't be polyfilled safely and they wanted it themselves. Node provides it on the lambda; the page never opens a door and never calls this
+export async function asyncHooksDynamicImport() { // node:async_hooks for level2's door store, which lets code below a door get the door without being handed it. The rule above still stands, the worker doesn't use node modules, and this is the one exception: workerd provides AsyncLocalStorage natively under nodejs_compat rather than as a polyfill shim, and it was the first Node api Cloudflare shipped that way, in 2023, before Buffer or EventEmitter, because it can't be polyfilled safely and they wanted it themselves. Node provides it on the lambda; the page never opens a door and never calls this
 	if (!_asyncHooks) {
 		let [asyncHooks] = await Promise.all([
 			import(/* @vite-ignore */ 'node:async_hooks'),
@@ -98,7 +133,7 @@ export async function asyncHooksDynamicImport() {//node:async_hooks for level2's
 	}
 	return _asyncHooks
 }
-export async function fuzzDynamicImport() {//modules for fuzz testing to sanity check our implementations match what nanoid and otpauth do
+export async function fuzzDynamicImport() { // modules for fuzz testing to sanity check our implementations match what nanoid and otpauth do
 	if (!_fuzz) {
 		let [nanoid, otpauth] = await Promise.all([
 			import(/* @vite-ignore */ 'nanoid'),
@@ -108,7 +143,7 @@ export async function fuzzDynamicImport() {//modules for fuzz testing to sanity 
 	}
 	return _fuzz
 }
-export async function pgliteDynamicImport() {//modules for local unit tests that include database tables and queries with $ yarn grid
+export async function pgliteDynamicImport() { // modules for local unit tests that include database tables and queries with $ yarn grid
 	if (!_grid) {
 		let [pglite] = await Promise.all([
 			import(/* @vite-ignore */ '@electric-sql/pglite'),
@@ -117,7 +152,7 @@ export async function pgliteDynamicImport() {//modules for local unit tests that
 	}
 	return _grid
 }
-export async function wordlistDynamicImport() {//BIP-39 english wordlist, 2048 words, 13kb raw / 5kb brotli
+export async function wordlistDynamicImport() { // BIP-39 english wordlist, 2048 words, 13kb raw / 5kb brotli
 	if (!_wordlist) {
 		let [english] = await Promise.all([
 			import(/* @vite-ignore */ '@scure/bip39/wordlists/english'),
@@ -127,7 +162,7 @@ export async function wordlistDynamicImport() {//BIP-39 english wordlist, 2048 w
 	return _wordlist
 }
 
-//(4) see also a fourth group of imports in net23/persephone.js
+// (4) see also a fourth group of imports in net23/persephone.js
 
 /*
 notes about imports:
@@ -164,121 +199,123 @@ notes about imports:
 
 
 
-//       _                          _                
-//   ___| |__   __ _ _ __ __ _  ___| |_ ___ _ __ ___ 
+//       _                          _
+//   ___| |__   __ _ _ __ __ _  ___| |_ ___ _ __ ___
 //  / __| '_ \ / _` | '__/ _` |/ __| __/ _ \ '__/ __|
 // | (__| | | | (_| | | | (_| | (__| ||  __/ |  \__ \
 //  \___|_| |_|\__,_|_|  \__,_|\___|\__\___|_|  |___/
-//                                                   
+//
 
 export const middleDot = '·'
 export const thinSpace = ' '
 
 export const Limit = Object.freeze({
+	// program types
+	tag: tag_length, // tags are exactly 21 characters, like "JhpmKdxqPtxv6zXZWglBL"
+	hash: hash_length, // a sha256 hash value in base32 without padding is exactly 52 characters, like "FTZE3OS7WCRQ4JXIHMVMLOPCTYNRMHS4D6TUEXTTAQZWFE4LTASA"
 
-	//program types
-	tag: tag_length,//tags are exactly 21 characters, like "JhpmKdxqPtxv6zXZWglBL"
-	hash: hash_length,//a sha256 hash value in base32 without padding is exactly 52 characters, like "FTZE3OS7WCRQ4JXIHMVMLOPCTYNRMHS4D6TUEXTTAQZWFE4LTASA"
+	// user submission limits
+	name: 42, // user names and route slugs, super sized from twitter 15, 20 reddit, 30 gmail, and 32 tumblr
+	title: 280, // from 𝕏 née Twitter
+	post: 2200, // for posts and comments, from instagram and tiktok
 
-	//user submission limits
-	name: 42,//user names and route slugs, super sized from twitter 15, 20 reddit, 30 gmail, and 32 tumblr
-	title: 280,//from 𝕏 née Twitter
-	post: 2200,//for posts and comments, from instagram and tiktok
+	// html form field limits
+	input: 512, // higher ceiling for single line form fields
+	area: 10_000, // and for text areas, from twitter DMs and reddit posts
 
-	//html form field limits
-	input: 512,//higher ceiling for single line form fields
-	area: 10_000,//and for text areas, from twitter DMs and reddit posts
+	// times and timeouts related to the user experience
+	expirationUser: 20 * Time.minute, // for interactions that involve manual steps, allow the user to walk away and come back
 
-	//times and timeouts related to the user experience
-	expirationUser: 20*Time.minute,//for interactions that involve manual steps, allow the user to walk away and come back
+	// and server communication
+	handoff: 8 * Time.second, // for worker to worker and worker to lambda requests and redirects; checkly has p95 numbers 971ms for workers and 3.57s for lambda, we're picking twice that
 
-	//and server communication
-	handoff: 8*Time.second,//for worker to worker and worker to lambda requests and redirects; checkly has p95 numbers 971ms for workers and 3.57s for lambda, we're picking twice that
-
-	//and media transfer
-	mediaDownload: 2*Time.hour,//a page that gets signatures for cloudfront gets them with this expiration in the future
-	mediaUpload: 6*Time.hour,//when uploading, our envelope from the worker, and the S3 signed URLs last this long
+	// and media transfer
+	mediaDownload: 2 * Time.hour, // a page that gets signatures for cloudfront gets them with this expiration in the future
+	mediaUpload: 6 * Time.hour, // when uploading, our envelope from the worker, and the S3 signed URLs last this long
 })
 export function cropToLimit(s, customLimit, defaultLimit) {
-	let limit = customLimit || defaultLimit//use the default limit if the caller above specified no custom limit
-	if (!limit) toss('use', {s, customLimit, defaultLimit})//you must call crop with a default limit!
-	return s.length > limit ? s.slice(0, limit) : s//take just the first part, up to the limit, if s is too long
+	let limit = customLimit || defaultLimit // use the default limit if the caller above specified no custom limit
+	if (!limit) toss('use', {s, customLimit, defaultLimit}) // you must call crop with a default limit!
+	return s.length > limit ? s.slice(0, limit) : s // take just the first part, up to the limit, if s is too long
 }
 
-//  _        _             _ _                 
-// | |_ _ __(_)_ __ ___   | (_)_ __   ___  ___ 
+//  _        _             _ _
+// | |_ _ __(_)_ __ ___   | (_)_ __   ___  ___
 // | __| '__| | '_ ` _ \  | | | '_ \ / _ \/ __|
 // | |_| |  | | | | | | | | | | | | |  __/\__ \
 //  \__|_|  |_|_| |_| |_| |_|_|_| |_|\___||___/
-//                                             
+//
 
-//split the given text into an array of lines, omitting blank lines, and trimming and coalescing space in each line
+// split the given text into an array of lines, omitting blank lines, and trimming and coalescing space in each line
 export function trimLines(s, limit) {
 	let cropped = cropToLimit(s, limit, Limit.area)
-	let lines = (cropped
-		.replace(/[\r\n\u2028\u2029]+/gu, '\n')//turn each group of any newlines into just \n all Mac classic-style
-		.split('\n')//to then split the text into an array of lines
-		.map(line => trimLine(line, limit))//trim each line and collapse internal whitespace
-		.filter(line => line.length > 0)//and omit blank lines
+	let lines = (
+		cropped
+			.replace(/[\r\n\u2028\u2029]+/gu, '\n') // turn each group of any newlines into just \n all Mac classic-style
+			.split('\n') // to then split the text into an array of lines
+			.map(line => trimLine(line, limit)) // trim each line and collapse internal whitespace
+			.filter(line => line.length > 0) // and omit blank lines
 	)
-	return {lines, text: lines.join('\n')}//text for the database, lines for the page
+	return {lines, text: lines.join('\n')} // text for the database, lines for the page
 }
 
-//trim space from the ends of s, and coalesce multiple whitespace characters
+// trim space from the ends of s, and coalesce multiple whitespace characters
 export function trimLine(s, limit) {
 	let cropped = cropToLimit(s, limit, Limit.area)
-	return (cropped
-		.replace(/[\t\n\r\u2028\u2029]/gu, ' ')//first, convert ascii and unicode tabs and newlines into normal spaces
-		.trim()//remove whitespace from the ends
-		.replace(/(\s)\s+/gu, '$1')//remove all but the first whitespace character in groups of two or more
+	return (
+		cropped
+			.replace(/[\t\n\r\u2028\u2029]/gu, ' ') // first, convert ascii and unicode tabs and newlines into normal spaces
+			.trim() // remove whitespace from the ends
+			.replace(/(\s)\s+/gu, '$1') // remove all but the first whitespace character in groups of two or more
 	)
 }
-//ttd april, get rid of these, the right pattern is just a regex wehre you're using them
+// ttd april, get rid of these, the right pattern is just a regex wehre you're using them
 
-//      _                __                              _       
-//  ___| |_   _  __ _   / _| ___  _ __   _ __ ___  _   _| |_ ___ 
+//      _                __                              _
+//  ___| |_   _  __ _   / _| ___  _ __   _ __ ___  _   _| |_ ___
 // / __| | | | |/ _` | | |_ / _ \| '__| | '__/ _ \| | | | __/ _ \
 // \__ \ | |_| | (_| | |  _| (_) | |    | | | (_) | |_| | ||  __/
 // |___/_|\__,_|\__, | |_|  \___/|_|    |_|  \___/ \__,_|\__\___|
-//              |___/                                            
+//              |___/
 
-//remove accents from vowels
+// remove accents from vowels
 export function deaccent(s) {
-	return (s
-		.normalize('NFD')//convert accented characters to their decomposed form
-		.replace(/[\u0300-\u036f]/g, '')//remove combining diacritic marks
+	return (
+		s
+			.normalize('NFD') // convert accented characters to their decomposed form
+			.replace(/[\u0300-\u036f]/g, '') // remove combining diacritic marks
 	)
 }
 
-//sanitize text from the user that might be fine on the page for use in the URL, like a user name or post title
-export function slug(s, limit) {//will return blank if s doesn't have any safe characters at all!
-	s = cropToLimit(s, limit, Limit.name)//crop at the start; mutations below all make s the same length or shorter
+// sanitize text from the user that might be fine on the page for use in the URL, like a user name or post title
+export function slug(s, limit) { // will return blank if s doesn't have any safe characters at all!
+	s = cropToLimit(s, limit, Limit.name) // crop at the start; mutations below all make s the same length or shorter
 
-	s = deaccent(s)//remove accents from vowels
-	s = s.replace(/[-–—]+/g, '-')//simplify dashes
-	s = s.replace(/[^A-Za-z0-9\s\-_.~]/gu, ' ')//allow all RFC 3986's unreserved characters, even tilde
+	s = deaccent(s) // remove accents from vowels
+	s = s.replace(/[-–—]+/g, '-') // simplify dashes
+	s = s.replace(/[^A-Za-z0-9\s\-_.~]/gu, ' ') // allow all RFC 3986's unreserved characters, even tilde
 
-	s = s.replace(/\s+/gu, ' ')//coalesce and convert groups of ascii and unicode space, tab, and new line characters into single spaces, note "gu" where we match with \s to be certain to include unicode spaces
+	s = s.replace(/\s+/gu, ' ') // coalesce and convert groups of ascii and unicode space, tab, and new line characters into single spaces, note "gu" where we match with \s to be certain to include unicode spaces
 	s = s.trim()
-	s = s.replace(/ /g, '-')//avoid %20
+	s = s.replace(/ /g, '-') // avoid %20
 
-	s = s.replace(/([-._~]{3,})/g, match => match.slice(0, 2))//allow groups of punctuation, but no longer than 2
-	s = s.replace(/\.{2,}/g, '.')//allow periods, but not 2 or more together
+	s = s.replace(/([-._~]{3,})/g, match => match.slice(0, 2)) // allow groups of punctuation, but no longer than 2
+	s = s.replace(/\.{2,}/g, '.') // allow periods, but not 2 or more together
 
-	s = s.replace(/^[^A-Za-z_]+|[^A-Za-z0-9_]+$/g, '')//must start Az_ but can end Az09_
+	s = s.replace(/^[^A-Za-z_]+|[^A-Za-z0-9_]+$/g, '') // must start Az_ but can end Az09_
 
-	s = s.replace(/[^A-Za-z0-9~.\-_]/g, '')//concluding sanity check to make sure we only let Az09~.-_ through
-	return /[A-Za-z]/.test(s) ? s : ''//and only allow s if there's at least one letter, somewhere
+	s = s.replace(/[^A-Za-z0-9~.\-_]/g, '') // concluding sanity check to make sure we only let Az09~.-_ through
+	return /[A-Za-z]/.test(s) ? s : '' // and only allow s if there's at least one letter, somewhere
 }
 
-//                                               _                   _       
-//  _ __   __ _ _ __ ___   ___    __ _ _ __   __| |  _ __ ___  _   _| |_ ___ 
+//                                               _                   _
+//  _ __   __ _ _ __ ___   ___    __ _ _ __   __| |  _ __ ___  _   _| |_ ___
 // | '_ \ / _` | '_ ` _ \ / _ \  / _` | '_ \ / _` | | '__/ _ \| | | | __/ _ \
 // | | | | (_| | | | | | |  __/ | (_| | | | | (_| | | | | (_) | |_| | ||  __/
 // |_| |_|\__,_|_| |_| |_|\___|  \__,_|_| |_|\__,_| |_|  \___/ \__,_|\__\___|
-//                                                                           
+//
 
-//ttd february2025
+// ttd february2025
 /*
 checkName0(name0) makes sure name0 is a valid normalized route that doesn't change when we validate it
 checkName2(name2) makes sure name2 is a valid name for the page that doesn't change when we validate it
@@ -294,14 +331,14 @@ maybe put those into a single checkName which acts on what it's given--or maybe 
 
 
 
-//ttd october2025, a big refactor but one you've thought about
+// ttd october2025, a big refactor but one you've thought about
 /*
-						_               __  ___            __ _            __ ____  
-__   _____ | | __   __   __/ _|/ _ \   __   __/ _/ |   __   __/ _|___ \ 
+						_               __  ___            __ _            __ ____
+__   _____ | | __   __   __/ _|/ _ \   __   __/ _/ |   __   __/ _|___ \
 \ \ / / _ \| |/ /   \ \ / / |_| | | |  \ \ / / |_| |   \ \ / / |_  __) |
- \ V / (_) |   < _   \ V /|  _| |_| |   \ V /|  _| |_   \ V /|  _|/ __/ 
+ \ V / (_) |   < _   \ V /|  _| |_| |   \ V /|  _| |_   \ V /|  _|/ __/
 	\_(_)___/|_|\_( )   \_(_)_|  \___( )   \_(_)_| |_( )   \_(_)_| |_____|
-								|/                 |/              |/                   
+								|/                 |/              |/
 
 the validate functions here transform input text from trusted and untrusted sources into a consistant set of forms
 they sanitize, clean up, and accept or reject input using defined rules specific to the data type's requirements and conventions
@@ -361,27 +398,27 @@ wait--should checkRoute, for instance, also validate that as given, it doesn't c
 yes, it should--both check that the given text can be made valid and normal, and that the given text is alerady valid and normal
 add that check to the other checkSomething editions
 */
-//ttd february2025, you also need to block this list
-//ttd february2025, maybe make these passed limits compulsory so below is simpler, and calls here are explicit; you have to say it in the html after all
+// ttd february2025, you also need to block this list
+// ttd february2025, maybe make these passed limits compulsory so below is simpler, and calls here are explicit; you have to say it in the html after all
 
 
 
 
 
 
-//a cheat to bundle the validation trio into a v object, when it's from the database, so you don't need to check it
+// a cheat to bundle the validation trio into a v object, when it's from the database, so you don't need to check it
 export function bundleValid({f0, f1, f2}) {
-	check({Text: [f0, f1, f2]})//sanity check, even though you don't know what these are or what's valid for them, bundle, at least, needs them all to be something
-	return {ok: true, f0, f1, f2, bundled: true}//ok true means treat it as valid, but also bundled true indicates didn't pass through a validate function
+	check({Text: [f0, f1, f2]}) // sanity check, even though you don't know what these are or what's valid for them, bundle, at least, needs them all to be something
+	return {ok: true, f0, f1, f2, bundled: true} // ok true means treat it as valid, but also bundled true indicates didn't pass through a validate function
 }
-//ttd march2025, is this a good idea? you're tried of typing out the three forms everywhere, and v could mean object from validate function
-//essentially, you find yourself using this when the three forms come from a database table, and you want to send them into code that also works with a v object from a validate function, so, that sounds reasonable
+// ttd march2025, is this a good idea? you're tried of typing out the three forms everywhere, and v could mean object from validate function
+// essentially, you find yourself using this when the three forms come from a database table, and you want to send them into code that also works with a v object from a validate function, so, that sounds reasonable
 
 
 
 
 
-//ttd march2025, when you let the user choose their forms 1 and 2 names, name1->name0 must be available, and name2 must not collide with name0, either! this so you can make log in by name, and let the type any of the three forms
+// ttd march2025, when you let the user choose their forms 1 and 2 names, name1->name0 must be available, and name2 must not collide with name0, either! this so you can make log in by name, and let the type any of the three forms
 
 
 export function checkName({f2, f1, f0}) {
@@ -390,9 +427,9 @@ export function checkName({f2, f1, f0}) {
 }
 export function _checkName({f2, f1, f0}) {
 	let v2, v1, v0
-	if (given(f2)) {//remember that blank strings, while not valid, are falsey!
+	if (given(f2)) { // remember that blank strings, while not valid, are falsey!
 		v2 = validateName(f2, Limit.name)
-		if (!v2.f2ok) return 'page form not valid'//page form can be valid, but not validate into the other two; they can be separate
+		if (!v2.f2ok) return 'page form not valid' // page form can be valid, but not validate into the other two; they can be separate
 		if (v2.f2 != f2) return 'page form round trip mismatch'
 	}
 	if (given(f1)) {
@@ -405,28 +442,31 @@ export function _checkName({f2, f1, f0}) {
 		if (!v0.ok) return 'normal form not valid'
 		if (v0.f0 != f0) return 'normal form round trip mismatch'
 	}
-	if (given(f1) && given(f0)) {//after checking all given forms individually, also make sure formal normalizes into normal
+	if (given(f1) && given(f0)) { // after checking all given forms individually, also make sure formal normalizes into normal
 		if (v1.f0 != f0) return 'round trip mismatch between normal and formal forms'
 	}
 	return 'Ok.'
 }
-const reservedRoutes = new Set(`_nuxt _og _payload about account admin administrator anon app ban billing blog community config contact creator dashboard developer dm e f fan faq feed feedback forum help home i legal login logout manage me messages moderator my notifications official privacy profile q qr register report root search settings shop signin signout signup staff status store subscribe support system terms unsubscribe user verify`.trim().split(/\s+/))//profile pages are on the root route; prevent a user from clashing with a utility or brochure page!
-export function validateName(raw, limit) {//raw text from either the first (page) or second (link/route) boxes in the choose or change your user name form
+const reservedRoutes = new Set(
+	`_nuxt _og _payload about account admin administrator anon app ban billing blog community config contact creator dashboard developer dm e f fan faq feed feedback forum help home i legal login logout manage me messages moderator my notifications official privacy profile q qr register report root search settings shop signin signout signup staff status store subscribe support system terms unsubscribe user verify`
+		.trim().split(/\s+/),
+) // profile pages are on the root route; prevent a user from clashing with a utility or brochure page!
+export function validateName(raw, limit) { // raw text from either the first (page) or second (link/route) boxes in the choose or change your user name form
 	let cropped = cropToLimit(raw, limit, Limit.name)
-	let f2 = trimLine(cropped)//"東京❤️女の子" valid for display on the page
-	let f1 = slug(cropped)//"Tokyo-Girl" working and correct route for links
-	let f0 = f1.toLowerCase()//"tokyo-girl" reserved to prevent duplicates, also a working route
+	let f2 = trimLine(cropped) // "東京❤️女の子" valid for display on the page
+	let f1 = slug(cropped) // "Tokyo-Girl" working and correct route for links
+	let f0 = f1.toLowerCase() // "tokyo-girl" reserved to prevent duplicates, also a working route
 	let k = isText(f2) && isText(f1) && isText(f0) && !reservedRoutes.has(f0)
 	let f2ok = isText(f2)
 	return {ok: k, f0, f1, f2, f2ok, raw, cropped}
 }
 
-//  _   _ _   _                        _                   _   
-// | |_(_) |_| | ___    __ _ _ __   __| |  _ __   ___  ___| |_ 
+//  _   _ _   _                        _                   _
+// | |_(_) |_| | ___    __ _ _ __   __| |  _ __   ___  ___| |_
 // | __| | __| |/ _ \  / _` | '_ \ / _` | | '_ \ / _ \/ __| __|
-// | |_| | |_| |  __/ | (_| | | | | (_| | | |_) | (_) \__ \ |_ 
+// | |_| | |_| |  __/ | (_| | | | | (_| | | |_) | (_) \__ \ |_
 //  \__|_|\__|_|\___|  \__,_|_| |_|\__,_| | .__/ \___/|___/\__|
-//                                        |_|                  
+//                                        |_|
 
 export function validateTitle(raw, limit) {
 	let cropped = cropToLimit(raw, limit, Limit.title)
@@ -435,11 +475,11 @@ export function validateTitle(raw, limit) {
 	return {ok: true, f0, raw, cropped}
 }
 
-export function validatePost(raw, limit) {//returns an array of paragraphs
+export function validatePost(raw, limit) { // returns an array of paragraphs
 	let cropped = cropToLimit(raw, limit, Limit.post)
 	let lines = trimLines(cropped)
 	if (!isText(lines.text)) return {raw, cropped}
-	return {ok: true, f0: lines.text, lines, raw, cropped}//normal form is single string with \n at the end of each line, also including lines, the array, which will be useful if this is going to get rendered into <p> tags or something on a web page
+	return {ok: true, f0: lines.text, lines, raw, cropped} // normal form is single string with \n at the end of each line, also including lines, the array, which will be useful if this is going to get rendered into <p> tags or something on a web page
 }
 
 
@@ -465,51 +505,68 @@ export function validatePost(raw, limit) {//returns an array of paragraphs
 
 
 
-
-//             _   _             
-//   __ _  ___| |_(_) ___  _ __  
-//  / _` |/ __| __| |/ _ \| '_ \ 
+//             _   _
+//   __ _  ___| |_(_) ___  _ __
+//  / _` |/ __| __| |/ _ \| '_ \
 // | (_| | (__| |_| | (_) | | | |
 //  \__,_|\___|\__|_|\___/|_| |_|
-//                               
+//
 
-export function checkAction(action) { if (!isAction(action)) toss('form', {action}); return action }
-export function checkActions({action, actions}) { if (actions?.length && !isActions({action, actions})) toss('form', {action, actions}) }//optional convenience for api endpoint code; only checks if actions list is provided
-export function checkActionOrBlank(action) { if (!isActionOrBlank(action)) toss('form', {action}); return action }
+export function checkAction(action) {
+	if (!isAction(action)) toss('form', {action})
+	return action
+}
+export function checkActions({action, actions}) {
+	if (actions?.length && !isActions({action, actions})) toss('form', {action, actions})
+} // optional convenience for api endpoint code; only checks if actions list is provided
+export function checkActionOrBlank(action) {
+	if (!isActionOrBlank(action)) toss('form', {action})
+	return action
+}
 export function isAction(action) {
 	return isText(action) && /^[A-Z][A-Za-z0-9]*\.$/.test(action)
 }
-export function isActionOrBlank(action) { return action === '' || isAction(action) }//a cell that names a tag when there is one to name, and is blank when there isn't; === because 0 and false are not the blank
+export function isActionOrBlank(action) {
+	return action === '' || isAction(action)
+} // a cell that names a tag when there is one to name, and is blank when there isn't; === because 0 and false are not the blank
 export function isActions({action, actions}) {
 	return isAction(action) && actions.length && actions.includes(action)
 }
 
-//check many values on one line, like check({Tag: [userTag], Text: [name, message], Int1: [quantity]})
-//each key names a type and holds an array of the values that must be that type, even when there is just one
-//it lives in this level because this is the lowest one that can see every type it names; a single value still reads best as its own checkTag(tag)
-export function check(c) { if (!_isEach(c)) toss('type', {c}) }
-export function _isEach(c) {//true if every value in c is the type it's listed under
+// check many values on one line, like check({Tag: [userTag], Text: [name, message], Int1: [quantity]})
+// each key names a type and holds an array of the values that must be that type, even when there is just one
+// it lives in this level because this is the lowest one that can see every type it names; a single value still reads best as its own checkTag(tag)
+export function check(c) {
+	if (!_isEach(c)) toss('type', {c})
+}
+export function _isEach(c) { // true if every value in c is the type it's listed under
 	for (let [name, values] of Object.entries(c)) {
-		if (!Object.hasOwn(_checkTypes, name) || !Array.isArray(values) || values.length == 0) toss('code', {name, values})//a misspelled type, a bare value, or an empty list is a bug in the calling line; throw rather than answer
-		for (let v of values) { if (!_checkTypes[name](v)) return false }
+		if (!Object.hasOwn(_checkTypes, name) || !Array.isArray(values) || values.length == 0) toss('code', {name, values}) // a misspelled type, a bare value, or an empty list is a bug in the calling line; throw rather than answer
+		for (let v of values) if (!_checkTypes[name](v)) return false
 	}
 	return true
 }
-const _checkTypes = {//the types check() knows by name, each one the is* function that answers for it
-	String: isString, Text: isText,
-	Int: isInt, Int0: isInt0, Int1: isInt1,
-	Tag: isTag, TagOrBlank: isTagOrBlank,
-	Hash: isHash, HashOrBlank: isHashOrBlank,
-	Action: isAction, ActionOrBlank: isActionOrBlank,
+const _checkTypes = { // the types check() knows by name, each one the is* function that answers for it
+	String: isString,
+	Text: isText,
+	Int: isInt,
+	Int0: isInt0,
+	Int1: isInt1,
+	Tag: isTag,
+	TagOrBlank: isTagOrBlank,
+	Hash: isHash,
+	HashOrBlank: isHashOrBlank,
+	Action: isAction,
+	ActionOrBlank: isActionOrBlank,
 	Plain: isPlain,
 }
 
-//             _ _     _       _       
-// __   ____ _| (_) __| | __ _| |_ ___ 
+//             _ _     _       _
+// __   ____ _| (_) __| | __ _| |_ ___
 // \ \ / / _` | | |/ _` |/ _` | __/ _ \
 //  \ V / (_| | | | (_| | (_| | ||  __/
 //   \_/ \__,_|_|_|\__,_|\__,_|\__\___|
-//                                     
+//
 
 /*
 notes about validation
@@ -554,22 +611,26 @@ uniformly, these validation functions take raw text from the user's keystrokes
 and return an object like {ok, f0, f1, f2, raw, otherPartsOrDetails, ...}
 */
 
-//             _ _     _       _                              _ _ 
+//             _ _     _       _                              _ _
 // __   ____ _| (_) __| | __ _| |_ ___    ___ _ __ ___   __ _(_) |
 // \ \ / / _` | | |/ _` |/ _` | __/ _ \  / _ \ '_ ` _ \ / _` | | |
 //  \ V / (_| | | | (_| | (_| | ||  __/ |  __/ | | | | | (_| | | |
 //   \_/ \__,_|_|_|\__,_|\__,_|\__\___|  \___|_| |_| |_|\__,_|_|_|
-//                                                                
+//
 
-let _zodEmail//standard pattern to make once on first use for any number of uses; doesn't hold state
+let _zodEmail // standard pattern to make once on first use for any number of uses; doesn't hold state
 function zodEmailSchema() {
-	if (!_zodEmail) _zodEmail = zodEmail()//make a zod schema to only accept strings that look like valid email addresses
+	if (!_zodEmail) _zodEmail = zodEmail() // make a zod schema to only accept strings that look like valid email addresses
 	return _zodEmail
 }
 
-const gmailDomains = ['gmail.com', 'googlemail.com']//trademark disputes prevented Google from using gmail.com in Germany and the UK before 2012; helga1980@googlemail.com reserved helga1980@gmail.com from the start, and both deliver to her inbox
-const periodIgnorers = [...gmailDomains, 'proton.me', 'protonmail.com', 'pm.me', 'protonmail.ch']//gmail and protonmail ignore periods, delivering mail addressed to first.last@gmail.com to firstlast@gmail.com
-export function checkEmail(raw, limit) { let v = validateEmail(raw, limit); if (!v.ok) toss('form', {v}); return v }
+const gmailDomains = ['gmail.com', 'googlemail.com'] // trademark disputes prevented Google from using gmail.com in Germany and the UK before 2012; helga1980@googlemail.com reserved helga1980@gmail.com from the start, and both deliver to her inbox
+const periodIgnorers = [...gmailDomains, 'proton.me', 'protonmail.com', 'pm.me', 'protonmail.ch'] // gmail and protonmail ignore periods, delivering mail addressed to first.last@gmail.com to firstlast@gmail.com
+export function checkEmail(raw, limit) {
+	let v = validateEmail(raw, limit)
+	if (!v.ok) toss('form', {v})
+	return v
+}
 export function validateEmail(raw, limit) {
 	let cropped = cropToLimit(raw, limit, Limit.title)
 
@@ -579,15 +640,15 @@ export function validateEmail(raw, limit) {
 	*/
 	let f1 = cropped.trim()
 	let j1 = zodEmailSchema().safeParse(f1)
-	if (!j1.success) return {f1, raw, cropped, j1}//ok not true on these early returns
+	if (!j1.success) return {f1, raw, cropped, j1} // ok not true on these early returns
 
 	/* (2) presented step for email
 	leave the name the same, but lowercase the domain
 	BOBSMITH@SPINDEX.BIZ clearly has his caps lock on, but maybe his email only works if you shout at him
 	TomStoppard@SpeedOfArt.net is used to seeing his domain flattened
 	*/
-	let p = cut(f1, "@")
-	let f2 = p.before + "@" + p.after.toLowerCase()
+	let p = cut(f1, '@')
+	let f2 = p.before + '@' + p.after.toLowerCase()
 	let j2 = zodEmailSchema().safeParse(f2)
 	if (!j2.success) return {f1, f2, raw, cropped, j2}
 
@@ -600,58 +661,77 @@ export function validateEmail(raw, limit) {
 	let name = p.before.toLowerCase()
 	let domain = p.after.toLowerCase()
 	let isGmail = gmailDomains.includes(domain)
-	name = cut(name, '+').before//name+spam@example.com is really name@example.com
-	if (periodIgnorers.includes(domain)) name = name.replace(/\./g, '')//first.last@gmail.com is really firstlast@gmail.com
-	let f0 = name + '@' + (isGmail ? 'gmail.com' : domain)//normalize googlemail.com to gmail.com to block that possible duplicate
+	name = cut(name, '+').before // name+spam@example.com is really name@example.com
+	if (periodIgnorers.includes(domain)) name = name.replace(/\./g, '') // first.last@gmail.com is really firstlast@gmail.com
+	let f0 = name + '@' + (isGmail ? 'gmail.com' : domain) // normalize googlemail.com to gmail.com to block that possible duplicate
 	let j3 = zodEmailSchema().safeParse(f0)
 	if (!j3.success) return {f1, f2, f0, raw, cropped, j3}
 
 	return {ok: true, f0, f1, f2, raw, cropped, domain, isGmail}
 }
 
-//probably won't have these; instead should be part of the theorized validate form as a whole system? ttd march2025
+// probably won't have these; instead should be part of the theorized validate form as a whole system? ttd march2025
 export function validateEmailOrPhone(raw) {
-	let vEmail = validateEmail(raw); if (vEmail.ok) { vEmail.type = 'Email.'; return vEmail }
-	let vPhone = validatePhone(raw); if (vPhone.ok) { vPhone.type = 'Phone.'; return vPhone }
-	return {email: vEmail, phone: vPhone}//not valid as either
+	let vEmail = validateEmail(raw)
+	if (vEmail.ok) {
+		vEmail.type = 'Email.'
+		return vEmail
+	}
+	let vPhone = validatePhone(raw)
+	if (vPhone.ok) {
+		vPhone.type = 'Phone.'
+		return vPhone
+	}
+	return {email: vEmail, phone: vPhone} // not valid as either
 }
 
-//             _ _     _       _               _                      
-// __   ____ _| (_) __| | __ _| |_ ___   _ __ | |__   ___  _ __   ___ 
+//             _ _     _       _               _
+// __   ____ _| (_) __| | __ _| |_ ___   _ __ | |__   ___  _ __   ___
 // \ \ / / _` | | |/ _` |/ _` | __/ _ \ | '_ \| '_ \ / _ \| '_ \ / _ \
 //  \ V / (_| | | | (_| | (_| | ||  __/ | |_) | | | | (_) | | | |  __/
 //   \_/ \__,_|_|_|\__,_|\__,_|\__\___| | .__/|_| |_|\___/|_| |_|\___|
-//                                      |_|                           
+//                                      |_|
 
-export function checkPhone(raw, limit) { let v = validatePhone(raw, limit); if (!v.ok) toss('form', {v}); return v }
+export function checkPhone(raw, limit) {
+	let v = validatePhone(raw, limit)
+	if (!v.ok) toss('form', {v})
+	return v
+}
 export function validatePhone(raw, limit) {
 	let cropped = cropToLimit(raw, limit, Limit.title)
 
 	let numerals = takeNumerals(cropped)
-	let assumedRegion//leave undefined if not US
-	if (numerals.length == 10 ||//assume all 10 digit numbers are US
-		(numerals.length == 11 && numerals[0] == '1'))//or they also typed the 1 at the start
+	let assumedRegion // leave undefined if not US
+	if (
+		numerals.length == 10 || // assume all 10 digit numbers are US
+		(numerals.length == 11 && numerals[0] == '1')
+	) { // or they also typed the 1 at the start
 		assumedRegion = 'US'
+	}
 
 	let phone = parsePhoneNumberFromString(cropped, assumedRegion)
 	if (!phone || !phone.isValid()) return {raw, cropped, assumedRegion, phone}
 
-	let f0 = phone.format('E.164')//as established by the International Telecommunication Union
-	let f1 = f0//use E.164 with APIs, also
-	let f2 = phone.formatInternational()//prettier, with spaces, for the user to see on the page
+	let f0 = phone.format('E.164') // as established by the International Telecommunication Union
+	let f1 = f0 // use E.164 with APIs, also
+	let f2 = phone.formatInternational() // prettier, with spaces, for the user to see on the page
 	if (!isText(f0) || !isText(f2)) return {f0, f1, f2, raw, cropped, assumedRegion, phone}
 
 	return {ok: true, f0, f1, f2, raw, cropped, assumedRegion, phone}
 }
 
-//             _ _     _       _                           _ 
+//             _ _     _       _                           _
 // __   ____ _| (_) __| | __ _| |_ ___    ___ __ _ _ __ __| |
 // \ \ / / _` | | |/ _` |/ _` | __/ _ \  / __/ _` | '__/ _` |
 //  \ V / (_| | | | (_| | (_| | ||  __/ | (_| (_| | | | (_| |
 //   \_/ \__,_|_|_|\__,_|\__,_|\__\___|  \___\__,_|_|  \__,_|
-//                                                           
+//
 
-export function checkCard(raw, limit) { let v = validateCard(raw, limit); if (!v.ok) toss('form', {v}); return v }
+export function checkCard(raw, limit) {
+	let v = validateCard(raw, limit)
+	if (!v.ok) toss('form', {v})
+	return v
+}
 export function validateCard(raw, limit) {
 	let cropped = cropToLimit(raw, limit, Limit.title)
 
@@ -664,17 +744,17 @@ export function validateCard(raw, limit) {
 	use braintree's credit-card-type module to get the type
 	this module also tells you how to group the numerals
 	*/
-	let cardType = creditCardType(f0)//from npm credit-card-type
-	if (!cardType.length) return {f0, raw, cropped, cardType, note: 'no type'}//cardType should be an array of at least one possible type
-	let gaps = cardType[0].gaps//go with first identified type, but know that there can be several
-	let gap = 0//index in the array of gaps
+	let cardType = creditCardType(f0) // from npm credit-card-type
+	if (!cardType.length) return {f0, raw, cropped, cardType, note: 'no type'} // cardType should be an array of at least one possible type
+	let gaps = cardType[0].gaps // go with first identified type, but know that there can be several
+	let gap = 0 // index in the array of gaps
 	let f2 = ''
-	for (let i = 0; i < f0.length; i++) {//loop for each numeral
-		if (gap < gaps.length && i == gaps[gap]) {//weve reached a gap position
-			f2 += ' '//add a gap
-			gap++//watch for the next gap
+	for (let i = 0; i < f0.length; i++) { // loop for each numeral
+		if (gap < gaps.length && i == gaps[gap]) { // weve reached a gap position
+			f2 += ' ' // add a gap
+			gap++ // watch for the next gap
 		}
-		f2 += f0[i]//bring in this numeral
+		f2 += f0[i] // bring in this numeral
 	}
 	if (takeNumerals(f2) != f0) return {f0, f2, raw, cropped, cardType, note: 'round trip mismatch'}
 
@@ -683,99 +763,120 @@ export function validateCard(raw, limit) {
 	if (!cardType[0].lengths.includes(f0.length)) return {f0, f2, raw, cropped, cardType, note: 'bad length'}
 	if (!isLuhn(f0)) return {f0, f2, raw, cropped, cardType, note: 'bad luhn'}
 
-	return {ok: true, f0, f2, raw, cropped, cardType}//also return the detected type information
+	return {ok: true, f0, f2, raw, cropped, cardType} // also return the detected type information
 }
 
-//      _       _          __              _     _            _   _ _         
-//   __| | __ _| |_ ___   / _| ___  _ __  (_) __| | ___ _ __ | |_(_) |_ _   _ 
+//      _       _          __              _     _            _   _ _
+//   __| | __ _| |_ ___   / _| ___  _ __  (_) __| | ___ _ __ | |_(_) |_ _   _
 //  / _` |/ _` | __/ _ \ | |_ / _ \| '__| | |/ _` |/ _ \ '_ \| __| | __| | | |
 // | (_| | (_| | ||  __/ |  _| (_) | |    | | (_| |  __/ | | | |_| | |_| |_| |
 //  \__,_|\__,_|\__\___| |_|  \___/|_|    |_|\__,_|\___|_| |_|\__|_|\__|\__, |
-//                                                                      |___/ 
+//                                                                      |___/
 
-//date for identity: "19991201" <--> v: {ok: true, ...} zone from browser
+// date for identity: "19991201" <--> v: {ok: true, ...} zone from browser
 
-export function checkDate(raw) { let v = validateDate(raw); if (!v.ok) toss('form', {v}); return v }
+export function checkDate(raw) {
+	let v = validateDate(raw)
+	if (!v.ok) toss('form', {v})
+	return v
+}
 export function validateDate(raw) {
 	let adjusted = takeNumerals(raw)
-	adjusted = cropToLimit(adjusted, undefined, 8)//"YYYYMMDD" is 8 characters
+	adjusted = cropToLimit(adjusted, undefined, 8) // "YYYYMMDD" is 8 characters
 	if (adjusted.length != 8) return {ok: false, raw}
-	let year  = parseInt(adjusted.slice(0, 4), 10)
+	let year = parseInt(adjusted.slice(0, 4), 10)
 	let month = parseInt(adjusted.slice(4, 6), 10)
-	let day   = parseInt(adjusted.slice(6, 8), 10)
-	if (year  < 1869 || year  > 9999 ||//sanity check bounds for a current date of birth
-			month <    1 || month >   12 ||
-			day   <    1 || day   >   31) return {ok: false, raw, year, month, day}
-	return {//return an object with properties to match our validation pattern
+	let day = parseInt(adjusted.slice(6, 8), 10)
+	if (
+		year < 1869 || year > 9999 || // sanity check bounds for a current date of birth
+		month < 1 || month > 12 ||
+		day < 1 || day > 31
+	) return {ok: false, raw, year, month, day}
+	return { // return an object with properties to match our validation pattern
 		ok: true,
-		f0: adjusted,//store in database to record and identify duplicates
-		f1: adjusted,//not really used, would be the form we would hand to an API
-		f2: `${year}-${month_names[month - 1].slice(0, 3)}-${day}`,//form to show to the user on the page
-		raw,//exactly the string we were given
-		year, month, day,//component information for use by code, these are numbers, not text, for instance
+		f0: adjusted, // store in database to record and identify duplicates
+		f1: adjusted, // not really used, would be the form we would hand to an API
+		f2: `${year}-${month_names[month - 1].slice(0, 3)}-${day}`, // form to show to the user on the page
+		raw, // exactly the string we were given
+		year,
+		month,
+		day, // component information for use by code, these are numbers, not text, for instance
 	}
 }
 
-const zoneMax = (-12)*(-60)//the Howland Islands are UTC-12, times 60 minutes and flip sign to match JavaScript's .getTimezoneOffset
-const zoneMin =    14*(-60)//the Republic of Kiribati is UTC+14
-export function getPageOffsetMinutes() { return (new Date()).getTimezoneOffset() }//called by page
-export function ageDate(rawDate_fromUser, offsetMinutes_fromPage) {//called by server; how old is the given date where the page is?
-	return _ageDate(//takes:
-		rawDate_fromUser,//(1) untrusted raw date text from the user, like "19980520", can also be from the database and we're revalidating
-		offsetMinutes_fromPage,//(2) time zone offset according to the page, in minutes, +/- as from .getTimezoneOffset
-		Now()//(3) the time now, in milliseconds, which is trusted when api handler code calls this on the server side
-	)//returns the date's age in full years local to the page's time zone
+const zoneMax = (-12) * (-60) // the Howland Islands are UTC-12, times 60 minutes and flip sign to match JavaScript's .getTimezoneOffset
+const zoneMin = 14 * (-60) // the Republic of Kiribati is UTC+14
+export function getPageOffsetMinutes() {
+	return (new Date()).getTimezoneOffset()
+} // called by page
+export function ageDate(rawDate_fromUser, offsetMinutes_fromPage) { // called by server; how old is the given date where the page is?
+	return _ageDate( // takes:
+		rawDate_fromUser, // (1) untrusted raw date text from the user, like "19980520", can also be from the database and we're revalidating
+		offsetMinutes_fromPage, // (2) time zone offset according to the page, in minutes, +/- as from .getTimezoneOffset
+		Now(), // (3) the time now, in milliseconds, which is trusted when api handler code calls this on the server side
+	) // returns the date's age in full years local to the page's time zone
 }
-export function _ageDate(rawDate_fromUser, offsetMinutes_fromPage, now_fromClock) {//separate so tests can simulate now time
-	let date_fromUser = checkDate(rawDate_fromUser)//date has .year .month .day numbers; throws if raw wasn't valid
+export function _ageDate(rawDate_fromUser, offsetMinutes_fromPage, now_fromClock) { // separate so tests can simulate now time
+	let date_fromUser = checkDate(rawDate_fromUser) // date has .year .month .day numbers; throws if raw wasn't valid
 
 	checkInt(offsetMinutes_fromPage)
-	if (//untrusted because from the page, but make sure it's possible for how time zones work on Earth
-		offsetMinutes_fromPage < zoneMin ||
-		offsetMinutes_fromPage > zoneMax) toss('page offset range', {rawDate_fromUser, date_fromUser, offsetMinutes_fromPage})
+	if (
+		offsetMinutes_fromPage < zoneMin || // untrusted because from the page, but make sure it's possible for how time zones work on Earth
+		offsetMinutes_fromPage > zoneMax
+	) toss('page offset range', {rawDate_fromUser, date_fromUser, offsetMinutes_fromPage})
 
-	const date_fromPage = new Date(//make a reasonably trusted date from the page
-		now_fromClock -//by starting with the trusted server time here where we're running,
-		(offsetMinutes_fromPage*Time.minute)//and moving that by the sanity checked time zone offset the page told us
+	const date_fromPage = new Date( // make a reasonably trusted date from the page
+		now_fromClock - // by starting with the trusted server time here where we're running,
+			(offsetMinutes_fromPage * Time.minute), // and moving that by the sanity checked time zone offset the page told us
 	)
-	const year_fromPage  = date_fromPage.getUTCFullYear()
-	const month_fromPage = date_fromPage.getUTCMonth()+1//add 1 so January isn't 0
-	const day_fromPage   = date_fromPage.getUTCDate()
+	const year_fromPage = date_fromPage.getUTCFullYear()
+	const month_fromPage = date_fromPage.getUTCMonth() + 1 // add 1 so January isn't 0
+	const day_fromPage = date_fromPage.getUTCDate()
 
-	let age = year_fromPage - date_fromUser.year//how many candles will be on the 🎂 this year
-	if (month_fromPage < date_fromUser.month || (month_fromPage == date_fromUser.month && day_fromPage < date_fromUser.day)) age--//minus one if the big day hasn't arrived yet! 
-	return age//🔞
+	let age = year_fromPage - date_fromUser.year // how many candles will be on the 🎂 this year
+	if (
+		month_fromPage < date_fromUser.month || (month_fromPage == date_fromUser.month && day_fromPage < date_fromUser.day)
+	) age-- // minus one if the big day hasn't arrived yet!
+	return age // 🔞
 }
 
-//             _ _     _       _                       _ _      _   
-// __   ____ _| (_) __| | __ _| |_ ___  __      ____ _| | | ___| |_ 
+//             _ _     _       _                       _ _      _
+// __   ____ _| (_) __| | __ _| |_ ___  __      ____ _| | | ___| |_
 // \ \ / / _` | | |/ _` |/ _` | __/ _ \ \ \ /\ / / _` | | |/ _ \ __|
-//  \ V / (_| | | | (_| | (_| | ||  __/  \ V  V / (_| | | |  __/ |_ 
+//  \ V / (_| | | | (_| | (_| | ||  __/  \ V  V / (_| | | |  __/ |_
 //   \_/ \__,_|_|_|\__,_|\__,_|\__\___|   \_/\_/ \__,_|_|_|\___|\__|
-//                                                                  
+//
 
-export function checkWallet(raw) { let v = validateWallet(raw); if (!v.ok) toss('form', {v}); return v }
-export function validateWallet(raw) {//validate ethereum wallet address
-	let t = raw.trim()//t for trimmed
+export function checkWallet(raw) {
+	let v = validateWallet(raw)
+	if (!v.ok) toss('form', {v})
+	return v
+}
+export function validateWallet(raw) { // validate ethereum wallet address
+	let t = raw.trim() // t for trimmed
 
-	let r40//r for raw; we'll clip out the 40 base16 numerals from the raw text we were given
-	if      (t.length == 42 && t.slice(0, 2).toLowerCase() == '0x') r40 = t.slice(2, 42)//allow "0X" start
-	else if (t.length == 40)                                        r40 = t
+	let r40 // r for raw; we'll clip out the 40 base16 numerals from the raw text we were given
+	if (t.length == 42 && t.slice(0, 2).toLowerCase() == '0x') r40 = t.slice(2, 42) // allow "0X" start
+	else if (t.length == 40) r40 = t
 	else return {ok: false, raw}
 
-	if (!/^[0-9a-fA-F]+$/.test(r40)) return {ok: false, raw}//any value 40 0s through 40 fs is a valid Ethereum address
+	if (!/^[0-9a-fA-F]+$/.test(r40)) return {ok: false, raw} // any value 40 0s through 40 fs is a valid Ethereum address
 
-	let c//c for checksum corrected
+	let c // c for checksum corrected
 	try {
-		c = viem_getAddress(('0x'+r40).toLowerCase())
-	} catch (e) { return {ok: false, raw} }//checks above should make throwing not possible, but just in case
-	let c40 = c.slice(2, 42)//clip out the checksum case-corrected base16 characters
+		c = viem_getAddress(('0x' + r40).toLowerCase())
+	} catch (e) {
+		return {ok: false, raw}
+	} // checks above should make throwing not possible, but just in case
+	let c40 = c.slice(2, 42) // clip out the checksum case-corrected base16 characters
 
-	//at this point the address is valid
-	let v = {ok: true, f0: c, f1: c, f2: c, raw}//all the forms are the same
-	if (r40 == r40.toUpperCase() || r40 == r40.toLowerCase()) { v.rawCaseUniform = true } else { v.rawCaseMixed = true }
-	if (r40 == c40) { v.checksumConfirmed = true } else { v.checksumCorrected = true }
-	if (v.rawCaseMixed && v.checksumCorrected) v.checksumWarning = true//important warning if the given address contains a checksum that's wrong!
+	// at this point the address is valid
+	let v = {ok: true, f0: c, f1: c, f2: c, raw} // all the forms are the same
+	if (r40 == r40.toUpperCase() || r40 == r40.toLowerCase()) v.rawCaseUniform = true
+	else v.rawCaseMixed = true
+	if (r40 == c40) v.checksumConfirmed = true
+	else v.checksumCorrected = true
+	if (v.rawCaseMixed && v.checksumCorrected) v.checksumWarning = true // important warning if the given address contains a checksum that's wrong!
 	return v
 }
 /*
@@ -830,32 +931,32 @@ test(() => {
 
 
 
-//      _            _          
-//   __| | _____   _(_) ___ ___ 
+//      _            _
+//   __| | _____   _(_) ___ ___
 //  / _` |/ _ \ \ / / |/ __/ _ \
 // | (_| |  __/\ V /| | (_|  __/
 //  \__,_|\___| \_/ |_|\___\___|
-//                              
+//
 
-//true if our best guess is we're running in a browser on a mobile device (smartphone or tablet) with a mobile app store (the iOS App Store or Google Play), where the user has installed or can install an authenticator app (like Google or Microsoft Authenticator, Authy by Twilio, Duo Mobile by Cisco, or others), false on desktop, laptop, Chromebook, or server
+// true if our best guess is we're running in a browser on a mobile device (smartphone or tablet) with a mobile app store (the iOS App Store or Google Play), where the user has installed or can install an authenticator app (like Google or Microsoft Authenticator, Authy by Twilio, Duo Mobile by Cisco, or others), false on desktop, laptop, Chromebook, or server
 export function browserIsBesideAppStore() {
-	return isMobile({//use npm is-mobile, 667k weekly downloads, safe to run anywhere (returns false on server)
-		tablet: true,//sort tablets as mobile (they have app stores)
-		featureDetect: true,//count touch points to correctly classify an iPad in desktop mode as a tablet, mobile, beside app store, true
+	return isMobile({ // use npm is-mobile, 667k weekly downloads, safe to run anywhere (returns false on server)
+		tablet: true, // sort tablets as mobile (they have app stores)
+		featureDetect: true, // count touch points to correctly classify an iPad in desktop mode as a tablet, mobile, beside app store, true
 	})
 }
 
-//returns an object like {renderer: "ANGLE (Intel, Intel(R) UHD Graphics 630 ... Direct3D11 vs_5_0 ps_5_0, D3D11)", vendor:"Google Inc. (Intel)"}
+// returns an object like {renderer: "ANGLE (Intel, Intel(R) UHD Graphics 630 ... Direct3D11 vs_5_0 ps_5_0, D3D11)", vendor:"Google Inc. (Intel)"}
 export function getBrowserGraphics() {
 	let p = {}
 	if (defined(typeof document)) {
-		let e = document.createElement('canvas')//make a HTML5 <canvas> tag element; doesn't append it to the DOM
+		let e = document.createElement('canvas') // make a HTML5 <canvas> tag element; doesn't append it to the DOM
 		let c = e.getContext('webgl') || e.getContext('experimental-webgl')
 		if (c) {
 			let x = c.getExtension('WEBGL_debug_renderer_info')
 			if (x) {
 				p.renderer = c.getParameter(x.UNMASKED_RENDERER_WEBGL)
-				p.vendor   = c.getParameter(x.UNMASKED_VENDOR_WEBGL)
+				p.vendor = c.getParameter(x.UNMASKED_VENDOR_WEBGL)
 			}
 		}
 	}
@@ -885,36 +986,12 @@ export function getBrowserGraphics() {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//  _           _                    __                              _     
-// (_)_ __   __| | _____  __   ___  / _|  _ __ ___  ___ ___  _ __ __| |___ 
+//  _           _                    __                              _
+// (_)_ __   __| | _____  __   ___  / _|  _ __ ___  ___ ___  _ __ __| |___
 // | | '_ \ / _` |/ _ \ \/ /  / _ \| |_  | '__/ _ \/ __/ _ \| '__/ _` / __|
 // | | | | | (_| |  __/>  <  | (_) |  _| | | |  __/ (_| (_) | | | (_| \__ \
 // |_|_| |_|\__,_|\___/_/\_\  \___/|_|   |_|  \___|\___\___/|_|  \__,_|___/
-//                                                                         
+//
 /*
 the given array a is a list of records, each with a unique .tag
 the array is sorted recent first, using .tick (and tag as a tiebreaker)
@@ -944,21 +1021,25 @@ under the hood, index keeps a single mutable cursor i to avoid a full scan for e
 there is also no binary search! with everything sorted,
 realizing we're already in or very close to the right spot is faster
 */
-export function indexRecords(a) {//array of records, sorted descending by tick, using tag as a tiebreaker
+export function indexRecords(a) { // array of records, sorted descending by tick, using tag as a tiebreaker
 	let index = {
-		o: {},//object of records for instant lookup by known tag
-		i: 0,//an internal cursor we move and keep to bring in sorted records quickly
+		o: {}, // object of records for instant lookup by known tag
+		i: 0, // an internal cursor we move and keep to bring in sorted records quickly
 	}
 	if (!recordsAreSortedAlready(a)) sortRecords(a)
-	a.forEach(r => index.o[r.tag] = r)//build o to let us quickly look up tags in a
+	a.forEach(r => index.o[r.tag] = r) // build o to let us quickly look up tags in a
 	return index
 }
-export function addRecords(a, a2, index)   { placeRecords({a, a2, index, replace: false}) }//add records with tags we don't have yet
-export function mergeRecords(a, a2, index) { placeRecords({a, a2, index, replace: true})  }//also bring in new objects for tags we do have
+export function addRecords(a, a2, index) {
+	placeRecords({a, a2, index, replace: false})
+} // add records with tags we don't have yet
+export function mergeRecords(a, a2, index) {
+	placeRecords({a, a2, index, replace: true})
+} // also bring in new objects for tags we do have
 
 function recordsAreSortedAlready(a) {
 	for (let i = 1; i < a.length; i++) {
-		if (a[i-1].tick < a[i].tick || (a[i-1].tick == a[i].tick && a[i-1].tag < a[i].tag)) {
+		if (a[i - 1].tick < a[i].tick || (a[i - 1].tick == a[i].tick && a[i - 1].tag < a[i].tag)) {
 			return false
 		}
 	}
@@ -967,9 +1048,13 @@ function recordsAreSortedAlready(a) {
 function sortRecords(a) {
 	a.sort((l, r) => r.tick - l.tick || (r.tag > l.tag ? 1 : -1))
 }
-function walkRecords(a, r, index) {//move forward first, then back
-	while (index.i < a.length && (a[index.i].tick   > r.tick || (a[index.i].tick   == r.tick && a[index.i].tag   >= r.tag))) index.i++
-	while (index.i > 0        && (a[index.i-1].tick < r.tick || (a[index.i-1].tick == r.tick && a[index.i-1].tag <= r.tag))) index.i--
+function walkRecords(a, r, index) { // move forward first, then back
+	while (index.i < a.length && (a[index.i].tick > r.tick || (a[index.i].tick == r.tick && a[index.i].tag >= r.tag))) {
+		index.i++
+	}
+	while (
+		index.i > 0 && (a[index.i - 1].tick < r.tick || (a[index.i - 1].tick == r.tick && a[index.i - 1].tag <= r.tag))
+	) index.i--
 	/*
 	we use walk both to find an existing record, and to find the correct insertion point for a new one
 	if r is an element in a, walk will find its index--r.tag and r.tick match exactly in this case
@@ -978,37 +1063,42 @@ function walkRecords(a, r, index) {//move forward first, then back
 	*/
 }
 function placeRecords({a, a2, index, replace}) {
-	if (!a2) return//it's fine to call this with nothing to add
+	if (!a2) return // it's fine to call this with nothing to add
 
 	if (!(Array.isArray(a) && Array.isArray(a2) && index && index.o && Number.isInteger(index.i))) toss('type')
-	if (a.length)  { checkInt0(a[0].tick);  checkTag(a[0].tag)  }//if the first record is ok they likely all are
-	if (a2.length) { checkInt0(a2[0].tick); checkTag(a2[0].tag) }
-	//^quick sanity checks; guard against mistakes like a missing parameter or incorrectly dereferenced response object
+	if (a.length) {
+		checkInt0(a[0].tick)
+		checkTag(a[0].tag)
+	} // if the first record is ok they likely all are
+	if (a2.length) {
+		checkInt0(a2[0].tick)
+		checkTag(a2[0].tag)
+	}
+	// ^quick sanity checks; guard against mistakes like a missing parameter or incorrectly dereferenced response object
 
 	for (let r2 of a2) {
+		// find
+		let r = index.o[r2.tag] // do we already have a record with this tag?
 
-		//find
-		let r = index.o[r2.tag]//do we already have a record with this tag?
-
-		//remove
-		if (r && replace) {//if found and this is a merge, remove the outdated record
-			walkRecords(a, r, index)//move i to the existing record--we know it's in there so walk will find it!
-			a.splice(index.i, 1)//at i, remove 1 record
-			r = null//indicate removal locally so the insert next happens
+		// remove
+		if (r && replace) { // if found and this is a merge, remove the outdated record
+			walkRecords(a, r, index) // move i to the existing record--we know it's in there so walk will find it!
+			a.splice(index.i, 1) // at i, remove 1 record
+			r = null // indicate removal locally so the insert next happens
 		}
 
-		//insert
-		if (!r) {//not found to begin with, or found, this is a merge, so removed
-			walkRecords(a, r2, index)//use walk again to move i to the correct place to add r2
-			a.splice(index.i, 0, r2)//add the new record to the array
-			index.o[r2.tag] = r2//add or replace the reference in the object
+		// insert
+		if (!r) { // not found to begin with, or found, this is a merge, so removed
+			walkRecords(a, r2, index) // use walk again to move i to the correct place to add r2
+			a.splice(index.i, 0, r2) // add the new record to the array
+			index.o[r2.tag] = r2 // add or replace the reference in the object
 		}
 
-		//note how if merge is false and a2 has no new tags, this quickly does nothing, which is great!
+		// note how if merge is false and a2 has no new tags, this quickly does nothing, which is great!
 	}
 }
-//🔧 demonstration: add and merge a few records, and look at the result
-noop(() => {//template for sanity checking:
+// 🔧 demonstration: add and merge a few records, and look at the result
+noop(() => { // template for sanity checking:
 	let a = []
 	let index = indexRecords(a)
 	let a2 = [
@@ -1035,35 +1125,38 @@ noop(() => {//template for sanity checking:
 
 
 
-//                  __ _      
+//                  __ _
 //  _ __  _ __ ___ / _(_)_  __
 // | '_ \| '__/ _ \ |_| \ \/ /
-// | |_) | | |  __/  _| |>  < 
+// | |_) | | |  __/  _| |>  <
 // | .__/|_|  \___|_| |_/_/\_\
-// |_|                        
+// |_|
 
-export async function prefix39(data) {//BIP-39 word (first 4 chars) + 2 or 3 digits, always 6 chars, 297500 unique values
+export async function prefix39(data) { // BIP-39 word (first 4 chars) + 2 or 3 digits, always 6 chars, 297500 unique values
 	let wordlist = await wordlistDynamicImport()
-	let a = data.array(), v = new DataView(a.buffer, a.byteOffset, a.byteLength)//read the bytes as numbers, without copying them
-	let w = wordlist[v.getUint16(0, false) % 2048]//bytes 0-1 for word, 2^16 mod 2^11 = 0, zero bias
+	let a = data.array(), v = new DataView(a.buffer, a.byteOffset, a.byteLength) // read the bytes as numbers, without copying them
+	let w = wordlist[v.getUint16(0, false) % 2048] // bytes 0-1 for word, 2^16 mod 2^11 = 0, zero bias
 	let word = w.slice(0, 4)
 	word = word[0].toUpperCase() + word.slice(1)
-	let d = (v.getUint32(2, false) % 1000).toString().padStart(3, '0')//bytes 2-5 for digits, 2^32 mod 1000 = 296, ~0.00002% bias
-	let digits = word.length < 4 ? d : d.slice(0, 2)//3-letter words get 3 digits, 4-letter words get 2, always 6 chars total
+	let d = (v.getUint32(2, false) % 1000).toString().padStart(3, '0') // bytes 2-5 for digits, 2^32 mod 1000 = 296, ~0.00002% bias
+	let digits = word.length < 4 ? d : d.slice(0, 2) // 3-letter words get 3 digits, 4-letter words get 2, always 6 chars total
 	return word + digits
 }
-//🔧 demonstration: the same 32 bytes in each encoding
+// 🔧 demonstration: the same 32 bytes in each encoding
 noop(async () => {
-	let d = Data({random: hash_size})//32 bytes, same size as a SHA-256 hash
+	let d = Data({random: hash_size}) // 32 bytes, same size as a SHA-256 hash
 
-	log('', deindent`
+	log(
+		'',
+		deindent`
 		${d.base16()}  ~base16
 		${d.base32()}  ~base32
 		${d.base62()}  ~base62
 		${d.base64()}  ~base64
 
 		${await prefix39(d)}  ~prefix39, 297,500 values, 50% collision after ~655 hashes (use for seal/wrapper/Sticker)
-	`)
+	`,
+	)
 })
 /*
 ways to show a long hash value uniquely and tersely:
@@ -1111,32 +1204,12 @@ Bare74  ~prefix39, 297,500 values, 50% collision after ~655 hashes (use for seal
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//🔧 demonstration: made-up posts
-//generate some dummy posts
+// 🔧 demonstration: made-up posts
+// generate some dummy posts
 noop(() => {
-
 	let quantity = 50
-	let durationShort = 5*Time.minute
-	let durationLong = 5*Time.day
+	let durationShort = 5 * Time.minute
+	let durationLong = 5 * Time.day
 
 	let n = Now()
 	let when = n
@@ -1147,11 +1220,11 @@ noop(() => {
 		when -= earlier
 		s += `\n{tag: '${tag()}', post: ${i}, quantity: ${quantity}, tick: ${when} },`
 	}
-	//log(s)
+	// log(s)
 })
 export function generatePosts(quantity) {
-	let durationShort = 5*Time.minute
-	let durationLong = 5*Time.day
+	let durationShort = 5 * Time.minute
+	let durationLong = 5 * Time.day
 
 	let posts = []
 
@@ -1167,63 +1240,63 @@ export function generatePosts(quantity) {
 			tag: Tag(),
 			order: i,
 			quantity: quantity,
-			tick: when
+			tick: when,
 		})
 	}
 	return posts
 }
-//dummy posts, later this will come from the database and be in pinia
+// dummy posts, later this will come from the database and be in pinia
 let chronology = [
-{tag: 'Fouv7hYGoytFMpU8JF0Fp', order: 50, quantity: 50, tick: 1716455539307 },
-{tag: '9ybmRRMv7DkyyblkNvg7T', order: 49, quantity: 50, tick: 1716321894639 },
-{tag: 'YnzMXqUGaU4yh1n8LdHag', order: 48, quantity: 50, tick: 1716137928364 },
-{tag: 'HT11n28Iv82hlhuuSzCb0', order: 47, quantity: 50, tick: 1715978704727 },
-{tag: 'hs5Ay6ZABoMOGFzBi1oyh', order: 46, quantity: 50, tick: 1715648092892 },
-{tag: 'Rk9AeVaKsilRvwOO3YUfB', order: 45, quantity: 50, tick: 1715385111004 },
-{tag: 'mTOttOiS3rR69OGjG1tvR', order: 44, quantity: 50, tick: 1715044766727 },
-{tag: 'x32NK6ZDoRsmQbfSLZlGa', order: 43, quantity: 50, tick: 1714931303495 },
-{tag: 'IE2VL7Co0Jt7q8dYXOXAt', order: 42, quantity: 50, tick: 1714727333266 },
-{tag: 'O86XsWlaz4ta6cx16Q7IM', order: 41, quantity: 50, tick: 1714363110198 },
-{tag: 'W78qwx7RwEgS26oEpUO2T', order: 40, quantity: 50, tick: 1714110838500 },
-{tag: 'LWWpEotd0bsjnG7ARxkBA', order: 39, quantity: 50, tick: 1713728874624 },
-{tag: 'rgLlcizQTbTrZwGwO52zf', order: 38, quantity: 50, tick: 1713419320801 },
-{tag: 'ATALdIvNGgt57cTJdB1c3', order: 37, quantity: 50, tick: 1713378099230 },
-{tag: 'IA6ZVmwZe4nxpRsqYdGC7', order: 36, quantity: 50, tick: 1713083064140 },
-{tag: 'gzlKuZRrkq1QpVLQCWR1r', order: 35, quantity: 50, tick: 1712766656712 },
-{tag: 'z7BWH5VzkdNEULWgX31CF', order: 34, quantity: 50, tick: 1712483923373 },
-{tag: 'wH6vP23TMG3rSlogxIGKq', order: 33, quantity: 50, tick: 1712201991357 },
-{tag: 'sKvZMRbUq10xnKjWMCuyH', order: 32, quantity: 50, tick: 1711795470621 },
-{tag: 'xWeTKhoDh3vhI59eFTifV', order: 31, quantity: 50, tick: 1711740761762 },
-{tag: 'RqzYoas2kdMLiy72e4ylN', order: 30, quantity: 50, tick: 1711399164136 },
-{tag: 'qWW3MiOR6YV030VVsGs5l', order: 29, quantity: 50, tick: 1711157229938 },
-{tag: 'G0QonkoCrx4tFom7kSjJQ', order: 28, quantity: 50, tick: 1711017080027 },
-{tag: 'h9TKbMVxibNS94K0IKWu8', order: 27, quantity: 50, tick: 1710589463969 },
-{tag: 'Xs57uky9VVJCnlEKEKea3', order: 26, quantity: 50, tick: 1710406061724 },
-{tag: '6xUq3iwNvq24v6D3p7sdA', order: 25, quantity: 50, tick: 1709982957175 },
-{tag: 'o4OJyHuH0G8qMfU8jSjkd', order: 24, quantity: 50, tick: 1709922737734 },
-{tag: 'hM9jPxQSEEQBPxpHgiy18', order: 23, quantity: 50, tick: 1709672309425 },
-{tag: 'AHkhsJ6EI8EM74M6zOy4A', order: 22, quantity: 50, tick: 1709241302124 },
-{tag: 'F0VnEssG3rBUnF9HgkGC5', order: 21, quantity: 50, tick: 1708866753652 },
-{tag: 'm036IiUkKGb899qGm8Np5', order: 20, quantity: 50, tick: 1708865723854 },
-{tag: 'a3iY4QrGgqLASGWxWKpre', order: 19, quantity: 50, tick: 1708632254442 },
-{tag: 'iCK0dTjFmXLeBTU2nyTx2', order: 18, quantity: 50, tick: 1708238475629 },
-{tag: '4Tq6gURegueqbaug0vX0h', order: 17, quantity: 50, tick: 1708233767474 },
-{tag: '56w1qDkNFyh1tykDfSW1z', order: 16, quantity: 50, tick: 1708206341461 },
-{tag: 'aYfrIBit0gEevxyfSelzt', order: 15, quantity: 50, tick: 1707922248322 },
-{tag: 'KAPNlvFDNpmOgCv0ksXlf', order: 14, quantity: 50, tick: 1707600171924 },
-{tag: 'qoiOzOtBL1FxXXK4YSMWk', order: 13, quantity: 50, tick: 1707565602894 },
-{tag: 'mDXOc16VmJ7MZmzlhArMm', order: 12, quantity: 50, tick: 1707355962825 },
-{tag: 'EoF4DYlrR91pLwSn7vmbp', order: 11, quantity: 50, tick: 1707119235799 },
-{tag: 'Q1OYdbUFVEHDE6coAjaqX', order: 10, quantity: 50, tick: 1707061636419 },
-{tag: 'xmnlLx7N9n2YUzc58hWXY', order: 9, quantity: 50, tick: 1706702919517 },
-{tag: 'RvXFcD5hiJijULzNwDDIO', order: 8, quantity: 50, tick: 1706662889740 },
-{tag: 'nHsGz0kci0pdHdcYap3hr', order: 7, quantity: 50, tick: 1706287711293 },
-{tag: 'oJarvWJkgYVD6btLeBndw', order: 6, quantity: 50, tick: 1706010726346 },
-{tag: 'Ro36gVRki4uMClr6yXDW0', order: 5, quantity: 50, tick: 1705972706981 },
-{tag: 'BqfnanFuCe8JxvdIJZ5ZZ', order: 4, quantity: 50, tick: 1705924197816 },
-{tag: '4BpTznQcnkrZ1gdYoBzO5', order: 3, quantity: 50, tick: 1705727680431 },
-{tag: 'NXLKpaWtjJFSjdfQkTexw', order: 2, quantity: 50, tick: 1705413227926 },
-{tag: 'NR0vIdQZAwnEjhCZWe1ca', order: 1, quantity: 50, tick: 1705246581770 },
+	{tag: 'Fouv7hYGoytFMpU8JF0Fp', order: 50, quantity: 50, tick: 1716455539307},
+	{tag: '9ybmRRMv7DkyyblkNvg7T', order: 49, quantity: 50, tick: 1716321894639},
+	{tag: 'YnzMXqUGaU4yh1n8LdHag', order: 48, quantity: 50, tick: 1716137928364},
+	{tag: 'HT11n28Iv82hlhuuSzCb0', order: 47, quantity: 50, tick: 1715978704727},
+	{tag: 'hs5Ay6ZABoMOGFzBi1oyh', order: 46, quantity: 50, tick: 1715648092892},
+	{tag: 'Rk9AeVaKsilRvwOO3YUfB', order: 45, quantity: 50, tick: 1715385111004},
+	{tag: 'mTOttOiS3rR69OGjG1tvR', order: 44, quantity: 50, tick: 1715044766727},
+	{tag: 'x32NK6ZDoRsmQbfSLZlGa', order: 43, quantity: 50, tick: 1714931303495},
+	{tag: 'IE2VL7Co0Jt7q8dYXOXAt', order: 42, quantity: 50, tick: 1714727333266},
+	{tag: 'O86XsWlaz4ta6cx16Q7IM', order: 41, quantity: 50, tick: 1714363110198},
+	{tag: 'W78qwx7RwEgS26oEpUO2T', order: 40, quantity: 50, tick: 1714110838500},
+	{tag: 'LWWpEotd0bsjnG7ARxkBA', order: 39, quantity: 50, tick: 1713728874624},
+	{tag: 'rgLlcizQTbTrZwGwO52zf', order: 38, quantity: 50, tick: 1713419320801},
+	{tag: 'ATALdIvNGgt57cTJdB1c3', order: 37, quantity: 50, tick: 1713378099230},
+	{tag: 'IA6ZVmwZe4nxpRsqYdGC7', order: 36, quantity: 50, tick: 1713083064140},
+	{tag: 'gzlKuZRrkq1QpVLQCWR1r', order: 35, quantity: 50, tick: 1712766656712},
+	{tag: 'z7BWH5VzkdNEULWgX31CF', order: 34, quantity: 50, tick: 1712483923373},
+	{tag: 'wH6vP23TMG3rSlogxIGKq', order: 33, quantity: 50, tick: 1712201991357},
+	{tag: 'sKvZMRbUq10xnKjWMCuyH', order: 32, quantity: 50, tick: 1711795470621},
+	{tag: 'xWeTKhoDh3vhI59eFTifV', order: 31, quantity: 50, tick: 1711740761762},
+	{tag: 'RqzYoas2kdMLiy72e4ylN', order: 30, quantity: 50, tick: 1711399164136},
+	{tag: 'qWW3MiOR6YV030VVsGs5l', order: 29, quantity: 50, tick: 1711157229938},
+	{tag: 'G0QonkoCrx4tFom7kSjJQ', order: 28, quantity: 50, tick: 1711017080027},
+	{tag: 'h9TKbMVxibNS94K0IKWu8', order: 27, quantity: 50, tick: 1710589463969},
+	{tag: 'Xs57uky9VVJCnlEKEKea3', order: 26, quantity: 50, tick: 1710406061724},
+	{tag: '6xUq3iwNvq24v6D3p7sdA', order: 25, quantity: 50, tick: 1709982957175},
+	{tag: 'o4OJyHuH0G8qMfU8jSjkd', order: 24, quantity: 50, tick: 1709922737734},
+	{tag: 'hM9jPxQSEEQBPxpHgiy18', order: 23, quantity: 50, tick: 1709672309425},
+	{tag: 'AHkhsJ6EI8EM74M6zOy4A', order: 22, quantity: 50, tick: 1709241302124},
+	{tag: 'F0VnEssG3rBUnF9HgkGC5', order: 21, quantity: 50, tick: 1708866753652},
+	{tag: 'm036IiUkKGb899qGm8Np5', order: 20, quantity: 50, tick: 1708865723854},
+	{tag: 'a3iY4QrGgqLASGWxWKpre', order: 19, quantity: 50, tick: 1708632254442},
+	{tag: 'iCK0dTjFmXLeBTU2nyTx2', order: 18, quantity: 50, tick: 1708238475629},
+	{tag: '4Tq6gURegueqbaug0vX0h', order: 17, quantity: 50, tick: 1708233767474},
+	{tag: '56w1qDkNFyh1tykDfSW1z', order: 16, quantity: 50, tick: 1708206341461},
+	{tag: 'aYfrIBit0gEevxyfSelzt', order: 15, quantity: 50, tick: 1707922248322},
+	{tag: 'KAPNlvFDNpmOgCv0ksXlf', order: 14, quantity: 50, tick: 1707600171924},
+	{tag: 'qoiOzOtBL1FxXXK4YSMWk', order: 13, quantity: 50, tick: 1707565602894},
+	{tag: 'mDXOc16VmJ7MZmzlhArMm', order: 12, quantity: 50, tick: 1707355962825},
+	{tag: 'EoF4DYlrR91pLwSn7vmbp', order: 11, quantity: 50, tick: 1707119235799},
+	{tag: 'Q1OYdbUFVEHDE6coAjaqX', order: 10, quantity: 50, tick: 1707061636419},
+	{tag: 'xmnlLx7N9n2YUzc58hWXY', order: 9, quantity: 50, tick: 1706702919517},
+	{tag: 'RvXFcD5hiJijULzNwDDIO', order: 8, quantity: 50, tick: 1706662889740},
+	{tag: 'nHsGz0kci0pdHdcYap3hr', order: 7, quantity: 50, tick: 1706287711293},
+	{tag: 'oJarvWJkgYVD6btLeBndw', order: 6, quantity: 50, tick: 1706010726346},
+	{tag: 'Ro36gVRki4uMClr6yXDW0', order: 5, quantity: 50, tick: 1705972706981},
+	{tag: 'BqfnanFuCe8JxvdIJZ5ZZ', order: 4, quantity: 50, tick: 1705924197816},
+	{tag: '4BpTznQcnkrZ1gdYoBzO5', order: 3, quantity: 50, tick: 1705727680431},
+	{tag: 'NXLKpaWtjJFSjdfQkTexw', order: 2, quantity: 50, tick: 1705413227926},
+	{tag: 'NR0vIdQZAwnEjhCZWe1ca', order: 1, quantity: 50, tick: 1705246581770},
 ]
 
 let lookup = {}
@@ -1231,4 +1304,4 @@ for (let i = 0; i < chronology.length; i++) {
 	let p = chronology[i]
 	lookup[p.tag] = p
 }
-export const postDatabase = { lookup, chronology }
+export const postDatabase = {lookup, chronology}

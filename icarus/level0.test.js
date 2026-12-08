@@ -1,36 +1,52 @@
 import {test, assert} from 'vitest'
-import {Now, log, sameObject, sameArray, isExpired, cutRandomWords, dayToTick, parseKeyFile, parseKeyBlock, lookupKey, sameIgnoringCase, sameIgnoringTrailingSlash, roundDown, commas, anyIncludeAny} from './level0.js'
+import {
+	Now,
+	log,
+	sameObject,
+	sameArray,
+	isExpired,
+	cutRandomWords,
+	dayToTick,
+	parseKeyFile,
+	parseKeyBlock,
+	lookupKey,
+	sameIgnoringCase,
+	sameIgnoringTrailingSlash,
+	roundDown,
+	commas,
+	anyIncludeAny,
+} from './level0.js'
 import {Size, Time, Data, randomBetween, sayTick} from '@zootella/ergo'
-const {ok, throws: bad} = assert// Keep the short names tiny tests used, so test bodies move unchanged.
+const {ok, throws: bad} = assert // Keep the short names tiny tests used, so test bodies move unchanged.
 
 test('', () => {
-	ok(sameObject({a:5, b:7}, {a:5, b:7}))
-	ok(!sameObject({a:5, b:7}, {a:5, b:8}))//different value
-	ok(!sameObject({a:5, b:7}, {a:5}))//missing key
+	ok(sameObject({a: 5, b: 7}, {a: 5, b: 7}))
+	ok(!sameObject({a: 5, b: 7}, {a: 5, b: 8})) // different value
+	ok(!sameObject({a: 5, b: 7}, {a: 5})) // missing key
 
-	ok(!sameObject({a:5, b:7}, {a:5, b:undefined}))
-	ok(!sameObject({a:5, b:undefined}, {a:5, b:7}))
+	ok(!sameObject({a: 5, b: 7}, {a: 5, b: undefined}))
+	ok(!sameObject({a: 5, b: undefined}, {a: 5, b: 7}))
 
-	//ok, here's the corner case sameObject can't do, but to be really fast we're ok with that
-	ok(!sameObject({a:5, corner:9}, {a:5, b:undefined}))//correct
-	ok(sameObject({a:5, b:undefined}, {a:5, corner:9}))//incorrect, absent b in o2 matches undefined value in o1
+	// ok, here's the corner case sameObject can't do, but to be really fast we're ok with that
+	ok(!sameObject({a: 5, corner: 9}, {a: 5, b: undefined})) // correct
+	ok(sameObject({a: 5, b: undefined}, {a: 5, corner: 9})) // incorrect, absent b in o2 matches undefined value in o1
 
 	ok(sameArray([2, 4, 6, 8], [2, 4, 6, 8]))
-	ok(!sameArray([2, 4, 6, 8], [2, 4, 7, 8]))//different value
-	ok(!sameArray([2, 4, 6, 8], [2, 4, 6]))//different length
+	ok(!sameArray([2, 4, 6, 8], [2, 4, 7, 8])) // different value
+	ok(!sameArray([2, 4, 6, 8], [2, 4, 6])) // different length
 })
 
 test('', () => {
 	ok(!isExpired(Now() + Time.second))
-	ok(isExpired(Now() - Time.second))//normal use
+	ok(isExpired(Now() - Time.second)) // normal use
 
-	if (false) {//manually confirm these all throw
+	if (false) { // manually confirm these all throw
 		let o = {}
 		ok(isExpired(o?.expiration))
 		ok(isExpired())
 		ok(isExpired(undefined))
 		ok(isExpired(null))
-		ok(isExpired(false))//different kinds of not there
+		ok(isExpired(false)) // different kinds of not there
 		ok(isExpired(true))
 	}
 })
@@ -40,12 +56,12 @@ test.skip('', () => {
 	let s = Data({random: l}).base62()
 	let w = cutRandomWords(s, 10, 20)
 	log(w)
-	ok(w.replaceAll(' ', '') == s)//round trip, remove spaces and confirm we get the original back
+	ok(w.replaceAll(' ', '') == s) // round trip, remove spaces and confirm we get the original back
 })
 
 test('', () => {
-	let t1 = 1744387476267//tick within a day
-	let t2 = 1744329600000//tick at the start of that day
+	let t1 = 1744387476267 // tick within a day
+	let t2 = 1744329600000 // tick at the start of that day
 	let s = '2025apr11'
 	ok(sayTick(t1, 'YYYYmmmD') == s)
 	ok(sayTick(t2, 'YYYYmmmD') == s)
@@ -58,18 +74,21 @@ test.skip('', () => {
 	let checks = 0
 	let now = Now()
 	function f() {
-		let t1 = randomBetween(now-(spanYears*Time.year), now)
+		let t1 = randomBetween(now - (spanYears * Time.year), now)
 		let s1 = sayTick(t1, 'YYYYmmmD')
 		let t2 = dayToTick(s1)
 		let s2 = sayTick(t2, 'YYYYmmmD')
 		ok(s1 == s2)
 	}
-	while (Now() < now + (durationSeconds*Time.second)) { f(); checks++ }
+	while (Now() < now + (durationSeconds * Time.second)) {
+		f()
+		checks++
+	}
 	log(`round tripped ${checks} random dates spanning the past ${spanYears} years in ${durationSeconds} seconds`)
 })
 
 test('', () => {
-let contents = `
+	let contents = `
 here's an example key file
 a comment is just a line that *doesn't* begin with double equals!
 
@@ -82,27 +101,27 @@ a comment is just a line that *doesn't* begin with double equals!
 	ok(blocks.publicBlock.includes('value3') && blocks.publicBlock.includes('value4'))
 	ok(blocks.secretBlock.includes('value1') && blocks.secretBlock.includes('value2'))
 	ok(!blocks.publicBlock.includes('value1'))
-	ok(!blocks.publicBlock.includes('value2'))//important to make sure can't leak!
+	ok(!blocks.publicBlock.includes('value2')) // important to make sure can't leak!
 })
 
 test('', () => {
-let contents = `
+	let contents = `
 == tag1               == value1
 == tag2, tag3         == value2
 == tag4, public, page == value4
 == with space, tag2   == value5`
 
 	let blocks = parseKeyFile(contents)
-	let list = parseKeyBlock(blocks.publicBlock+blocks.secretBlock)//fine to just add blocks together because they always end \n
+	let list = parseKeyBlock(blocks.publicBlock + blocks.secretBlock) // fine to just add blocks together because they always end \n
 
-	ok(lookupKey(list, 'tag1')       == 'value1')//basic use
-	ok(lookupKey(list, 'tag2, tag3') == 'value2')//two tags, both required, order doesn't matter
+	ok(lookupKey(list, 'tag1') == 'value1') // basic use
+	ok(lookupKey(list, 'tag2, tag3') == 'value2') // two tags, both required, order doesn't matter
 	ok(lookupKey(list, 'tag3, tag2') == 'value2')
-	ok(lookupKey(list, 'tag2, with space') == 'value5')//tags can have spaces, note order still doesn't matter
+	ok(lookupKey(list, 'tag2, with space') == 'value5') // tags can have spaces, note order still doesn't matter
 
-	ok(!lookupKey(list, 'tag2'))//not found because must specify all identifying tags
+	ok(!lookupKey(list, 'tag2')) // not found because must specify all identifying tags
 	ok(!lookupKey(list, 'tag3'))
-	ok(!lookupKey(list, 'tag5'))//not in use at all
+	ok(!lookupKey(list, 'tag5')) // not in use at all
 })
 
 test('', () => {
@@ -110,21 +129,26 @@ test('', () => {
 	ok(sameIgnoringTrailingSlash('https://example.com/', 'https://example.com'))
 })
 
-//sanity checking this as you use these getting data out of the database
+// sanity checking this as you use these getting data out of the database
 test('', () => {
-	function t(x) { if (x); else ok(false) }//if (x) must work
-	function f(x) { if (x) ok(false)}//if (x) must not work
+	function t(x) {
+		if (x);
+		else ok(false)
+	} // if (x) must work
+	function f(x) {
+		if (x) ok(false)
+	} // if (x) must not work
 
 	t(true)
-	t([])//empty arrays and objects are also true, because the container is there
+	t([]) // empty arrays and objects are also true, because the container is there
 	t({})
 
 	f(false)
-	f(undefined)//undefined and null are also false
+	f(undefined) // undefined and null are also false
 	f(null)
 
-	t('hi')//text is true
-	f('')//to your surprise just now, a blank string is false!
+	t('hi') // text is true
+	f('') // to your surprise just now, a blank string is false!
 })
 
 test('', () => {

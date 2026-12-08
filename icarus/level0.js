@@ -1,46 +1,63 @@
-
-import {//from ergo
-Time, month_names, isString, checkInt, checkInt0,
-checkInt1, cut2, randomBetween, checkText,
-isText, textToInt,
-sayTick,
+import { // from ergo
+	Time,
+	month_names,
+	isString,
+	checkInt,
+	checkInt0,
+	checkInt1,
+	cut2,
+	randomBetween,
+	checkText,
+	isText,
+	textToInt,
+	sayTick,
 } from '@zootella/ergo'
-import {//from wrapper
-wrapper,
+import { // from wrapper
+	wrapper,
 } from './wrapper.js'
-import {//from core
-say, look, defined, given,
-int, big,
-makePlain,
+import { // from core
+	say,
+	look,
+	defined,
+	given,
+	int,
+	big,
+	makePlain,
 } from './core.js'
 
-//level0 functions work anywhere javascript does (well, current browsers and node20+), and without any module imports!
+// level0 functions work anywhere javascript does (well, current browsers and node20+), and without any module imports!
 
 
 
-//  _   _               _            _       
-// | |_(_)_ __  _   _  | |_ ___  ___| |_ ___ 
+//  _   _               _            _
+// | |_(_)_ __  _   _  | |_ ___  ___| |_ ___
 // | __| | '_ \| | | | | __/ _ \/ __| __/ __|
 // | |_| | | | | |_| | | ||  __/\__ \ |_\__ \
 //  \__|_|_| |_|\__, |  \__\___||___/\__|___/
-//              |___/                        
+//              |___/
 
-export function noop() {}//no operation, a function that does nothing; a declaration, so core.js can call it while this file and that one are still loading each other
+export function noop() {} // no operation, a function that does nothing; a declaration, so core.js can call it while this file and that one are still loading each other
 
 let _passes
-const _tests = []//presenting, tiny tests! all you need for blissful TDD, and in half a screenful of code
-export function test(f) { _tests.push(f) }
-export function ok(assertion) {
-	if (assertion) _passes++//count another passed assertion
-	else throw new TestError()//the assertion is false! throw an exception to get the line number and stop the tests
+const _tests = [] // presenting, tiny tests! all you need for blissful TDD, and in half a screenful of code
+export function test(f) {
+	_tests.push(f)
 }
-export function bad(f) {//assert that calling f() throws; useful for testing that invalid input is rejected
+export function ok(assertion) {
+	if (assertion) _passes++ // count another passed assertion
+	else throw new TestError() // the assertion is false! throw an exception to get the line number and stop the tests
+}
+export function bad(f) { // assert that calling f() throws; useful for testing that invalid input is rejected
 	let threw = false
-	try { f() } catch(e) { threw = true }
+	try {
+		f()
+	} catch (e) {
+		threw = true
+	}
 	ok(threw)
 }
 export async function runTests(tests) {
-	if (!tests) tests = _tests//default isomorphic test cases if the caller didn't pass in their own
+	if (!tests) tests = _tests // default isomorphic test cases if the caller didn't pass in their own
 
 	_passes = 0
 	let results = {}
@@ -49,140 +66,165 @@ export async function runTests(tests) {
 	let failure
 	for (let i = 0; i < tests.length; i++) {
 		try {
-			await tests[i]()//run this test to see if it throws, or any call to ok got false
+			await tests[i]() // run this test to see if it throws, or any call to ok got false
 		} catch (e) {
-			console.error(e)//also send a red message to the browser inspector
+			console.error(e) // also send a red message to the browser inspector
 			return {
 				success: false,
-				time:    t,
-				error:   e,
-				message: `${look(e)}\non ${sayStamp(t)}` 
+				time: t,
+				error: e,
+				message: `${look(e)}\non ${sayStamp(t)}`,
 			}
 		}
 	}
-	let duration = Date.now() - t//can't use Now() because grid tests simulated long sleeps 😴
+	let duration = Date.now() - t // can't use Now() because grid tests simulated long sleeps 😴
 	return {
-		success:  true,
-		time:     t,
-		passes:   _passes,
-		tests:    tests.length,
+		success: true,
+		time: t,
+		passes: _passes,
+		tests: tests.length,
 		duration: duration,
-		message:  `✅ ${_passes} assertions in ${tests.length} tests all passed in ${duration}ms on ${sayStamp(t)}`
+		message: `✅ ${_passes} assertions in ${tests.length} tests all passed in ${duration}ms on ${sayStamp(t)}`,
 	}
 }
 
-//  _   _                
-// | |_(_)_ __ ___   ___ 
+//  _   _
+// | |_(_)_ __ ___   ___
 // | __| | '_ ` _ \ / _ \
 // | |_| | | | | | |  __/
 //  \__|_|_| |_| |_|\___|
-//                       
+//
 
 let _simulationMode
-export function enterSimulationMode() { _simulationMode = true }
-export function isInSimulationMode() { return _simulationMode }
+export function enterSimulationMode() {
+	_simulationMode = true
+}
+export function isInSimulationMode() {
+	return _simulationMode
+}
 
 let _simulationDelay = 0
-export function Now() { return Date.now() + _simulationDelay }
+export function Now() {
+	return Date.now() + _simulationDelay
+}
 export function ageNow(delay) {
 	if (!_simulationMode) toss('mode')
 	checkInt0(delay)
-	_simulationDelay += delay//move the clock forward by delay milliseconds to test expiration
+	_simulationDelay += delay // move the clock forward by delay milliseconds to test expiration
 }
 
-//say a tick count like "Fri04:09p39.470s" using the local offset in the wrapper, for logs and staff
+// say a tick count like "Fri04:09p39.470s" using the local offset in the wrapper, for logs and staff
 export function sayStamp(t) {
-	if (!t) return '(not yet)'//don't render 1970jan1 as a time something actually happened
-	return sayTick(t - wrapper.local, 'Dddhh12:mmass.ttts')//offset manually, then say it as UTC; a tick the offset carries back before 1970 throws, as no clock we read gives one
+	if (!t) return '(not yet)' // don't render 1970jan1 as a time something actually happened
+	return sayTick(t - wrapper.local, 'Dddhh12:mmass.ttts') // offset manually, then say it as UTC; a tick the offset carries back before 1970 throws, as no clock we read gives one
 }
 
-//  _                
-// | |_ ___  ___ ___ 
+//  _
+// | |_ ___  ___ ___
 // | __/ _ \/ __/ __|
 // | || (_) \__ \__ \
 //  \__\___/|___/___/
-//                   
+//
 
-export function toss(message, watch) { throw new TossError(message, watch) }//use like toss('title', {watch1, watch2}) with watch variables for context
+export function toss(message, watch) {
+	throw new TossError(message, watch)
+} // use like toss('title', {watch1, watch2}) with watch variables for context
 
 class TestError extends Error {
 	constructor() {
 		super('test')
-		this.name = 'TestError'//you have to set this, otherwise it's just "Error"
+		this.name = 'TestError' // you have to set this, otherwise it's just "Error"
 
-		if (Error.captureStackTrace) Error.captureStackTrace(this, ok)//omit lines in the stack trace above the call to ok(false)
+		if (Error.captureStackTrace) Error.captureStackTrace(this, ok) // omit lines in the stack trace above the call to ok(false)
 	}
 }
-class TossError extends Error {//custom error to identify it's one of ours, and include watch variables
+class TossError extends Error { // custom error to identify it's one of ours, and include watch variables
 	constructor(message, watch) {
 		super(message)
 		this.name = 'TossError'
 
-		if (watch) this.watch = watch//the object of named watch variables
+		if (watch) this.watch = watch // the object of named watch variables
 		let t = Now()
-		this.when = sayStamp(t)//when this happened
-		this.tick = t//same tick as a number
+		this.when = sayStamp(t) // when this happened
+		this.tick = t // same tick as a number
 
 		if (Error.captureStackTrace) Error.captureStackTrace(this, toss)
 	}
 }
-export const _customErrorKeys = [//list the Error properties we expect for look() to find them below
-	'name', 'message', 'stack', 'cause',//standard JavaScript Error properties
-	'task', 'watch', 'when', 'tick',//our custom additions
-	'details', 'info', 'metadata',//common additional property names, and ones we might use in the future
-]//ttd april2025, even though Error properties are non-enumerable, look() should just use Object.getOwnPropertyNames(e) to find them all, meaning we don't need this white list. do this alongside the better makePlain, and tests for everything
+export const _customErrorKeys = [ // list the Error properties we expect for look() to find them below
+	'name',
+	'message',
+	'stack',
+	'cause', // standard JavaScript Error properties
+	'task',
+	'watch',
+	'when',
+	'tick', // our custom additions
+	'details',
+	'info',
+	'metadata', // common additional property names, and ones we might use in the future
+] // ttd april2025, even though Error properties are non-enumerable, look() should just use Object.getOwnPropertyNames(e) to find them all, meaning we don't need this white list. do this alongside the better makePlain, and tests for everything
 
-//  _             
-// | | ___   __ _ 
+//  _
+// | | ___   __ _
 // | |/ _ \ / _` |
 // | | (_) | (_| |
 // |_|\___/ \__, |
-//          |___/ 
+//          |___/
 
-export function log(...a) { let s = composeLog(...a); logTo(console.log, s) }
+export function log(...a) {
+	let s = composeLog(...a)
+	logTo(console.log, s)
+}
 
 function composeLog(...a) {
-	let s = ''//compose some nice display text
-	if (a.length == 0) {//no arguments, just the timestamp
-	} else if (a.length == 1) {//timestamp and the one argument
+	let s = '' // compose some nice display text
+	if (a.length == 0) { // no arguments, just the timestamp
+	} else if (a.length == 1) { // timestamp and the one argument
 		s = say(a[0])
-	} else {//timestamp and newlines between multiple arguments
-		a.forEach(e => { s += '\n' + say(e) })
+	} else { // timestamp and newlines between multiple arguments
+		a.forEach(e => {
+			s += '\n' + say(e)
+		})
 	}
-	let arrow = s.trimEnd().includes('\n') ? ' ↓' : ' →'//point arrow down if multiple lines below
+	let arrow = s.trimEnd().includes('\n') ? ' ↓' : ' →' // point arrow down if multiple lines below
 	return sayStamp(Now()) + arrow + (s.length ? (' ' + s) : '')
 }
 
-const logSinks = []//more places to log, like a function that writes to a file, or a string to show on a page
-export function addLogSink(f) { logSinks.push(f) }
-export function logTo(sink, s) { [sink, ...logSinks].forEach(f => f(s)) }
+const logSinks = [] // more places to log, like a function that writes to a file, or a string to show on a page
+export function addLogSink(f) {
+	logSinks.push(f)
+}
+export function logTo(sink, s) {
+	;[sink, ...logSinks].forEach(f => f(s))
+}
 
-//                                           
-//   ___ ___  _ __ ___  _ __   __ _ _ __ ___ 
+//
+//   ___ ___  _ __ ___  _ __   __ _ _ __ ___
 //  / __/ _ \| '_ ` _ \| '_ \ / _` | '__/ _ \
 // | (_| (_) | | | | | | |_) | (_| | | |  __/
 //  \___\___/|_| |_| |_| .__/ \__,_|_|  \___|
-//                     |_|                   
+//                     |_|
 
-//compare two simple objects
-//same means same keys and values
-//uses triple equals, imagining strings and numbers
-//only goes one level deep
+// compare two simple objects
+// same means same keys and values
+// uses triple equals, imagining strings and numbers
+// only goes one level deep
 export function sameObject(o1, o2) {
 	let keys1 = Object.keys(o1)
 	let keys2 = Object.keys(o2)
 	if (keys1.length != keys2.length) return false
 
 	for (let key of keys1) {
-		if (o1[key] !== o2[key]) {//matches missing key in one with undefined value in the other
+		if (o1[key] !== o2[key]) { // matches missing key in one with undefined value in the other
 			return false
 		}
 	}
 	return true
 }
-//compare two arrays
-//same means same length and values
-//uses triple equals, imagining strings and numbers
+// compare two arrays
+// same means same length and values
+// uses triple equals, imagining strings and numbers
 export function sameArray(a1, a2) {
 	if (a1.length != a2.length) return false
 
@@ -210,18 +252,22 @@ export function sameArray(a1, a2) {
 
 
 
-//use when you don't just need if truthy, you really need the type boolean
-export function toBoolean(r) { return r ? true : false }
-//use like toStringOrBlank(something?.deeper?.maybe) to get the string there or blank--always returns a string!
-export function toStringOrBlank(r) { return isString(r) ? r : '' }//only turns missing into blank; what the string holds is for the caller's next check
+// use when you don't just need if truthy, you really need the type boolean
+export function toBoolean(r) {
+	return r ? true : false
+}
+// use like toStringOrBlank(something?.deeper?.maybe) to get the string there or blank--always returns a string!
+export function toStringOrBlank(r) {
+	return isString(r) ? r : ''
+} // only turns missing into blank; what the string holds is for the caller's next check
 
 
 
 
 
 
-//is the time now beyond the given tick count expiration date? 🥛 and check we always get a valid number
-export function isExpired(t) {//false if t is in the future, true if t is in the past, toss if t undefined or zero
+// is the time now beyond the given tick count expiration date? 🥛 and check we always get a valid number
+export function isExpired(t) { // false if t is in the future, true if t is in the past, toss if t undefined or zero
 	checkInt1(t)
 	return t < Now()
 }
@@ -249,26 +295,19 @@ export function isExpired(t) {//false if t is in the future, true if t is in the
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-//split a long string of characters into words so it wraps nicely, none longer than max
+// split a long string of characters into words so it wraps nicely, none longer than max
 export function cutRandomWords(s, min, max) {
-	checkText(s); checkInt1(min); checkInt(max); if (max < min) toss('bounds', {min, max})
+	checkText(s)
+	checkInt1(min)
+	checkInt(max)
+	if (max < min) toss('bounds', {min, max})
 	let words = [], i = 0
 	while (i < s.length) {
 		let remaining = s.length - i
-		if (remaining <= max) { words.push(s.slice(i)); break }//take the rest as final word
+		if (remaining <= max) {
+			words.push(s.slice(i))
+			break
+		} // take the rest as final word
 		let l = randomBetween(min, max)
 		words.push(s.slice(i, i + l))
 		i += l
@@ -299,41 +338,45 @@ export function cutRandomWords(s, min, max) {
 
 
 
-
-
-//      _       _          __                              _       
-//   __| | __ _| |_ ___   / _| ___  _ __   _ __ ___  _   _| |_ ___ 
+//      _       _          __                              _
+//   __| | __ _| |_ ___   / _| ___  _ __   _ __ ___  _   _| |_ ___
 //  / _` |/ _` | __/ _ \ | |_ / _ \| '__| | '__/ _ \| | | | __/ _ \
 // | (_| | (_| | ||  __/ |  _| (_) | |    | | | (_) | |_| | ||  __/
 //  \__,_|\__,_|\__\___| |_|  \___/|_|    |_|  \___/ \__,_|\__\___|
-//                                                                 
+//
 
-//date for route: t <--> "2002feb2" zone UTC
+// date for route: t <--> "2002feb2" zone UTC
 
-export function dayToTick(s) {//read a day like "2025apr11" back to the tick that starts it; to write one, ergo's sayTick takes the template YYYYmmmD
-	let year = textToInt(s.slice(0, 4)); if (year < 1970) toss('bounds', {s, year})//start of the Unix epoch
-	let month = month_names.findIndex(name => name.slice(0, 3).toLowerCase() == s.slice(4, 7)) + 1; if (!month) toss('data', {s})//january is 1 here, and a name we don't find is 0
-	let day = textToInt(s.slice(7)); checkInt1(day); if (day > 31) toss('data', {s})
-	return Date.UTC(year, month-1, day)//returns a tick count
+export function dayToTick(s) { // read a day like "2025apr11" back to the tick that starts it; to write one, ergo's sayTick takes the template YYYYmmmD
+	let year = textToInt(s.slice(0, 4))
+	if (year < 1970) toss('bounds', {s, year}) // start of the Unix epoch
+	let month = month_names.findIndex(name => name.slice(0, 3).toLowerCase() == s.slice(4, 7)) + 1
+	if (!month) toss('data', {s}) // january is 1 here, and a name we don't find is 0
+	let day = textToInt(s.slice(7))
+	checkInt1(day)
+	if (day > 31) toss('data', {s})
+	return Date.UTC(year, month - 1, day) // returns a tick count
 }
 
-//      _       _          __                                     
-//   __| | __ _| |_ ___   / _| ___  _ __   _ __   __ _  __ _  ___ 
+//      _       _          __
+//   __| | __ _| |_ ___   / _| ___  _ __   _ __   __ _  __ _  ___
 //  / _` |/ _` | __/ _ \ | |_ / _ \| '__| | '_ \ / _` |/ _` |/ _ \
 // | (_| | (_| | ||  __/ |  _| (_) | |    | |_) | (_| | (_| |  __/
 //  \__,_|\__,_|\__\___| |_|  \___/|_|    | .__/ \__,_|\__, |\___|
-//                                        |_|          |___/      
+//                                        |_|          |___/
 
-//date for page: t -> "2024 May 19 4:20 PM" and "Just now" zone from browser
+// date for page: t -> "2024 May 19 4:20 PM" and "Just now" zone from browser
 
-let _dateFormatters//make date formatters once, and only if we need them
+let _dateFormatters // make date formatters once, and only if we need them
 function getDateFormatters() {
-	if (!_dateFormatters) _dateFormatters = {//undefined for the browser's local time zone; UTC in worker or lambda
-		y: new Intl.DateTimeFormat(undefined, {year: 'numeric'}),
-		m: new Intl.DateTimeFormat(undefined, {month: 'short'}),
-		d: new Intl.DateTimeFormat(undefined, {day: 'numeric'}),
-		w: new Intl.DateTimeFormat(undefined, {weekday: 'short'}),
-		t: new Intl.DateTimeFormat(undefined, {hour: 'numeric', minute: 'numeric'})
+	if (!_dateFormatters) {
+		_dateFormatters = { // undefined for the browser's local time zone; UTC in worker or lambda
+			y: new Intl.DateTimeFormat(undefined, {year: 'numeric'}),
+			m: new Intl.DateTimeFormat(undefined, {month: 'short'}),
+			d: new Intl.DateTimeFormat(undefined, {day: 'numeric'}),
+			w: new Intl.DateTimeFormat(undefined, {weekday: 'short'}),
+			t: new Intl.DateTimeFormat(undefined, {hour: 'numeric', minute: 'numeric'}),
+		}
 	}
 	return _dateFormatters
 }
@@ -341,50 +384,50 @@ function _composeDate(t) {
 	let d = new Date(t)
 	let f = getDateFormatters()
 	return {
-		year:    f.y.format(d),//like '2024'
-		month:   f.m.format(d),//like 'May'
-		day:     f.d.format(d),//like '20'
-		weekday: f.w.format(d),//like 'Mon'
-		time:    f.t.format(d)//like '2:17 PM' or '14:17'
+		year: f.y.format(d), // like '2024'
+		month: f.m.format(d), // like 'May'
+		day: f.d.format(d), // like '20'
+		weekday: f.w.format(d), // like 'Mon'
+		time: f.t.format(d), // like '2:17 PM' or '14:17'
 	}
 }
 export function sayTimePage(t) {
 	let p = _composeDate(t)
 	return `${p.time}`
 }
-export function sayWhenPage(t) {//like "2024 May 19 4:20 PM", always in that order, but localized to 12 or 24 hour from browser settings
+export function sayWhenPage(t) { // like "2024 May 19 4:20 PM", always in that order, but localized to 12 or 24 hour from browser settings
 	let p = _composeDate(t)
 	return `${p.year} ${p.month} ${p.day} ${p.time}`
 }
-export function sayWhenFeed(t, n) {//takes a tick in the past, and the tick right now
+export function sayWhenFeed(t, n) { // takes a tick in the past, and the tick right now
 	if (!n) n = Now()
-	let age = n - t//how long ago t happened, based on the given n now
+	let age = n - t // how long ago t happened, based on the given n now
 	let t2 = _composeDate(t)
 	let n2 = _composeDate(n)
 
-	if      (age <  2*Time.minute) { return 'Just now' }
-	else if (age < 60*Time.minute) { return `${Math.round(age/Time.minute)}m` }
-	else if (age < 24*Time.hour)   { return `${Math.round(age/Time.hour)}h` }//note that twitter says 'Yesterday' sometimes, but this function doesn't
-	else if (age <  6*Time.day)    { return `${t2.weekday} ${t2.time}` }
-	else if (t2.year == n2.year) { return `${t2.month} ${t2.day}` }//same year
-	else { return `${t2.year} ${t2.month} ${t2.day}` }//last year or earlier
+	if (age < 2 * Time.minute) return 'Just now'
+	else if (age < 60 * Time.minute) return `${Math.round(age / Time.minute)}m`
+	else if (age < 24 * Time.hour) return `${Math.round(age / Time.hour)}h` // note that twitter says 'Yesterday' sometimes, but this function doesn't
+	else if (age < 6 * Time.day) return `${t2.weekday} ${t2.time}`
+	else if (t2.year == n2.year) return `${t2.month} ${t2.day}` // same year
+	else return `${t2.year} ${t2.month} ${t2.day}` // last year or earlier
 }
-//🔧 demonstration: one moment said every way we say a time
+// 🔧 demonstration: one moment said every way we say a time
 noop(() => {
 	let t = Now()
-		log(`
+	log(`
 			${t}     - integer
 			${sayStamp(t)}  - sayStamp
 
 			${sayWhenPage(t)}  - sayWhenPage
 			${sayWhenFeed(t)}             - sayWhenFeed
 
-			${sayWhenFeed(t-(1*Time.minute))}     - less than 2 minutes old
-			${sayWhenFeed(t-(5*Time.minute))}           - past hour
-			${sayWhenFeed(t-(10*Time.hour))}          - less than 24 hours old
-			${sayWhenFeed(t-(5*Time.day))}  - a recent day of the week
-			${sayWhenFeed(t-(10*Time.day))}       - earlier this year
-			${sayWhenFeed(t-(200*Time.day))}  - last year
+			${sayWhenFeed(t - (1 * Time.minute))}     - less than 2 minutes old
+			${sayWhenFeed(t - (5 * Time.minute))}           - past hour
+			${sayWhenFeed(t - (10 * Time.hour))}          - less than 24 hours old
+			${sayWhenFeed(t - (5 * Time.day))}  - a recent day of the week
+			${sayWhenFeed(t - (10 * Time.day))}       - earlier this year
+			${sayWhenFeed(t - (200 * Time.day))}  - last year
 		`)
 })
 
@@ -411,51 +454,28 @@ noop(() => {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//  _                  
-// | | _____ _   _ ___ 
+//  _
+// | | _____ _   _ ___
 // | |/ / _ \ | | / __|
 // |   <  __/ |_| \__ \
 // |_|\_\___|\__, |___/
-//           |___/     
+//           |___/
 
-export function parseKeyFile(contents) {//given file contents, split and prepare into public and secret blocks
+export function parseKeyFile(contents) { // given file contents, split and prepare into public and secret blocks
 	let o = {publicBlock: '', secretBlock: ''}
-	let lines = contents.split(/\r?\n/)//works with both windows style \r\n and mac and server style just \n
+	let lines = contents.split(/\r?\n/) // works with both windows style \r\n and mac and server style just \n
 	for (let line of lines) {
 		let c = cut2(line, '==', '==')
 		if (c.found && c.before == '' && isText(c.middle.trim()) && isText(c.after.trim())) {
-			let t = c.middle.split(',').map(tag => tag.trim()).sort()//array of tags
-			let l = `==${t.join(',')}==${c.after.trim()}\n`//line composed for block
-			if (t.includes('public') && !t.includes('server') && !t.includes('secret')) { o.publicBlock += l } else { o.secretBlock += l }
+			let t = c.middle.split(',').map(tag => tag.trim()).sort() // array of tags
+			let l = `==${t.join(',')}==${c.after.trim()}\n` // line composed for block
+			if (t.includes('public') && !t.includes('server') && !t.includes('secret')) o.publicBlock += l
+			else o.secretBlock += l
 		}
 	}
 	return o
 }
-export function parseKeyBlock(block) {//given a public or secret block, parse into a list for easy lookups
+export function parseKeyBlock(block) { // given a public or secret block, parse into a list for easy lookups
 	let list = []
 	let lines = block.split(/\r?\n/)
 	for (let line of lines) {
@@ -468,21 +488,19 @@ export function parseKeyBlock(block) {//given a public or secret block, parse in
 	}
 	return list
 }
-export function lookupKey(list, search) {//look up the value in list from search tags like "tag1, tag2"
+export function lookupKey(list, search) { // look up the value in list from search tags like "tag1, tag2"
 	let find = search.split(',').map(tag => tag.trim()).sort()
 	for (let [k, v] of list) {
 		let tags = k.split(',').map(tag => tag.trim()).sort()
 		if (find.length == tags.length && find.every((tag, i) => tag == tags[i])) return v
 	}
-	return false//not found
+	return false // not found
 }
-export function listAllKeyValues(list) { return list.map(([k, v]) => v) }//make an array of just the values
+export function listAllKeyValues(list) {
+	return list.map(([k, v]) => v)
+} // make an array of just the values
 
-//ttd december2025, you could make this simpler to not split up tags, block double spaces, and only sort public names that end ", public"; you don't need to have tags where you can reverse order, you do want seal to block setting a duplicate
-
-
-
-
+// ttd december2025, you could make this simpler to not split up tags, block double spaces, and only sort public names that end ", public"; you don't need to have tags where you can reverse order, you do want seal to block setting a duplicate
 
 
 
@@ -505,39 +523,41 @@ export function listAllKeyValues(list) { return list.map(([k, v]) => v) }//make 
 
 
 
-//                            _               
-//  _ __  _ __ ___  _ __ ___ (_)___  ___  ___ 
+
+
+//                            _
+//  _ __  _ __ ___  _ __ ___ (_)___  ___  ___
 // | '_ \| '__/ _ \| '_ ` _ \| / __|/ _ \/ __|
 // | |_) | | | (_) | | | | | | \__ \  __/\__ \
 // | .__/|_|  \___/|_| |_| |_|_|___/\___||___/
-// |_|                                        
+// |_|
 
-//make a once-at-a-time version g of a given async function f
-//when multiple calls like await g() happen close together, only the first starts f, and they all get the first result when it's ready
-//this is useful for fetch(), where multiple simultaneous calls in can share the same single result
-//return values and thrown exceptions behave as if you were directly calling f!
-export function sequentialShared(f) {//takes f, the async function we want to protect from overlapping calls
-	let p = null//current in-flight promise, or null not running; note how p is enclosed in each call to sequentialShared(), not each call to either f or g
-	let g = function(...a) {//make g, the wrapper function; use a to pass arguments from outer g to inner f
-		if (!p) {//if f is not running already, start it
-			p = f(...a).finally(() => {//call f and save its promise
-				p = null//after return or throw, execution goes here; reset p to let the next non-overlapping call in
+// make a once-at-a-time version g of a given async function f
+// when multiple calls like await g() happen close together, only the first starts f, and they all get the first result when it's ready
+// this is useful for fetch(), where multiple simultaneous calls in can share the same single result
+// return values and thrown exceptions behave as if you were directly calling f!
+export function sequentialShared(f) { // takes f, the async function we want to protect from overlapping calls
+	let p = null // current in-flight promise, or null not running; note how p is enclosed in each call to sequentialShared(), not each call to either f or g
+	let g = function(...a) { // make g, the wrapper function; use a to pass arguments from outer g to inner f
+		if (!p) { // if f is not running already, start it
+			p = f(...a).finally(() => { // call f and save its promise
+				p = null // after return or throw, execution goes here; reset p to let the next non-overlapping call in
 			})
 		}
-		return p//g returns the in-flight promise, which may be newly created or already pending
+		return p // g returns the in-flight promise, which may be newly created or already pending
 	}
-	return g//return g, the newly created function this call to sequentialShared() wrapped around f to protect it
+	return g // return g, the newly created function this call to sequentialShared() wrapped around f to protect it
 }
 
-//make a once-at-a-time version g of a given async function f
-//when multiple calls like await g() happen close together, each runs f, they don't overlap, they wait in line, each gets its own result
-//this is useful for turnstile, where a second call should wait for the first to finish before starting its own call afterwards
+// make a once-at-a-time version g of a given async function f
+// when multiple calls like await g() happen close together, each runs f, they don't overlap, they wait in line, each gets its own result
+// this is useful for turnstile, where a second call should wait for the first to finish before starting its own call afterwards
 export function sequentialSeparate(f) {
-	let p = Promise.resolve()//p starts resolved so the first call starts right away
+	let p = Promise.resolve() // p starts resolved so the first call starts right away
 	let g = function(...a) {
-		const r = p.then(() => f(...a))//make a new promise that waits for the previous one to finish
-		p = r.catch(() => {})//update the chain, catch errors so one doesn't break future calls
-		//ttd march2025, ok, but should you log these errors? or make the call that requested it, throw it at that guy?
+		const r = p.then(() => f(...a)) // make a new promise that waits for the previous one to finish
+		p = r.catch(() => {}) // update the chain, catch errors so one doesn't break future calls
+		// ttd march2025, ok, but should you log these errors? or make the call that requested it, throw it at that guy?
 		return r
 	}
 	return g
@@ -605,9 +625,10 @@ we'll use it to show them their browser tag and user tag
 
 
 
-//round down integer i to the nearest whole unit of d
+// round down integer i to the nearest whole unit of d
 export function roundDown(i, d) {
-	checkInt0(i); checkInt1(d)
+	checkInt0(i)
+	checkInt1(d)
 	return (Math.floor(i / d)) * d
 }
 
@@ -619,24 +640,27 @@ export function roundDown(i, d) {
 
 
 
-export function commas(s, thousandsSeparator) {//pass comma, period, or leave out to get international ready thin space
-	s += ''//turn numbers into strings
+export function commas(s, thousandsSeparator) { // pass comma, period, or leave out to get international ready thin space
+	s += '' // turn numbers into strings
 	if (!thousandsSeparator) thousandsSeparator = ','
 	let minus = ''
-	if (s.startsWith('-')) { minus = '-'; s = s.slice(1) }//deal with negative numbers
-	if (s.length > 4) {//let a group of four through
-		s = s.split('').reverse().join('')//reversed
-		s = s.match(/.{1,3}/g).join(thousandsSeparator)//grouped reverse
-		s = s.split('').reverse().join('')//forward again
+	if (s.startsWith('-')) {
+		minus = '-'
+		s = s.slice(1)
+	} // deal with negative numbers
+	if (s.length > 4) { // let a group of four through
+		s = s.split('').reverse().join('') // reversed
+		s = s.match(/.{1,3}/g).join(thousandsSeparator) // grouped reverse
+		s = s.split('').reverse().join('') // forward again
 	}
-	return minus+s
+	return minus + s
 }
 
 
 
-export function anyIncludeAny(strings, tags) {//true if any string contains any tag, matching case
+export function anyIncludeAny(strings, tags) { // true if any string contains any tag, matching case
 	for (let s of strings) {
-		if (!isString(s)) continue//if an undefined makes it in here, it's just not a match
+		if (!isString(s)) continue // if an undefined makes it in here, it's just not a match
 		s = s.toLowerCase()
 		for (let t of tags) {
 			if (!isText(t)) continue
