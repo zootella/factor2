@@ -1,3 +1,26 @@
+/* IBM Plex for text and code, from Google Fonts, which only this machine reaches, since the manual is never published; the weights are the ones the default theme sets, with italics for prose */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+:root {
+	--vp-font-family-base: 'IBM Plex Sans', sans-serif;
+	--vp-font-family-mono: 'IBM Plex Mono', monospace;
+
+	/* inline code smaller than the default theme's, and code blocks at the page's line height */
+	--vp-code-font-size: 0.8125em;
+	--vp-code-line-height: 1.5;
+}
+
+/* code blocks smaller than inline code, since a fence often holds a lot, and with a tab two spaces wide, as our code is written, where the default theme sets four */
+.vp-doc [class*='language-'] code {
+	font-size: 11px;
+	tab-size: 2;
+}
+
+/* paragraphs at the line height the rest of the page has, where the default theme sets them taller than a list item's lines */
+.vp-doc p {
+	line-height: 1.5;
+}
+
 /* task lists, drawn by the markdown-it-task-lists plugin as a disabled checkbox at the head of each item; the list drops its bullets, since the box takes their place, and the box keeps a little room before its text */
 .vp-doc ul.contains-task-list {
 	list-style: none;

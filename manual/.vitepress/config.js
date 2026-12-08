@@ -14,7 +14,7 @@ const order = [...pinned.filter(name => names.includes(name)), ...names.filter(n
 const first = order[0]
 
 export default defineConfig({
-	title: 'factor2', // after each page's title in the browser tab, like "start2 | factor2"
+	title: 'factor2 Manual', // in the upper left, and after each page's title in the browser tab, like "start2 | factor2 Manual"
 	description: 'Our notes, sprintdocs and design documents',
 
 	// the first page is served at the root, so the manual opens straight into it, with no home page of its own; a link to that page from another one is written as / rather than by its file name
