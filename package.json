@@ -11,6 +11,8 @@
 	},
 	"scripts": {
 		"test": "vitest run",
+		"format": "dprint fmt",
+		"lint": "oxlint",
 		"seal": "node seal.js && vitest run"
 	},
 	"dependencies": {
@@ -24,6 +26,9 @@
 		"nanoid": "^5.1.6",
 		"@scure/bip39": "^1.6.0",
 		"otpauth": "^9.5.0",
-		"vitest": "^5.0.3"
+		"vitest": "^5.0.3",
+		"acorn": "8.17.0",
+		"dprint": "0.64.3",
+		"oxlint": "1.93.0"
 	}
 }

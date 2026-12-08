@@ -1,0 +1,12 @@
+{
+	"env": {"browser": true, "node": true},
+	"globals": {"setResponseStatus": "readonly", "useRuntimeConfig": "readonly", "useNuxtApp": "readonly"},
+	"ignorePatterns": ["icarus/wrapper.js"],
+	"rules": {
+		"curly": ["warn", "multi-line"],
+		"no-undef": "warn",
+		"no-var": "warn",
+		"no-nested-ternary": "warn",
+		"no-unused-vars": "off"
+	}
+}
