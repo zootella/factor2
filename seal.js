@@ -18,11 +18,11 @@ process.loadEnvFile() // put .env properties on process.env
 
 	./.env.keys           add and edit application defined public keys and sensitive server secrets in one place
 
-	./.env                store secret symmetric encryption key here for node
-	./.dev.vars           and also here for cloudflare wrangler to make available to nitro in nuxt
-	./net23/.env          and also here for serverless framework to use locally and deploy to lambda
-												and also set it in the cloudflare dashboard
-												icarus using vite is front-end and correctly can't reach it
+	./.env                store secret symmetric encryption key here for Node
+	./.dev.vars           and also here for Cloudflare Wrangler to make available to Nitro in Nuxt
+	./net23/.env          and also here for Serverless Framework to use locally and deploy to lambda
+												and also set it in the Cloudflare dashboard
+												icarus using Vite is front-end and correctly can't reach it
 
 	./seal.js             $ npm run seal to generate the next two files:
 	./wrapper.txt         first, a file manifest
@@ -65,20 +65,20 @@ additionally, $ yarn wash and $ yarn upgrade-wash have lists of files they delet
 async function listFiles() {
 	// list all the files that are a part of this project in its current form; configuration, code, and notes
 	let paths = await glob('**/*', {
-		dot: true, // include unix-style hidden files like .hidden
+		dot: true, // include Unix-style hidden files like .hidden
 		ignore: [ // exclude these folders and files from getting listed and hashed in wrapper.txt
 			'**/.git',
 			'**/node_modules',
-			// note we include .env to be hashed in wrapper.txt, while .gitignore critically keeps secrets out of the repository
+			// Note we include .env to be hashed in wrapper.txt, while .gitignore critically keeps secrets out of the repository.
 
-			'**/*.d.ts', // typescript declaration files; type info for IDEs, no runtime effect; wrangler generates worker-configuration.d.ts
-			'**/.wrangler', // cloudflare tooling in site
-			'**/.serverless', // serverless framework deployment state; net23/.serverless
-			'**/.temp', // machine-local tooling state by name; the supabase cli caches versions of its hosted services in supabase/.temp, refreshed on connect
-			'**/.branches', // supabase cli local branch state
-			'**/.nuxt', // nuxt dev server cache; site/.nuxt
-			'**/.output', // nuxt production build; site/.output
-			'**/.vite-inspect', // vite inspector plugin output, site/size/.vite-inspect
+			'**/*.d.ts', // TypeScript declaration files; type info for IDEs, no runtime effect; wrangler generates worker-configuration.d.ts
+			'**/.wrangler', // Cloudflare tooling in site
+			'**/.serverless', // Serverless Framework deployment state; net23/.serverless
+			'**/.temp', // machine-local tooling state by name; the Supabase CLI caches versions of its hosted services in supabase/.temp, refreshed on connect
+			'**/.branches', // Supabase CLI local branch state
+			'**/.nuxt', // Nuxt dev server cache; site/.nuxt
+			'**/.output', // Nuxt production build; site/.output
+			'**/.vite-inspect', // Vite inspector plugin output, site/size/.vite-inspect
 			'**/dist', // build output folders; net23/dist from serverless, site/.nuxt/dist (covered by .nuxt/**)
 			'net23/size/**', // net23 deployment zips from build.js
 
@@ -88,15 +88,15 @@ async function listFiles() {
 			'fresh*/**', // folders like fresh1, fresh2 at root; reference scaffolds for comparing dependency versions
 
 			'**/.DS_Store', // Mac Finder metadata files; they are everywhere
-			'**/.claude', // claude code settings; machine-specific tooling, not application
+			'**/.claude', // Claude Code settings; machine-specific tooling, not application
 
-			// also leave out the files that this script generates; less blockchain-ey, but possible to return to the hash before a change. these absolutely get checked into git, though!
+			// Also leave out the files that this script generates; less blockchain-ey, but possible to return to the hash before a change. These absolutely get checked into git, though!
 			pathWrapperTxt,
 			pathWrapperJs,
 			pathReadme,
 		],
 	})
-	return paths.sort() // alphebetize, unfortunately does not keep folders grouped together like they look in File Manager
+	return paths.sort() // alphabetize, unfortunately does not keep folders grouped together like they look in File Manager
 }
 
 async function hashFiles(paths) {
@@ -113,7 +113,7 @@ async function hashFiles(paths) {
 
 async function composeWrapper(properties) {
 	// compose the contents of wrapper.txt, a listing of hashes, paths, and sizes
-	let lines = properties.map(p => `${p.hash.base32()} ${p.path}:${p.size}`) // put size after : because it can't be part of a filename on windows or mac
+	let lines = properties.map(p => `${p.hash.base32()} ${p.path}:${p.size}`) // put size after : because it can't be part of a filename on Windows or Mac
 	let manifest = lines.join('\n') + '\n'
 	await fs.writeFile(pathWrapperTxt, manifest) // write the file to disk
 	return manifest // also return the file contents as we'll hash them next
@@ -131,7 +131,7 @@ async function writeWrapper(o) {
 }
 
 async function writeReadme(o) {
-	// write the floppy disk ascii art to the top of README.md, preserving the rest of the file
+	// write the floppy disk ASCII art to the top of README.md, preserving the rest of the file
 	let {disk} = sayFloppy(o)
 	let readme = await fs.readFile(pathReadme, 'utf8')
 	let lines = readme.split(/\r?\n/)
@@ -161,7 +161,7 @@ async function affixSeal(properties, manifest) {
 			!f.path.endsWith('grid.js') && // the grid integration suite, hashed as identity but not counted as reader weight; it grows and grows, and gets a different level of scrutiny than code and the unit tests inline beside it
 			!f.path.includes('site/size/') && // rollup visualizer reports
 			!f.path.startsWith('supabase/')
-		) { // cli scaffolding and applied migration history; the readable schema truth is the SQL() registry in level2 and level3
+		) { // CLI scaffolding and applied migration history; the readable schema truth is the SQL() registry in level2 and level3
 			codeFiles++
 			codeSize += f.size
 		}
@@ -176,7 +176,7 @@ async function affixSeal(properties, manifest) {
 	let cipherData = await encryptData(
 		Data({base62: cutAfterLast(process.env.ACCESS_K10_SECRET, '_')}), // key data is beyond tracer prefix
 		Data({text: blocks.secretBlock}),
-	) // encrypt the secret keys; server code will be able to decryypt them
+	) // Encrypt the secret keys; server code will be able to decrypt them.
 	let publicData = Data({text: blocks.publicBlock}) // encode the public keys; client and server code will use them
 
 	// compose contents for the new wrapper.js

@@ -33,7 +33,7 @@ import { // from level0
 	_customErrorKeys,
 } from './level0.js'
 
-// simple ergonimic cipherpunk primitives widely useful
+// simple ergonomic cypherpunk primitives widely useful
 
 
 
@@ -140,7 +140,7 @@ export function isTagOrBlank(s) {
 // return a random integer between and including the given minimum and maximum
 // pass 0 and 1 to flip a coin, 1 and 6 to roll a dice, and so on
 // https://stackoverflow.com/questions/1527803/generating-random-whole-numbers-in-javascript-in-a-specific-range
-// and then chatGPT produced an indentical result in a chat starting with excel's randbetween
+// and then ChatGPT produced an identical result in a chat starting with Excel's randbetween
 export function randomBetweenLight(minimum, maximum) {
 	return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum
 }
@@ -159,7 +159,7 @@ export function checkHashOrBlank(s) {
 export function isHashOrBlank(s) {
 	return s === '' || isHash(s)
 } // a cell that holds a hash or the blank, like credential_table's hash_text
-export async function hashObject(o) { // hash a plain object by what it holds rather than the order it was built in: checkPlain refuses anything printing would change, and the keys sort before printing, so equal data always gives an equal hash--including data that has been to the database and back, where postgres returns json in its own key order
+export async function hashObject(o) { // Hash a plain object by what it holds rather than the order it was built in: checkPlain refuses anything printing would change, and the keys sort before printing, so equal data always gives an equal hash--including data that has been to the database and back, where Postgres returns JSON in its own key order.
 	checkPlain(o)
 	return await hashText(sortObjectToText(o))
 }
@@ -177,7 +177,7 @@ export function passwordStrength(s) { // simple password strength meter, saying 
 	if (bits < 50) return 'Weak'
 	if (bits < 65) return 'Fair'
 	if (bits < 80) return 'Strong'
-	return 'Very Strong' // note we correctly rate a long simple password like https://www.eff.org/dice unlike everyone else
+	return 'Very Strong' // Note we correctly rate a long simple password like https://www.eff.org/dice unlike everyone else.
 }
 export function liveBox(s) { // move to another level by moving this, as well as the export in index.js
 	// return passwordStrength(s)
@@ -197,7 +197,7 @@ export async function passwordCycles() { // suggest a number of 100k iterations 
 
 	let cycles = Math.ceil(password_duration_target / best)
 	if (cycles == 0) cycles = 1 // minimum one cycle, but wow that's a really slow computer
-	return cycles // our computed reccomended cycle count, 1-500 bounds, like hash 44 cycles (*100k= 6 million iterations) to work for 500ms on a reasonable 2025 computer; we with Moore's Law! 🏎️🖥️
+	return cycles // our computed recommended cycle count, 1-500 bounds, like hash 44 cycles (*100k= 6 million iterations) to work for 500ms on a reasonable 2025 computer; we scale with Moore's Law! 🏎️🖥️
 
 	async function lap() {
 		let saltData = Data({random: password_salt_size}) // random salt for this speed test
@@ -218,7 +218,7 @@ export async function passwordCycles() { // suggest a number of 100k iterations 
 //      |___/
 
 // 🔧 tool: make new symmetric keys
-noop(async () => { // here's how you make new keys to store one in .env and cloudflare secrets
+noop(async () => { // Here's how you make new keys to store one in .env and Cloudflare secrets.
 	let s = ''
 	for (let i = 0; i < 100; i++) s += '\n' + (await symmetricMakeKey()).base62()
 	log(s)
@@ -226,7 +226,7 @@ noop(async () => { // here's how you make new keys to store one in .env and clou
 
 // even more convenient with key storage, methods, type conversion, and stringification
 export function encryptSymmetric(key62) {
-	let keyData = Data({base62: key62}) // note we keep the key in this factory function enclosure, *not* the returned object
+	let keyData = Data({base62: key62}) // Note we keep the key in this factory function enclosure, *not* the returned object.
 	let o = {}
 	o.encryptData = async function(clearData) {
 		return await encryptData(keyData, clearData)
@@ -301,7 +301,7 @@ async function rsa_importKey(key, use) {
 }
 // 🔧 demonstration: time rsa making keys, encrypting, and decrypting
 noop(async () => {
-	let plain = await symmetricMakeKey() // recall that public and private key encryption is for encrypting symmetric keys, not long messages
+	let plain = await symmetricMakeKey() // Recall that public and private key encryption is for encrypting symmetric keys, not long messages.
 	let t1 = Now()
 	let keys = await rsaMakeKeys()
 	let encrypted = await rsaEncrypt(keys.publicKey, plain)
@@ -353,12 +353,12 @@ const curve_private_size = curve_public_size + curve_number_size // 97 bytes: a 
 
 function _dataToBase64url(d) {
 	return d.base64().replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
-} // jwk writes its numbers in the url flavor of base64, with no padding
+} // JWK writes its numbers in the URL flavor of base64, with no padding.
 function _base64urlToData(s) {
 	return Data({base64: s.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - s.length % 4) % 4)})
 }
 
-// a curve key as bytes, from the web's jwk format, which is json text; give it a public key and get 65 bytes, a private key and get 97
+// a curve key as bytes, from the web's JWK format, which is JSON text; give it a public key and get 65 bytes, a private key and get 97
 export function curveJwkToKey(jwk) {
 	let j = makeObject(jwk.text())
 	if (j.kty != 'EC' || j.crv != 'P-256') toss('data')
@@ -368,7 +368,7 @@ export function curveJwkToKey(jwk) {
 	publicKey.add(curve_point_full)
 	publicKey.add(x)
 	publicKey.add(y)
-	if (!j.d) return publicKey.data() // a public key has no secret number
+	if (!j.d) return publicKey.data() // A public key has no secret number.
 	let d = _base64urlToData(j.d)
 	if (d.size() != curve_number_size) toss('data')
 	let privateKey = Bin(curve_private_size)
@@ -376,7 +376,7 @@ export function curveJwkToKey(jwk) {
 	privateKey.add(d)
 	return privateKey.data()
 }
-// and back, a curve key's bytes to jwk json text in a Data, telling a public key from a private one by its size
+// and back, a curve key's bytes to JWK JSON text in a Data, telling a public key from a private one by its size
 export function curveKeyToJwk(key) {
 	let n = curve_number_size
 	let j = {kty: 'EC', crv: 'P-256'}
@@ -413,7 +413,7 @@ With the Elliptic Curve approach using ECDH (Elliptic Curve Diffie-Hellman key a
 
 So RSA is simpler when you just want to drop a message in someone's mailbox -- the sender doesn't need to be set up. In practice though, most systems already have users with keypairs, so this advantage rarely applies. Once both parties have keys, the Elliptic Curve approach is preferred: P-256 keys are 150-224 bytes vs RSA-2048's ~427 byte public and ~1,669 byte private key, the security levels are matched across signing and agreement (both P-256, ~128 bits vs RSA-2048's ~112 bits), and the curve suite reuses a single set of primitives.
 
-Both are demonstrated side by side in this file's tests, sending the same message from Alice to Bob.
+Both are demonstrated side by side in tests, sending the same message from Alice to Bob.
 */
 
 //        __       __  ____  _____  ___    _        _
@@ -457,7 +457,7 @@ Both are demonstrated side by side in this file's tests, sending the same messag
 // |_.__/|_|\__, | |_| |_|  \__,_|\___|\__|_|\___/|_| |_|___/
 //          |___/
 
-// multiply and divde like fraction([top1, top2], [bottom1, bottom2]) with numerator and denominator arrays
+// multiply and divide like fraction([top1, top2], [bottom1, bottom2]) with numerator and denominator arrays
 // given elements must all be 0+ integers of type number
 // takes and returns integers that are small enough to fit safely in number
 // but, uses BigInt internally in case the multiplication would cause an overflow
@@ -488,7 +488,7 @@ export function _toBig(n) {
 	return typeof n == 'bigint' ? n : BigInt(n)
 }
 function _toInt(b) {
-	if (b < Number.MIN_SAFE_INTEGER || b > Number.MAX_SAFE_INTEGER) toss('bounds', {b}) // unlike * and /, < and > work fine between b which is BigInt, and the max and min which are type number
+	if (b < Number.MIN_SAFE_INTEGER || b > Number.MAX_SAFE_INTEGER) toss('bounds', {b}) // Unlike * and /, < and > work fine between b which is BigInt, and the max and min which are type number.
 	return Number(b)
 }
 
@@ -618,9 +618,9 @@ export function textLooksLikeInteger(s) {
 // custom tagged template literal function; use like safefill`A message for ${name} about ${thing}`
 // just like the default template literal, with an additional check to require non-blank strings
 // important for being sure you're hashing the text you think you are hashing (you can't tell from looking at the hash value!)
-export function safefill(words, ...fields) { // strings is not lines, it's the literal text pieces between the ${} interpolations.
+export function safefill(words, ...fields) { // words is not lines, it's the literal text pieces between the ${} interpolations.
 	for (let field of fields) checkSafeFill(field)
-	let s = words[0] // fill in the blanks to build the string the same way javascript does
+	let s = words[0] // fill in the blanks to build the string the same way JavaScript does
 	for (let i = 0; i < fields.length; i++) s += fields[i] + words[i + 1]
 	return checkSafeFill(s) // make sure the finished text also passes, blocks blank template, essentially
 }
@@ -662,7 +662,7 @@ export function defined(t) {
 	return t != 'undefined'
 } // use like if (defined(typeof x))
 
-// it's important to always remember to use if (given(p)) not if (p) when detecting if you got passed a named dereferenced parameter!
+// It's important to always remember to use if (given(p)) not if (p) when detecting if you got passed a named dereferenced parameter!
 export function given(r) {
 	return r !== undefined
 }
@@ -699,7 +699,7 @@ nor the same list of dangerous characters, even.
 
 npm modules that can escape text or assemble queries either:
 -want to connect to a real database to send the query, or
--expect to be server side on node and don't work with es6 modules
+-expect to be server side on Node and don't work with ES6 modules
 or both!
 
 Supabase doesn't support grouping statements into a transaction.
@@ -726,7 +726,7 @@ export function squareDecode(s) {
 	return d
 }
 
-// exported functions above include round trip tests; helper functions below do not
+// Exported functions above include round trip tests; helper functions below do not.
 function textToBase16(s) {
 	return Data({text: s}).base16()
 }
@@ -737,7 +737,7 @@ function base16ToText(s) {
 function _squareEncode(s) {
 	let encoded = ''
 	let outside = true // start outside a stretch of unsafe characters
-	for (let c of s) { // if you do let i and s.length surrogate pair characters get separated; see below
+	for (let c of s) { // If you do let i and s.length surrogate pair characters get separated; see below.
 		let safe = squareSafe1(c)
 		if (outside) { // we've encountered this new character c from a safe area
 			if (safe) { // and it's safe
@@ -763,8 +763,8 @@ function _squareDecode(s) {
 	let a = s.split(/[[\]]/) // split on [ or ]
 	if (a.length % 2 == 0) toss('data', {s, a}) // make sure any braces are closed
 
-	let b = '' // we're going to turn the whole thing into base 16
-	for (let i = 0; i < a.length; i++) { // encoded text is boring so it's ok to loop the old fashioned way
+	let b = '' // We're going to turn the whole thing into base 16.
+	for (let i = 0; i < a.length; i++) { // Encoded text is boring so it's ok to loop the old fashioned way.
 		let p = a[i] // get this part
 		let inside = i % 2 // parts alternate already in base16 or not
 		if (inside) {
@@ -782,7 +782,7 @@ export function checkSquare(s) {
 } // quickly check that s looks like properly square encoded text
 /*
 alphabet1 is characters that do not need to be square encoded, safe to let pass through
-alphabet2 is characters that can appear in propertly square encoded text, safe to try to decode
+alphabet2 is characters that can appear in properly square encoded text, safe to try to decode
 
 squareSafe1(character) is for raw text, and returns true if we don't need to encode this character
 squareSafe2(string) is for encoded text, and returns true if there are only the characters that should be there
@@ -797,13 +797,13 @@ export function squareSafe1(c) {
 export function squareSafe2(s) {
 	if (typeof s != 'string') toss('data', {s}) // instead of checkText, which doesn't allow blank
 	if (!squareSet2) squareSet2 = new Set(squareAlphabet2)
-	for (let i = 0; i < s.length; i++) { // olde fashioned loop is faster because no es6 iterator
+	for (let i = 0; i < s.length; i++) { // olde fashioned loop is faster because no ES6 iterator
 		if (!squareSet2.has(s[i])) toss('data', {s, i})
 	}
 }
 
-// coding all this, you found out that s.length and s[i] don't work on all text!
-// instead, use arrays below for length, and loop as above with "for (let c of s) {..."
+// Coding all this, you found out that s.length and s[i] don't work on all text!
+// Instead, use arrays below for length, and loop as above with "for (let c of s) {..."
 export function correctLength(s) {
 	return Array.from(s).length
 }
@@ -853,7 +853,7 @@ const lookKeysOptions = {
 	includeInherited: false,
 	includeNonEnumerable: false,
 	includePrototypeOf: false,
-} // even with all these options off, look still finds null and function members, which json stringify does not
+} // Even with all these options off, look still finds null and function members, which JSON stringify does not.
 
 export function look(...a) { // group multiple arguments like look(1, 2, 3) into an array
 	let c
@@ -891,8 +891,8 @@ function lookSayLength(n) {
 
 export function lookKeys(o, options) {
 	let keys = []
-	if (o instanceof Error) { // error is a container, but we handle it here as a special case
-		_customErrorKeys.forEach(possibleKey => { // with this white list of key names, watch and time are custom for toss
+	if (o instanceof Error) { // Error is a container, but we handle it here as a special case.
+		_customErrorKeys.forEach(possibleKey => { // With this white list of key names, watch, when, and tick are custom for toss.
 			if (possibleKey in o) {
 				keys.push(possibleKey)
 			}
@@ -923,15 +923,15 @@ function lookForType(q) {
 	if (!r) r = look20Primitive(q)
 	if (!r) r = look30Instance(q)
 	if (!r) r = look40Data(q)
-	if (!r) r = look50Containers(q) // if q survives this gauntlet, we treat it as an object
-	return r // so at this point, r will always be set
+	if (!r) r = look50Containers(q) // If q survives this gauntlet, we treat it as an object.
+	return r // So at this point, r will always be set.
 }
 export function look10Null(q) {
 	if (q === null) return {type: 'null'} // triple equals for type and value
-	else return null // these functions return null so the next one continues the search
+	else return null // These functions return null so the next one continues the search.
 }
 export function look20Primitive(q) {
-	let t = typeof q // if javascript were well designed, this would work for everything
+	let t = typeof q // If JavaScript were well designed, this would work for everything.
 	switch (t) {
 		case 'undefined':
 			return {type: t}
@@ -950,7 +950,7 @@ export function look20Primitive(q) {
 	}
 }
 export function look30Instance(q) {
-	if (q instanceof RegExp) return {type: 'RegExp'} // after those, we have to use instanceof
+	if (q instanceof RegExp) return {type: 'RegExp'} // After those, we have to use instanceof.
 	else if (q instanceof Date) return {type: 'Date', show: q.toISOString()}
 	else if (q instanceof Promise) return {type: 'Promise'}
 	else if (q instanceof Map) return {type: 'Map', n: q.size} // you can get the number of items in these
@@ -974,15 +974,15 @@ export function look40Data(q) {
 	else if (q instanceof Float64Array) t = 'Float64Array'
 	else if (q instanceof BigInt64Array) t = 'BigInt64Array'
 	else if (q instanceof BigUint64Array) t = 'BigUint64Array' // not doing Uint8ClampedArray and SharedArrayBuffer
-	else t = null // we couldn't identify it here, either
+	else t = null // We couldn't identify it here, either.
 
-	if (t) return {type: t, n: q.byteLength} // all of these express their size this way
+	if (t) return {type: t, n: q.byteLength} // All of these express their size this way.
 	else return null
 }
 export function look50Containers(q) {
 	if (q instanceof Error) return {type: 'Error', container: '⁅⁆'} // square brackets with quills to be like E for error
 	else if (Array.isArray(q)) return {type: 'array', container: '[]', n: q.length}
-	else return {type: 'object', container: '{}', n: Object.keys(q).length} // treat whatever else we're looking at as just a generic javascript object
+	else return {type: 'object', container: '{}', n: Object.keys(q).length} // treat whatever else we're looking at as just a generic JavaScript object
 }
 
 function lookSayString(s) { // s is given text
@@ -1034,18 +1034,18 @@ ttd april2025 on makePlain, makeObject, makeText
 - if dollar fetch json stringifies a body, and there's an object with a method in there, it blows up
 - if there's an error in there, it turns it into the useless {}
 - so makePlain is your POJOizer
-- rigth now it accomplishes this with a round trip
+- right now it accomplishes this with a round trip
 - instead, it should do a deep copy, ignoring circular references, and methods, and describing and descending into errors
 - and obviously, write some frickin' tests, too
 - also, to catch code mistakes, these should check the incoming types, string and object, and toss if wrong
 */
 export function makePlain(o) {
 	return makeObject(makeText(o))
-} // Mojo Jojo and Prof. Hojo reccommend a POJO
+} // Mojo Jojo and Prof. Hojo recommend a POJO.
 
-// you wanted to name these parse and print, but should avoid a conflict window.print, which shows the print preview dialog box, rockin' the 90s
+// You wanted to name these parse and print, but should avoid a conflict window.print, which shows the print preview dialog box, rockin' the 90s.
 export const makeObject = JSON.parse // same as JSON.parse(s), but without having to shout JSON all the time
-export function makeText(o) { // like JSON.stringify(o), which throws on a BigInt or a circular reference and flattens an Error to an empty object; here those print as numerals, as a marker, and as the error's name, message, and stack
+export function makeText(o) { // Like JSON.stringify(o), which throws on a BigInt or a circular reference and flattens an Error to an empty object; here those print as numerals, as a marker, and as the error's name, message, and stack.
 	const seen = new WeakSet() // keep track of objects we've seen so far to note circular references rather than throwing on them
 	try {
 		return JSON.stringify(o, (k, v) => { // use custom replacer function, letting us look at each key and value in o all the way down
@@ -1060,13 +1060,13 @@ export function makeText(o) { // like JSON.stringify(o), which throws on a BigIn
 
 			// instead of omitting Error objects, print out useful information about them
 			if (v instanceof Error) {
-				let m = {} // create a modified object with information from the error to give to json stringify instead of the actual error object which it would see nothing inside
-				_customErrorKeys.forEach(errorKey => { // look for a set list of error properties, both javascript ones like "stack" and ones toss adds like "tossWatch"
+				let m = {} // create a modified object with information from the error to give to JSON stringify instead of the actual error object which it would see nothing inside
+				_customErrorKeys.forEach(errorKey => { // look for a set list of error properties, both JavaScript ones like "stack" and ones toss adds like "watch"
 					if (errorKey in v) {
 						m[errorKey] = v[errorKey]
 					}
 				})
-				return m // give json stringify our custom object with error information that it can see
+				return m // give JSON stringify our custom object with error information that it can see
 			}
 
 			// if we didn't jump in and return a different value, let stringify do its regular thing
@@ -1082,31 +1082,31 @@ export function checkPlain(o) {
 	if (!isPlain(o)) toss('type', {o})
 	return o
 }
-export function isPlain(o) { // true if o is a plain object of plain data--the shape that stores in a json cell, prints, parses, and hashes without anything changing on the way
+export function isPlain(o) { // true if o is a plain object of plain data--the shape that stores in a JSON cell, prints, parses, and hashes without anything changing on the way
 	if (typeof o != 'object' || o === null || Array.isArray(o)) return false // the top is always an object, never an array, null, or text someone already stringified
 	if (!_plainValue(o, new WeakSet())) return false // and everything inside is plain data that a trip through print and parse can't change
 	let text = makeText(o)
-	return text == makeText(makeObject(text)) // round-trip certainty: print, parse, and print again lands on identical text, so a hash of the text we write is a hash this value can always reproduce
+	return text == makeText(makeObject(text)) // Round-trip certainty: print, parse, and print again lands on identical text, so a hash of the text we write is a hash this value can always reproduce.
 }
-function _plainValue(v, seen) { // is v plain data that survives stringification unchanged? the walk refuses what makeText would quietly convert, rather than letting the conversion pass
+function _plainValue(v, seen) { // Is v plain data that survives stringification unchanged? The walk refuses what makeText would quietly convert, rather than letting the conversion pass.
 	if (v === null) return true
 	let t = typeof v
 	if (t == 'string' || t == 'boolean') return true
-	if (t == 'number') return Number.isFinite(v) // NaN and Infinity have no json form and would print as null, a silent type change, so they're refused; any finite number prints and parses back to exactly the value held, including a whole number past 2^53 that javascript rounded when it first read it--whether a number is usable as an exact integer is isInt's question, asked where code reads it
+	if (t == 'number') return Number.isFinite(v) // NaN and Infinity have no JSON form and would print as null, a silent type change, so they're refused; any finite number prints and parses back to exactly the value held, including a whole number past 2^53 that JavaScript rounded when it first read it--whether a number is usable as an exact integer is isInt's question, asked where code reads it.
 	if (t == 'object') {
-		if (seen.has(v)) return false // a circular reference would print as a marker, not data
+		if (seen.has(v)) return false // A circular reference would print as a marker, not data.
 		seen.add(v)
-		if (Array.isArray(v)) return v.every(e => e !== undefined && _plainValue(e, seen)) // an undefined element would print as null
-		if (Object.getPrototypeOf(v) != Object.prototype) return false // a Date, Error, Map, or class instance isn't plain data, even when print would quietly turn it into some
-		return Object.values(v).every(e => e === undefined || _plainValue(e, seen)) // an undefined property is dropped by print, which correctly means absent
+		if (Array.isArray(v)) return v.every(e => e !== undefined && _plainValue(e, seen)) // An undefined element would print as null.
+		if (Object.getPrototypeOf(v) != Object.prototype) return false // A Date, Error, Map, or class instance isn't plain data, even when print would quietly turn it into some.
+		return Object.values(v).every(e => e === undefined || _plainValue(e, seen)) // An undefined property is dropped by print, which correctly means absent.
 	}
-	return false // bigint, function, symbol, and undefined itself have no honest json form
+	return false // bigint, function, symbol, and undefined itself have no honest JSON form
 }
-// postgres sorts jsonb keys its own way, by length and then bytes, where we sort plainly in javascript's string order; the two never have to match, because neither side compares its text against the other's--a value crosses that boundary as data, and is sorted again by whichever side is about to hash it
+// Postgres sorts jsonb keys its own way, by length and then bytes, where we sort plainly in JavaScript's string order; the two never have to match, because neither side compares its text against the other's--a value crosses that boundary as data, and is sorted again by whichever side is about to hash it.
 export function sortObjectToText(o) {
 	return makeText(_sortedCopy(o))
-} // print o with its keys in sorted order, so the same data always prints the same however it was assembled; o itself is never touched, as the sorting happens in a copy made here and dropped with the call
-function _sortedCopy(v) { // build a new value with every object's keys in order, leaving the caller's untouched; arrays copy in place order, which is data rather than assembly
+} // Print o with its keys in sorted order, so the same data always prints the same however it was assembled; o itself is never touched, as the sorting happens in a copy made here and dropped with the call.
+function _sortedCopy(v) { // Build a new value with every object's keys in order, leaving the caller's untouched; arrays copy in place order, which is data rather than assembly.
 	if (Array.isArray(v)) return v.map(_sortedCopy)
 	if (v && typeof v == 'object') {
 		let sorted = {}
@@ -1270,7 +1270,7 @@ https://zelark.github.io/nano-id-cc/ collision calculator
 // 🔧 demonstration: tags from nanoid beside tags from Tag
 noop(async () => {
 	const {nanoid} = await (await import('./level1.js')).fuzzDynamicImport()
-	// here's what your Tag() function looked like before you extracted the implementation from nanoid to move it down to level0
+	// Here's what your Tag() function looked like before you extracted the implementation from nanoid to move it down to ergo.
 	function nanoidTag() {
 		const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' // removed -_ for double-clickability, reducing 149 to 107 billion years, according to https://zelark.github.io/nano-id-cc/
 		return nanoid.customAlphabet(alphabet, tag_length)() // tag length 21, long enough to be unique, short enough to be reasonable, and nanoid's default length
@@ -1295,7 +1295,7 @@ noop(async () => {
 
 
 // 🔧 tool: hash a file on disk, named on the command line
-// turn on: try out on the command line with real files $ yarn test ~/Downloads/big.mov
+// turn on: try out on the command line with real files $ node test.js ~/Downloads/big.mov
 noop(async () => {
 	const node = await (await import('./level1.js')).nodeDynamicImport()
 	let name = process.argv[2]

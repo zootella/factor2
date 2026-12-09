@@ -11,10 +11,10 @@ async function main() {
 		})
 	}
 
-	let r1 = await runTests() // vitest runs the tests; this runs a tool or demonstration in icarus whose noop you changed to test
+	let r1 = await runTests() // Vitest runs the tests; this runs a tool or demonstration in icarus whose noop you changed to test.
 	log(sayFloppy(wrapper).disk, r1.message, '')
 
-	if (!r1.success) process.exit(1) // exit code 1 tells the shell a step failed, stopping any && chain
+	if (!r1.success) process.exit(1) // Exit code 1 tells the shell a step failed, stopping any && chain.
 }
 
 main().catch(e => {

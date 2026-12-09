@@ -27,13 +27,13 @@ test('', () => {
 	task = {outcome: 'WrongPassword.'} // didn't set success true
 	ok(!task.success) // caller can still check for it
 	ok(task.outcome == 'WrongPassword.') // and sort the unhappy path trail we're on, and choose where to go from here
-	// none of this involves an exception; we reserve those for truly exceptional cases, user malice and staff mistake, not chaos user
+	// None of this involves an exception; we reserve those for truly exceptional cases, user malice and staff mistake, not chaos user.
 
-	let t = Now() // sometimes you may want to record how long something took
+	let t = Now() // Sometimes you may want to record how long something took.
 	// do something that maybe takes some time...
-	task.duration = Now() - t // here's the pattern to use to do that
+	task.duration = Now() - t // Here's the pattern to use to do that.
 
-	try { // let's say you're calling a third party api, either their code in our bundle, or HTTP out to their endpoint
+	try { // Let's say you're calling a third party API, either their code in our bundle, or HTTP out to their endpoint.
 		ok(true) // who knows what can happen in here
 	} catch (e) {
 		task.error = e
@@ -41,7 +41,7 @@ test('', () => {
 })
 
 test('', () => {
-	let o = {name: 'value1', Name: 'value2'} // javascript property names are unique case sensitive, so case insensitive collisions like this are possible!
+	let o = {name: 'value1', Name: 'value2'} // JavaScript property names are unique case sensitive, so case insensitive collisions like this are possible!
 	ok(o.name == 'value1' && o.Name == 'value2')
 
 	ok(0 == headerCount({}, 'Origin'))
@@ -54,7 +54,7 @@ test('', () => {
 })
 
 test('', () => {
-	ok(makeText(headerGeography({headers: {host: 'localhost:3000'}})) == '{}') // no cloudflare, no geography
+	ok(makeText(headerGeography({headers: {host: 'localhost:3000'}})) == '{}') // no Cloudflare, no geography
 	let g = headerGeography({
 		headers: {
 			host: 'cold3.cc',
@@ -65,7 +65,7 @@ test('', () => {
 		},
 	})
 	ok(g.country == 'US' && g.city == 'Akron' && g.region == 'OH' && g.postal == '44301')
-	ok(!('city' in headerGeography({headers: {host: 'cold3.cc', 'cf-ipcountry': 'US'}}))) // only the country, when that's all cloudflare knew
+	ok(!('city' in headerGeography({headers: {host: 'cold3.cc', 'cf-ipcountry': 'US'}}))) // only the country, when that's all Cloudflare knew
 })
 
 test('', () => {
@@ -93,7 +93,7 @@ test('', () => { // the helpers above, walked with two housemates sharing one le
 	brownieRemove(letter, 'Totp.', alice) // dropping again is a harmless no-op
 	ok(letter.notes.length == 1)
 
-	// multiplicity types use add and the plural find: alice holds two email challenges at once, beside her housemate's phone challenge
+	// Multiplicity types use add and the plural find: Alice holds two email challenges at once, beside her housemate's phone challenge.
 	brownieAdd(letter, {type: 'Email.', expiration: Now() + Time.minute, userTag: alice, tag: 't1'})
 	brownieAdd(letter, {type: 'Email.', expiration: Now() + Time.minute, userTag: alice, tag: 't2'})
 	brownieAdd(letter, {type: 'Phone.', expiration: Now() + Time.minute, userTag: bob, tag: 't3'})
@@ -109,8 +109,8 @@ test('', () => { // the helpers above, walked with two housemates sharing one le
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // a note without its positive integer expiration is refused at the write
-	ok(brownieGet(letter, 'Totp.', bob).secret == 's2') // and set validates before it drops, so the malformed replacement didn't remove his good note
+	ok(tossed) // A note without its positive integer expiration is refused at the write.
+	ok(brownieGet(letter, 'Totp.', bob).secret == 's2') // and set validates before it drops, so the malformed replacement didn't remove his good note.
 	tossed = false
 	try {
 		brownieAdd(letter, {type: 'Email.', userTag: alice, tag: 't4'})
@@ -147,7 +147,7 @@ test('', () => {
 	checkQueryCell('name_text', '') // blank is ok
 	checkQueryCell('count', 7) // without a type suffix in the title, the cell must hold an integer
 	checkQueryCell('geography_json', {country: 'US'}) // because column title ends "_json" cell value must be a plain object
-	checkQueryCell('json', {}) // a column can be titled just json, the way a column can be titled just hash; blank is the empty object
+	checkQueryCell('json', {}) // A column can be titled just json, the way a column can be titled just hash; blank is the empty object.
 })
 
 test('', () => {
@@ -155,14 +155,14 @@ test('', () => {
 	ok(_type('other') == 'other')
 	ok(_type('longer_name_hash') == 'hash')
 	ok(_type('browser_json') == 'json')
-	ok(_type('json') == 'json') // no underscore returns the whole title, which is how bare json and bare hash columns resolve
+	ok(_type('json') == 'json') // No underscore returns the whole title, which is how bare json and bare hash columns resolve.
 })
 
 test('', () => {
 	// table names and column titles are like "name" or "some_longer_name"
 	ok(isQueryTitle('name'))
 	ok(isQueryTitle('some_longer_name'))
-	// titles can't be blank, or have spaces or even uppercase letters, by our convention
+	// Titles can't be blank, or have spaces or even uppercase letters, by our convention.
 	ok(!isQueryTitle(''))
 	ok(!isQueryTitle('has space'))
 	ok(!isQueryTitle('Title_Case'))

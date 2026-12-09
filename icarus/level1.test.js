@@ -31,7 +31,7 @@ import {Now, log} from './level0.js'
 const {ok, throws: bad} = assert // Keep the short names tiny tests used, so test bodies move unchanged.
 
 test('', () => {
-	ok(middleDot === '\u00B7') // U+00B7 on websites about unicode
+	ok(middleDot === '\u00B7') // U+00B7 on websites about Unicode
 	ok(thinSpace === '\u2009') // U+2009
 	ok(middleDot.length == 1 && Data({text: middleDot}).base16() == 'c2b7') // one character, but two bytes
 	ok(thinSpace.length == 1 && Data({text: thinSpace}).base16() == 'e28089') // one character, but three bytes
@@ -42,10 +42,10 @@ test('', async () => {
 		ok(s.length == characters)
 		ok(Data({text: s}).size() == bytes)
 	}
-	// we'll enforce the above limits with the easy and common s.length, while realizing percieved characters and actual bytes are not always the same!
+	// We'll enforce the above limits with the easy and common s.length, while realizing perceived characters and actual bytes are not always the same!
 	f('A', 1, 1) // simple letter A, one character, one byte
 	f('é', 1, 2) // acute e, one character, two bytes
-	f('😀', 2, 4) // emoji and instagram fonts can be more!
+	f('😀', 2, 4) // emoji and Instagram fonts can be more!
 	f('𝕏', 2, 4)
 
 	ok(Tag().length == Limit.tag) // program types
@@ -60,7 +60,7 @@ test('', () => {
 })
 
 test('', () => {
-	ok(trimLines(`A\r\nB`).lines.length == 2) // windows-style
+	ok(trimLines(`A\r\nB`).lines.length == 2) // Windows-style
 	ok(trimLines('\nA\n\nB\n').lines.length == 2)
 
 	// add some tests to confirm no blank lines, and .text ends \n
@@ -76,7 +76,7 @@ test('', () => {
 	ok(trimLine(`\tIndented  wide\n`) == 'Indented wide')
 
 	ok(trimLine(`$12${thinSpace + thinSpace}345${middleDot}67`) == `$12${thinSpace}345${middleDot}67`)
-	ok(trimLine('  First\u00A0 Last  ') == 'First\u00A0Last') // unicode nonbreaking space
+	ok(trimLine('  First\u00A0 Last  ') == 'First\u00A0Last') // Unicode nonbreaking space
 })
 
 test('', () => {
@@ -84,7 +84,7 @@ test('', () => {
 	ok(deaccent('français') == 'francais')
 	ok(deaccent('İstanbul (Not Constantinople)') == 'Istanbul (Not Constantinople)') // tmbg
 
-	ok(deaccent('łódź') == 'łodz') // this method is pretty good and very simple, but really only works for vowels; chat says NFKD might get this one; there's also npm slugify
+	ok(deaccent('łódź') == 'łodz') // This method is pretty good and very simple, but really only works for vowels; chat says NFKD might get this one; there's also npm slugify.
 })
 
 // export function liveBox(s) { return slug(s) }//live box is great for playing with slug, also
@@ -139,7 +139,7 @@ test('', () => {
 	ok(isAction('Go.'))
 	ok(isAction('Go2.')) // number is fine
 
-	ok(isActionOrBlank('')) // blank passes, because blank is what a cell holds when there's no tag to name
+	ok(isActionOrBlank('')) // Blank passes, because blank is what a cell holds when there's no tag to name.
 	ok(isActionOrBlank('Go.'))
 	ok(!isActionOrBlank('Go')) // anything else is still held to the tag shape
 	ok(!isActionOrBlank(0)) // and neither 0 nor false is the blank
@@ -160,7 +160,7 @@ test('', () => {
 	ok(!_isEach({Text: ['a'], Int1: [0]})) // a wrong value under a later key
 	ok(!_isEach({Int0: ['5']})) // the right idea in the wrong type
 	ok(!_isEach({Tag: [tag, '']})) // a blank where only a tag will do
-	ok(!_isEach({Plain: [{a: NaN}]})) // an object holding a number that has no json form
+	ok(!_isEach({Plain: [{a: NaN}]})) // an object holding a number that has no JSON form
 
 	check({Tag: [tag], Text: ['a'], Int0: [0]}) // and check() itself returns quietly when everything is right
 })
@@ -199,11 +199,11 @@ test('', () => {
 	// lowercasing to keep working, make pretty, and detect a duplicate
 	f(' Name@Example.com ', 'Name@Example.com', 'Name@example.com', 'name@example.com')
 	f(' NAME@EXAMPLE.COM ', 'NAME@EXAMPLE.COM', 'NAME@example.com', 'name@example.com')
-	// preventing gmail users from making multiple accounts
+	// preventing Gmail users from making multiple accounts
 	f(' first.last@hotmail.com ', 'first.last@hotmail.com', 'first.last@hotmail.com', 'first.last@hotmail.com')
 	f(' first.last@gmail.com ', 'first.last@gmail.com', 'first.last@gmail.com', 'firstlast@gmail.com')
 	f('a.b.c@proton.me', 'a.b.c@proton.me', 'a.b.c@proton.me', 'abc@proton.me')
-	// google's two mailbox domains unify in f0 (googlemail.com → gmail.com) so a user can't register both as separate accounts; formal and display forms keep what the user typed
+	// Google's two mailbox domains unify in f0 (googlemail.com → gmail.com) so a user can't register both as separate accounts; formal and display forms keep what the user typed.
 	f(' first.last@googlemail.com ', 'first.last@googlemail.com', 'first.last@googlemail.com', 'firstlast@gmail.com')
 	f(' Wolfgang.12@GoogleMail.com ', 'Wolfgang.12@GoogleMail.com', 'Wolfgang.12@googlemail.com', 'wolfgang12@gmail.com')
 	// outsmarting the +spam trick
@@ -215,7 +215,7 @@ test('', () => {
 	let g1 = validateEmail('alice@gmail.com')
 	ok(g1.domain == 'gmail.com' && g1.isGmail)
 	let g2 = validateEmail('alice@googlemail.com')
-	ok(g2.domain == 'googlemail.com' && g2.isGmail) // domain field shows what the user typed (lowercased); isGmail aliases both
+	ok(g2.domain == 'googlemail.com' && g2.isGmail) // Domain field shows what the user typed (lowercased); isGmail aliases both.
 	let g3 = validateEmail('alice@example.com')
 	ok(g3.domain == 'example.com' && !g3.isGmail)
 })
@@ -271,7 +271,7 @@ test('', () => {
 	ok(validateCard('6200 0000 0000 0005').ok) // China UnionPay (Popular in China)
 	ok(validateCard('6071 7980 0000 0000').ok) // NPS Pridnestrovie (Popular in Transnistria)
 
-	// more that should be valid, but braintree doesn't like them
+	// more that should be valid, but Braintree doesn't like them
 	ok(!validateCard('5067 9900 0000 0000 0009').ok) // Elo (Popular in Brazil)
 	ok(!validateCard('6062 8288 0000 0000').ok) // Hipercard (Popular in Brazil)
 	ok(!validateCard('6071 9811 0000 0000').ok) // RuPay (Popular in India)
@@ -288,7 +288,7 @@ test('', () => {
 		ok(v.cardType[0].niceType == type) // name of first possible type identified
 	}
 	a('4111', 'Visa')
-	a('55', 'Mastercard') // braintree says not internally capitalized
+	a('55', 'Mastercard') // Braintree says not internally capitalized
 	a('3782 822', 'American Express')
 
 	// four forms when valid
@@ -312,9 +312,9 @@ test('', () => {
 })
 
 test('', () => {
-	ok(_ageDate('20000101', 0, Date.parse('2020-01-01T00:00:00.000Z')) == 20) // sanity checking with a y2k baby
+	ok(_ageDate('20000101', 0, Date.parse('2020-01-01T00:00:00.000Z')) == 20) // sanity checking with a Y2K baby
 
-	// around the world in the winter, here is what pages running (new Date()).getTimezoneOffset() can tell us:
+	// Around the world in the winter, here is what pages running (new Date()).getTimezoneOffset() can tell us:
 	const offset = { // presented left to right on the map, which is small to big UTC hour offsets, and big to small getTimezoneOffset()s
 		bakerIsland: 720, // Baker Island (UTC-12) and the furthest westward possible 🗺️
 		california: 480, // California (UTC-8 in winter)
@@ -324,16 +324,16 @@ test('', () => {
 		alps: -60, // Zurich (UTC+1 in winter)
 		tokyo: -540, // Tokyo (UTC+9)
 		lineIslands: -840, // Line Islands (UTC+14) and the furthest eastward possible
-	} // but what about summertime? daylight savings shifts don't go outside this range
+	} // but what about summertime? Daylight savings shifts don't go outside this range.
 
 	// example
-	let n = 1710462000000 // for the purposes of this test, we're 20 minutes into the Ides of March, 2024, Zulu 🗡️
+	let n = 1710462000000 // For the purposes of this test, we're 20 minutes into the Ides of March, 2024, Zulu 🗡️
 	ok((new Date(n)).toISOString() == '2024-03-15T00:20:00.000Z')
-	let r = '20040315' // and the user has entered that day as his birthday, twenty years earlier
-	ok(_ageDate(r, offset.rockies, n) == 19) // it's not his 20th birthday yet back home in the Canadian Rockies ⛰️
+	let r = '20040315' // and the user has entered that day as his birthday, twenty years earlier.
+	ok(_ageDate(r, offset.rockies, n) == 19) // It's not his 20th birthday yet back home in the Canadian Rockies ⛰️
 	ok(_ageDate(r, offset.alps, n) == 20) // but it is where he's shredding the Alps 🇨🇭
 
-	// it's the very start of june in 🇬🇧, let's shift a ID date back and forth
+	// It's the very start of June in 🇬🇧, let's shift an ID date back and forth.
 	ok(_ageDate('19791231', 0, Date.parse('2002-06-01T00:00:00.000Z')) == 22)
 	ok(_ageDate('19800101', 0, Date.parse('2002-06-01T00:00:00.000Z')) == 22)
 	ok(_ageDate('19800531', 0, Date.parse('2002-06-01T00:00:00.000Z')) == 22) // born yesterday, May 31st
@@ -391,7 +391,7 @@ test('', () => {
 test('', () => {
 	browserIsBesideAppStore()
 	getBrowserGraphics()
-	// the answers only make sense when called in a browser tab, but make sure they're safe to call everywhere, like lambda, nuxt server render in cloudflare web worker, and so on
+	// The answers only make sense when called in a browser tab, but make sure they're safe to call everywhere, like lambda, Nuxt server render in Cloudflare web worker, and so on.
 })
 
 test.skip('', () => { // and a rudimentary fuzz buster:
@@ -401,7 +401,7 @@ test.skip('', () => { // and a rudimentary fuzz buster:
 		let now = Now()
 		for (let t = 1; t <= capacity; t++) {
 			addRecords(a, [{tag: Tag(), tick: randomBetween(now - timeRange, now)}], index)
-			// this is slow because we're intentionally not giving add sorted records
+			// This is slow because we're intentionally not giving add sorted records.
 
 			// make sure the array has the right number of items
 			ok(a.length == t && Object.keys(index.o).length == t)

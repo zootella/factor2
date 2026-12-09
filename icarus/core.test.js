@@ -126,21 +126,21 @@ test.skip('', async () => { // intentionally slow so not a part of always on uni
 			expected ==
 				(await passwordHash({passwordText, iterations: cycles * password_iterations_per_cycle, saltData})).base32(),
 		)
-		log(`password hashing ${cycles} cycles took ${Now() - t}ms`) // we target 500, but it's faster, ~400 in node, ~333 in chrome
+		log(`password hashing ${cycles} cycles took ${Now() - t}ms`) // We target 500, but it's faster, ~400 in Node, ~333 in Chrome.
 	}
 	await f('EXTNMFVLHQJCEFFJHVKDXPUGBSOO4HDQXUHHKMHSB6WKX2PR2CIQ', 39, 'hi')
 	await f('ALEXKRISVXSK5LCNJFA6PWE3JHDNDZGFC6X557ZJEV6WS7TY2M3Q', 40, 'hi')
 	await f('GIFGRZYZW4PUMPQUH2REIARET34PDCUTGFLIAFKQ7BG3ZJW4OFFQ', 41, 'hi')
-	await f('XRTVTGXEBX5TRTPQVCCUJE6SM7WOQ2XH3A5X72TJHKOR5GOVTZQA', 42, 'hi') // seemingly, easter eggs abound 🥚
+	await f('XRTVTGXEBX5TRTPQVCCUJE6SM7WOQ2XH3A5X72TJHKOR5GOVTZQA', 42, 'hi') // Seemingly, Easter eggs abound 🥚
 })
 
-test('', () => { // canonical normalization is important when passwords might be 🇫🇷
+test('', () => { // Canonical normalization is important when passwords might be 🇫🇷
 	function b16(s) { // base16 without any normalization; Data normalizes to NFC
 		let a = (new TextEncoder()).encode(s)
 		return (Array.from(a, b => b.toString(16).padStart(2, '0'))).join('')
 	}
-	let e = 'é' // demonstration of accented unicode characters and different normalized forms in javascript
-	let e1 = e.normalize('NFC') // the javascript string literal é is already in C form
+	let e = 'é' // demonstration of accented Unicode characters and different normalized forms in JavaScript
+	let e1 = e.normalize('NFC') // The JavaScript string literal é is already in C form.
 	let e2 = e.normalize('NFD') // convert it into D form
 	let e3 = e2.normalize('NFC') // round trip back to C form
 	ok(e.length == 1 && e1.length == 1 && e2.length == 2 && e3.length == 1)
@@ -162,7 +162,7 @@ test('', async () => {
 	letter = { // or the server has more to remember
 		explanation:
 			"Sealing information on the server to open in the next request. The page will hold the ciphertext, but won't be able to known these contents. And, our ability to reopen the envelope indicates we authored and sealed it, too.",
-		expiration: Now() + (2 * Time.second), // but watch out for a replay attack! always include an expiration time from the trusted server clock; an attacker could replay the envelope, but not know or change the date written inside
+		expiration: Now() + (2 * Time.second), // but watch out for a replay attack! Always include an expiration time from the trusted server clock; an attacker could replay the envelope, but not know or change the date written inside.
 		number: 7,
 		validated: true,
 		users: ['Alice', 'Bob'],
@@ -237,10 +237,10 @@ test('', async () => { // premade ecdh keys produce the expected shared secret
 			'Up9gPNaVRu0q8YeR8bGaSbatPKkaUH8h8bGaSbatPK9eT7CXNHlXPNWr8YerScLaB29gT7ZXEX95Ip8h8cjXEX9qTJLlLK5pUbsIQtwuE2s5RNGtRuLrSZ58RbiS4zrMKwDL3LnE6ohL6DHRp8h8cZXEX8vT4wQKcTICtStTZkLTK57Qq5XQtDAIuWePbPQGr5GHbSqJ3aMDaLHBKLY8XlXOu9t8YdXK2rpDJOXB29Z8YdXSKadLpsfTsOvLZakHYaBINW6DLDsPKDMRcDXRKw2PtouQ4sgHuLEPK9eE29iI',
 	})) // a jwk of 224 bytes
 	let secretEve = await curveDerive(evePrivate, bobPublic)
-	ok(secretEve.base62() != secretAlice.base62()) // eve can't derive the same secret
+	ok(secretEve.base62() != secretAlice.base62()) // Eve can't derive the same secret.
 })
 
-test('', () => { // between our bytes and the web's jwk, both ways
+test('', () => { // between our bytes and the web's JWK, both ways
 	let publicKey = Data({
 		base16:
 			'04cfd7b9a773404a60c76636609f36d17c44ad0faaf71f622dd54ad3ab6c04540bec56eb74dcba7a2d53a87e431df9e6b4136a642e6a24b4de9cea8391252767d9',
@@ -254,18 +254,18 @@ test('', () => { // between our bytes and the web's jwk, both ways
 	let privateJwk =
 		'{"kty":"EC","crv":"P-256","d":"T4qr2fEOKZAs6SlZqirwHD-kZxBd_5fZzfwo2djZ6Qw","x":"z9e5p3NASmDHZjZgnzbRfEStD6r3H2It1UrTq2wEVAs","y":"7FbrdNy6ei1TqH5DHfnmtBNqZC5qJLTenOqDkSUnZ9k"}'
 
-	ok(curveKeyToJwk(publicKey).text() == publicJwk) // a public key's jwk holds x and y, the two halves of the point
-	ok(curveKeyToJwk(privateKey).text() == privateJwk) // a private key's holds the same two, and d, the secret number
+	ok(curveKeyToJwk(publicKey).text() == publicJwk) // A public key's JWK holds x and y, the two halves of the point.
+	ok(curveKeyToJwk(privateKey).text() == privateJwk) // A private key's holds the same two, and d, the secret number.
 	ok(curveJwkToKey(Data({text: publicJwk})).base16() == publicKey.base16()) // and each reads back to the same bytes
 	ok(curveJwkToKey(Data({text: privateJwk})).base16() == privateKey.base16())
 
 	let fromPlatform =
 		'{"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"z9e5p3NASmDHZjZgnzbRfEStD6r3H2It1UrTq2wEVAs","y":"7FbrdNy6ei1TqH5DHfnmtBNqZC5qJLTenOqDkSUnZ9k"}'
-	ok(curveJwkToKey(Data({text: fromPlatform})).base16() == publicKey.base16()) // a jwk the platform exported names its uses and lists its fields in another order, and reads to the same key
+	ok(curveJwkToKey(Data({text: fromPlatform})).base16() == publicKey.base16()) // A JWK the platform exported names its uses and lists its fields in another order, and reads to the same key.
 })
 
-test('', async () => { // rsa approach: alice sends bob a private message using only bob's public key
-	// bob has an RSA keypair--alice doesn't need one to send him a message
+test('', async () => { // RSA approach: Alice sends Bob a private message using only Bob's public key.
+	// Bob has an RSA keypair--Alice doesn't need one to send him a message.
 	let bobRsaPublic = Data({
 		base62:
 			'Up9gPNaVRu0q8YeR8bLmOu9wS7IXNHlXPNWr8YerScLaB29WR6SXEX9HKr4kJr55K2rpDJOXB29gT7ZXEX9HKr4XB29m8YdXELTgSsecHqarPNLdSbW0ILWqKtwdCb9CP4waQYjlPs0MKZ5PHMiH5DCQMroUZwPPcGLS4GhOrkwIrlrJueLJ6WvPsL5MKsbKb9HQ5WWQq9DIZTNEM97QY50SZTlKsDxKKhpGtwDE456IaWVNs5gQL9BJ6WLJ5iPbLIMZLcSY5GHa5eIbWdKr5gC4IpQ69ZQbstC5TBJ6T4UZkoRKetGrL0JbsFLaT4TJDmQKa0GKsEMY0sLuTbIY9cM55EPrLWQ49PIaWbRbw2S70ZLLalLJCtJsiHN9hCsSrHq08IJD4LLagKrTcIXsXIq5gCbiT6kfSu1rCsKwQrsGLs0nDNPEHZ9mJJWVDKIqPKaeQMsCGb5AQ7exCMZrJYTrNqGhTc0sPrk0Sq5DSLGqLratTsTeU4WnDceDOL9fULaPMMeuQNaBDYaJE4ouJMDuSMlkIMaITZ9CJZGQKH8h8bKXEX90KK528cr',
@@ -275,36 +275,36 @@ test('', async () => { // rsa approach: alice sends bob a private message using 
 			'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',
 	}) // ~1,669 bytes
 
-	// alice encrypts a message using bob's public key--no keypair of her own needed
+	// Alice encrypts a message using Bob's public key--no keypair of her own needed.
 	let message = 'Dear Bob, the documents are in the top drawer.'
 	let encrypted = await rsaEncrypt(bobRsaPublic, Data({text: message}))
 
-	// bob decrypts with his private key
+	// Bob decrypts with his private key.
 	let decrypted = (await rsaDecrypt(bobRsaPrivate, encrypted)).text()
 	ok(decrypted == message)
 
-	// but bob has no proof alice sent this--anyone with his public key could have encrypted it
-	// to prove it's from alice, she would also need a signing keypair (ECDSA) and sign the message separately
+	// but Bob has no proof Alice sent this--anyone with his public key could have encrypted it.
+	// To prove it's from Alice, she would also need a signing keypair (ECDSA) and sign the message separately.
 })
 
-test('', async () => { // curve approach: same message, but both alice and bob have keypairs
-	// both alice and bob have ECDH keypairs--note these are much smaller than RSA keys
+test('', async () => { // Curve approach: same message, but both Alice and Bob have keypairs.
+	// Both Alice and Bob have ECDH keypairs--note these are much smaller than RSA keys.
 	let aliceAgree = await curveMakeAgreementKeys()
 	let bobAgree = await curveMakeAgreementKeys()
 
 	let message = 'Dear Bob, the documents are in the top drawer.'
 
-	// alice derives the shared secret and encrypts
+	// Alice derives the shared secret and encrypts.
 	let sharedKey = await curveDerive(aliceAgree.privateKey, bobAgree.publicKey)
 	let envelope = await encryptData(sharedKey, Data({text: message}))
 
-	// bob derives the same shared secret and decrypts
+	// Bob derives the same shared secret and decrypts.
 	let sharedKeyBob = await curveDerive(bobAgree.privateKey, aliceAgree.publicKey)
 	let decrypted = (await decryptData(sharedKeyBob, envelope)).text()
 	ok(decrypted == message)
 
-	// bob already knows only alice could have sent this--only their two keypairs produce this shared secret
-	// no separate signing step needed for mutual authentication, though alice would still add ECDSA for non-repudiation
+	// Bob already knows only Alice could have sent this--only their two keypairs produce this shared secret.
+	// No separate signing step needed for mutual authentication, though Alice would still add ECDSA for non-repudiation.
 })
 
 test('', () => {
@@ -356,8 +356,8 @@ test('', () => {
 
 const [switch_off, switch_on] = [false, true]
 
-test('', () => { // calls to trail are like trailAdd(`Thing ${s} just happened`) assuming s is the correct string; but if it's an object or promise js will just call .toString() on it, trailAdd will add a row with a hash, and then we won't be able to find that hash later! so we must guard against this, as it's quite possible and would be difficult to spot!
-	// first, let's just obvserve how things can go wrong with js template literals
+test('', () => { // Calls to trail are like trailAdd(`Thing ${s} just happened`) assuming s is the correct string; but if it's an object or promise js will just call .toString() on it, trailAdd will add a row with a hash, and then we won't be able to find that hash later! so we must guard against this, as it's quite possible and would be difficult to spot!
+	// First, let's just observe how things can go wrong with JavaScript template literals.
 	let s = 'hi'
 	let b = '' // blank
 	let i = 19
@@ -431,9 +431,9 @@ test('', () => {
 })
 
 test('', () => {
-	function f({p1}) { // consider this function that follows the pattern of taking named, frequently optional, parameteres. this is a helpful pattern, and you're using it more and more. but you have to be careful discerning a parameter omitted, and a parameter passed but with a falsey value!!!
+	function f({p1}) { // Consider this function that follows the pattern of taking named, frequently optional, parameters. This is a helpful pattern, and you're using it more and more. but you have to be careful discerning a parameter omitted, and a parameter passed but with a falsey value!!!
 		let found = 0
-		if (p1) found++ // you can't do this! if p1 is a given, but blank, string "", it's falsey so we will think we weren't passed anything!
+		if (p1) found++ // You can't do this! If p1 is a given, but blank, string "", it's falsey so we will think we weren't passed anything!
 		if (given(p1)) found++ // instead, use the given() helper function, which can find it
 		return found // how many times we found the given parameter
 	}
@@ -443,28 +443,28 @@ test('', () => {
 	ok(f({p1: ''}) == 1) // giving value blank: if (p1) can't find it, but if (given(p1)) can, so use that
 	ok(f({p1: 'v'}) == 2) // if does work if it's not blank
 
-	// that's really all you need to do: just remember if (given(p)); everything below is just going deeper into how javascript works...
+	// That's really all you need to do: just remember if (given(p)); everything below is just going deeper into how JavaScript works...
 
-	// note that empty arrays and objects, unlike strings, are truthy, so if() and given() both can find them
+	// Note that empty arrays and objects, unlike strings, are truthy, so if() and given() both can find them.
 	ok(f({p1: []}) == 2)
 	ok(f({p1: {}}) == 2)
 
-	// given() is necessary for not just strings, but other possibly passed parameters with falsey values, like boolean, number, and null
+	// given() is necessary for not just strings, but other possibly passed parameters with falsey values, like boolean, number, and null.
 	ok(f({p1: false}) == 1)
 	ok(f({p1: 0}) == 1)
 	ok(f({p1: null}) == 1) // 1 here indicates if(given(p1)) could find p1 and if(p1) erroneously could not!
 
 	// so, that's likely all we need here, but to explore further...
-	// note that, after dereferencing, there is no way to distinguish between a passed value undefined and an omitted parameter
+	// Note that, after dereferencing, there is no way to distinguish between a passed value undefined and an omitted parameter.
 	// oxlint-disable-next-line no-unassigned-vars -- Left unassigned, on purpose, so {p1} below passes a name that's mentioned but undefined.
 	let p1 // leave undefined
 	let p2 = 'B'
 	ok(f({p1, p2}) == 0) // passed, but not defined: neither if() nor given() can find it
 	ok(f({p2}) == 0) // no way to tell the line above apart from this one
 
-	// so let's say we ran into a situation where we *really* needed to do that
-	// inherent to destructuring, there’s no way to distinguish between an omitted property and one that’s been set to undefined
-	// so don't destructure right away; get a reference to the given object c to examine, and then in the next line destructure it:
+	// So let's say we ran into a situation where we *really* needed to do that.
+	// Inherent to destructuring, there’s no way to distinguish between an omitted property and one that’s been set to undefined.
+	// So don't destructure right away; get a reference to the given object c to examine, and then in the next line destructure it:
 	function f2(c) { // get the given object as c, first
 		const {p1} = c // and destructure in the first line, rather than in the zeroth line
 		let found = 0
@@ -483,9 +483,9 @@ test('', () => {
 	ok(f2({p1: 0}) == 2) // falsey values additionally detected by our given() helper function
 	ok(f2({p1: false}) == 2)
 	ok(f2({p1: null}) == 2)
-	ok(f2({p1: ''}) == 2) // the important-to-detect given blank string that lead us here!
+	ok(f2({p1: ''}) == 2) // the important-to-detect given blank string that led us here!
 
-	// empty arrays and objects aren't falsey, so now three methods: in, given, and if, all find p1
+	// Empty arrays and objects aren't falsey, so now three methods: in, given, and if, all find p1.
 	ok(f2({p1: []}) == 3) // empty objects and arrays work with just if()
 	ok(f2({p1: {}}) == 3)
 
@@ -518,7 +518,7 @@ test('', () => {
 	)
 	ok(squareEncode('💘🍓 𝓗єŁ𝓁𝕆 ⛵😾') == '[f09f9298f09f8d93] [f09d9397d194c581f09d9381f09d9586] [e29bb5f09f98be]')
 
-	ok(squareEncode(`\ttab and\r\nnext line`) == '[09]tab and[0d0a]next line') // intentionally uses windows newline
+	ok(squareEncode(`\ttab and\r\nnext line`) == '[09]tab and[0d0a]next line') // intentionally uses Windows newline
 	ok(squareEncode('[[[][][][]]][][[]') == '[5b5b5b5d5b5d5b5d5b5d5d5d5b5d5b5b5d]')
 })
 
@@ -530,7 +530,7 @@ test('', () => {
 	ok(!squareSafe1('\t')) // tab
 	ok(!squareSafe1('牛')) // cow
 	ok(!squareSafe1('😄')) // smiley emoji
-	ok(!squareSafe1('𝓗')) // instagram nonsense which also happens to be a surrogate pair
+	ok(!squareSafe1('𝓗')) // Instagram nonsense which also happens to be a surrogate pair
 
 	ok(!squareSafe1('ab')) // giving it two characters
 	ok(!squareSafe1('')) // and blank
@@ -548,7 +548,7 @@ test('', () => {
 	ok(correctLength('H') == 1)
 	ok(correctLength('He') == 2)
 
-	ok('𝓗'.length == 2) // length is wrong because this charcter gets represented as a surrogate pair
+	ok('𝓗'.length == 2) // Length is wrong because this character gets represented as a surrogate pair.
 	ok(correctLength('𝓗') == 1) // our function measures it correctly
 	ok(correctLength('A 𝓗𝓮𝓵𝓵𝓸 is Hello') == 16)
 })
@@ -667,9 +667,9 @@ test('', () => {
 	let s = makeText(o)
 	ok(s.includes('"value":"normal value"'))
 	ok(s.includes('"huge":"12345678901234567890"'))
-	ok(s.includes('"error":{"name":"Error","message":"Title of test error"')) // name and message are here, even on iphone
+	ok(s.includes('"error":{"name":"Error","message":"Title of test error"')) // name and message are here, even on iPhone
 	ok(s.includes('"watch":{"s":"sample","n":7},"when":1050000000000'))
-	ok(s.includes('"stack":')) // noticed that stack on iphone, only, front-end, does not begin with name and message
+	ok(s.includes('"stack":')) // noticed that stack on iPhone, only, front-end, does not begin with name and message
 	ok(s.includes('"cause":{"self":"CircularReference."}') && s.includes('"nested":"CircularReference."}'))
 })
 
@@ -684,7 +684,7 @@ test('', () => {
 
 test.skip('', () => { // skipped because errors are slow; this is just a demonstration
 	// oxlint-disable no-unused-expressions, no-undef, unicorn/no-new-array -- This demonstration makes JavaScript throw its own TypeError, ReferenceError and RangeError on purpose.
-	// i didn't go to the bike shed, JSON.stringify *drove* me to the bike shed! code to demonstrate those limitations:
+	// I didn't go to the bike shed, JSON.stringify *drove* me to the bike shed! Code to demonstrate those limitations:
 	const x = JSON.stringify // compare to brand X
 
 	// demonstration 1: not showing errors
@@ -693,7 +693,7 @@ test.skip('', () => { // skipped because errors are slow; this is just a demonst
 		n: 7,
 		e: new Error('message'),
 	}
-	ok(x(o) == '{"s":"hi","n":7,"e":{}}') // useless empty object which datadog will even omit!
+	ok(x(o) == '{"s":"hi","n":7,"e":{}}') // useless empty object which Datadog will even omit!
 	log(makeText(o)) // see the error details
 
 	// demonstration 2: throwing on BigInt
@@ -749,7 +749,7 @@ test.skip('', () => { // skipped because errors are slow; this is just a demonst
 		log(look(s))
 	}
 
-	// third demonstration, an error pinned to an error the way javascript does it
+	// third demonstration, an error pinned to an error the way JavaScript does it
 	let examine
 	try {
 		let d3 = neverDefined3 // will throw ReferenceError
@@ -757,7 +757,7 @@ test.skip('', () => { // skipped because errors are slow; this is just a demonst
 		try {
 			let a = new Array(-1)
 		} catch (e4) {
-			ok(!e4.cause) // we don't do this, but javascript could attach one error to another using the property named "cause"
+			ok(!e4.cause) // We don't do this, but JavaScript could attach one error to another using the property named "cause".
 			e4.cause = e3 // confirmed we're not overwriting anything, pin it ourselves
 			examine = e4
 		}
@@ -786,7 +786,7 @@ test('', () => { // what a plain object holds: strings, finite numbers, booleans
 	ok(isPlain({country: 'US', city: 'Akron', ok: true, ratio: 1.5, n: -7, missing: null})) // every plain kind of value
 	ok(isPlain({nested: {list: [1, 'two', {three: 3}]}})) // nesting and arrays ride inside
 	ok(isPlain({absent: undefined})) // an undefined property is dropped by print, the same meaning as leaving the key out
-	ok(isPlain({n: 9007199254740992})) // a whole number past 2^53, like an identifier a third party sent as a number, which javascript rounded when it read it; it stores exactly as held, and isInt refuses it at the moment code reads a number to use it as an integer
+	ok(isPlain({n: 9007199254740992})) // a whole number past 2^53, like an identifier a third party sent as a number, which JavaScript rounded when it read it; it stores exactly as held, and isInt refuses it at the moment code reads a number to use it as an integer
 })
 
 test('', () => { // what it refuses: everything a trip through stringification would quietly change
@@ -840,7 +840,7 @@ test.skip('', async () => {
 	async function f1() {
 		let size = hash_size
 		await cycle4648(size)
-	} // a sha256 hash value is 32 bytes (256 bits) 52 base32 characters
+	} // a SHA-256 hash value is 32 bytes (256 bits) 52 base32 characters
 	async function f2() {
 		let size = 20
 		await cycle4648(size)
@@ -876,7 +876,7 @@ RFC6238: time-based one-time password
 */
 async function cycle6238() {
 	const {otpauth} = await (await import('./level1.js')).fuzzDynamicImport()
-	let d = Data({random: 20}) // random shared secret for a totp enrollment
+	let d = Data({random: 20}) // random shared secret for a TOTP enrollment
 	let t = randomBetween(0, 100 * Time.year) // random timestamp between 1970 and 2070
 
 	let code =

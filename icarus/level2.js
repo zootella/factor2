@@ -71,8 +71,8 @@ import { // from level1
 import {
 	getQuery as h3v1_getQuery, // parse query string from URL like /api/search?name=bob&count=5 → {name: 'bob', count: '5'}
 	readBody as h3v1_readBody, // parse POST body as JSON
-} from 'h3' // h3 is a javascript HTTP server from the unjs.io team which Nitro uses; in a year or so we may need to update to v2
-import {ofetch} from 'ofetch' // Nuxt's $fetch calls ofetch; imported here so a lambda can call it
+} from 'h3' // h3 is a JavaScript HTTP server from the unjs.io team which Nitro uses; in a year or so we may need to update to v2
+import {ofetch} from 'ofetch' // Nuxt's $fetch calls ofetch; imported here so a lambda can call it.
 import {createClient} from '@supabase/supabase-js'
 
 
@@ -105,7 +105,7 @@ import {createClient} from '@supabase/supabase-js'
 //  \___|_| |_|\_/ |_|_|  \___/|_| |_|_| |_| |_|\___|_| |_|\__|
 //
 
-// is this code deployed to the Internet, or are we running locally? important things use this so it's hard-coded into wrapper
+// Is this code deployed to the Internet, or are we running locally? Important things use this so it's hard-coded into wrapper.
 export function isLocal() {
 	return !wrapper.cloud
 }
@@ -141,7 +141,7 @@ export function stickerParts() {
 	return sticker
 }
 
-// deep in a library function, where are we running? use fuzzy logic chaos theory and other 90s buzzwords to figure it out
+// Deep in a library function, where are we running? Use fuzzy logic chaos theory and other 90s buzzwords to figure it out.
 const _senseEnvironmentVersion = 4 // if you change how this works at all, increment!
 const _senseEnvironment = `
 Aclo Clie Docu Doma Loca Eigh Fetc Glob Lamb Node Proc Regi Requ Scri Self Serv Stor Wind Zulu >Determining
@@ -156,7 +156,7 @@ Aclo                               Glob      Node Proc      Requ      Self      
      Clie Docu      Loca           Glob           Proc                Self      Stor Wind      >LocalPageClient
           Docu Doma                Glob                               Self      Stor Wind      >CloudPageClient
 `
-// note that LocalNuxtServer has Serv before a hot reload; Fetc lets us distinguish it from LocalNode
+// Note that LocalNuxtServer has Serv before a hot reload; Fetc lets us distinguish it from LocalNode.
 function senseEnvironment() {
 	function type(t) {
 		return t != 'undefined'
@@ -165,16 +165,16 @@ function senseEnvironment() {
 		return typeof o == 'string' && o != ''
 	}
 	let a = []
-	if ((new Date()).getTimezoneOffset() === 0) a.push('Zulu') // deployed environments are in utc
+	if ((new Date()).getTimezoneOffset() === 0) a.push('Zulu') // Deployed environments are in UTC.
 	if (type(typeof process)) {
-		a.push('Proc') // has process object iself
-		if (text(process?.versions?.v8)) a.push('Eigh') // v8 version
-		if (text(process?.versions?.node)) a.push('Node') // node version
-		if (text(process?.env?.AWS_EXECUTION_ENV)) a.push('Lamb') // amazon
+		a.push('Proc') // has process object itself
+		if (text(process?.versions?.v8)) a.push('Eigh') // V8 version
+		if (text(process?.versions?.node)) a.push('Node') // Node version
+		if (text(process?.env?.AWS_EXECUTION_ENV)) a.push('Lamb') // Amazon
 		if (text(process?.env?.AWS_REGION)) a.push('Regi')
 	}
-	if (import.meta.client) a.push('Clie') // nuxt client
-	if (import.meta.server) a.push('Serv') // nuxt server
+	if (import.meta.client) a.push('Clie') // Nuxt client
+	if (import.meta.server) a.push('Serv') // Nuxt server
 	if (type(typeof navigator) && text(navigator?.userAgent)) { // start tags from the user agent with A
 		if (navigator.userAgent.includes('Android')) a.push('Aand')
 		if (navigator.userAgent.includes('iOS')) a.push('Aios')
@@ -199,8 +199,8 @@ function senseEnvironment() {
 	if (type(typeof self)) a.push('Self')
 	if (type(typeof localStorage)) a.push('Stor')
 	if (type(typeof importScripts)) a.push('Scri')
-	if (type(typeof $fetch)) a.push('Fetc') // nuxt defines $fetch even in library files
-	a = a.sort() // alphebetize the list
+	if (type(typeof $fetch)) a.push('Fetc') // Nuxt defines $fetch even in library files.
+	a = a.sort() // alphabetize the list
 	let s = a.join('.')
 
 	let patterns = {}
@@ -249,9 +249,9 @@ process.env.NUXT_ENV to be set, and process.env.NODE_ENV to 'development' or 'pr
 
 
 
-// the challenge this little drawing keeps: build the whole application without filling one retro floppy disk 💾
-// codeSize is the bytes of code and configuration a reader is acutely responsible for--the seal counts it, leaving out what's hashed as identity but isn't reader weight, like lockfiles, markdown, generated reports, and the grid suite
-// the point isn't to save every word or keystroke; it's to keep one steady eye on bloat, which has killed many, many software projects--a number glanced at on every seal is a number that never quietly gets away from you
+// The challenge this little drawing keeps: build the whole application without filling one retro floppy disk 💾
+// codeSize is the bytes of code and configuration a reader is acutely responsible for--the seal counts it, leaving out what's hashed as identity but isn't reader weight, like lockfiles, markdown, generated reports, and the grid suite.
+// The point isn't to save every word or keystroke; it's to keep one steady eye on bloat, which has killed many, many software projects--a number glanced at on every seal is a number that never quietly gets away from you.
 
 const floppy_capacity = 1_474_560 // 1.44 MB capacity of a 3.5" floppy disk
 const floppy_width = 16
@@ -342,7 +342,7 @@ export function Key(search) {
 
 	checkText(search)
 	let value = lookupKey(_keys, search)
-	if (!isText(value)) toss('key not found') // every key lookup must succeed
+	if (!isText(value)) toss('key not found') // Every key lookup must succeed.
 	return value
 }
 let _keys = [], _redactions = [], _alreadyLoaded, _alreadyDecrypted // only decrypt once, on door open; only load public once, on first search with Key()
@@ -368,13 +368,13 @@ export async function decryptKeys(sender, sources) {
 			let v = source.environment?.ACCESS_K10_SECRET
 			if (v) s += ' ' + source.note
 		}
-		log(s) // using log because dog needs a key to work; you'll have to hunt in the individual cloudflare and amazon dashboards
+		log(s) // Using log because dog needs a key to work; you'll have to hunt in the individual Cloudflare and Amazon dashboards.
 	}
 
 	let key
 	for (let source of sources) {
 		let v = source.environment?.ACCESS_K10_SECRET
-		if (v) key = v // save a found value as the key; it's fine that multiple hits overwrite
+		if (v) key = v // Save a found value as the key; it's fine that multiple hits overwrite.
 	}
 	if (!key) toss(`key not found by ${sender} in ${sources.length} sources`)
 
@@ -391,7 +391,7 @@ function redactBeforeLogging(s) { // replace any decrypted values in s with blac
 	for (let v of _redactions) s = s.replaceAll(v, 'X#'.repeat(v.length).slice(0, v.length))
 	return s
 }
-function decryptedServerSecrets() { // true if we decrypted secrets, so we're running on a server that can use api keys, not a page
+function decryptedServerSecrets() { // true if we decrypted secrets, so we're running on a server that can use API keys, not a page
 	return _alreadyDecrypted
 }
 
@@ -434,10 +434,10 @@ export function parseCookieValue(value) {
 //  \___|_| |_|\_/ \___|_|\___/| .__/ \___|
 //                             |_|
 
-// servers (nuxt workers, lambdas) send envelopes to each other 💌
-// or have pages hold them to keep context between neighboring requests statelessly
-// symmetric encryption means envelopes are authentic with secret contents that prevent tampering
-// just watch out for a replayed envelope, or getting a valid envelope for one think and playing it right away someplace else
+// Servers (Nuxt workers, lambdas) send envelopes to each other 💌
+// or have pages hold them to keep context between neighboring requests statelessly.
+// Symmetric encryption means envelopes are authentic with secret contents that prevent tampering.
+// Just watch out for a replayed envelope, or getting a valid envelope for one thing and playing it right away someplace else.
 
 export async function sealEnvelope(action, duration, letter) {
 	checkText(action) // action we'll add to letter and seal into envelope
@@ -455,21 +455,21 @@ export async function openEnvelope(action, envelope, options) {
 	if (!envelope) toss('missing envelope', {action, envelope, options})
 
 	let symmetric = encryptSymmetric(cutAfterLast(Key('envelope, secret'), '_'))
-	let letter = await symmetric.decryptObject(envelope) // security check 0: letter was sealed by us earlier, was secret from holders, and could not have been tampered with (but remember, it could be moved, or replayed!)
+	let letter = await symmetric.decryptObject(envelope) // Security check 0: letter was sealed by us earlier, was secret from holders, and could not have been tampered with (but remember, it could be moved, or replayed!).
 
-	// security check 1: letters must have actions, and the action we found in the letter must match what we were given as expected
+	// Security check 1: letters must have actions, and the action we found in the letter must match what we were given as expected.
 	checkSameText(action, letter.action)
-	// security check 2: letters must have expiration ticks written in them
+	// Security check 2: letters must have expiration ticks written in them.
 	checkInt1(letter.expiration)
-	// security check 3: unless instructed to skip, toss if the letter has expired
+	// Security check 3: unless instructed to skip, toss if the letter has expired.
 	if (options?.skipExpirationCheck) {
-		// caller has requested we skip the expiration check; if expiration means the user walked away for more than 20 minutes, we want to instruct them to try again, not blow up the page
+		// Caller has requested we skip the expiration check; if expiration means the user walked away for more than 20 minutes, we want to instruct them to try again, not blow up the page.
 	} else {
 		if (isExpired(letter.expiration)) { // default for most situations where an expired envelope indicates tampering
 			toss('expired', {action, envelope, options})
 		}
 	}
-	// security check 4: if caller, trusted server code, provided the trusted browserHash in options, require letter's to match
+	// Security check 4: if caller, trusted server code, provided the trusted browserHash in options, require letter's to match.
 	if (options?.browserHash) {
 		if (!sameText(options.browserHash, letter.browserHash)) toss('transplanted', {action, envelope, options})
 	}
@@ -541,7 +541,7 @@ Wrap in try-catch because foreign APIs fail. Call makePlain yourself because the
 We don't use Nuxt's useFetch or useAsyncData — those return reactive refs for data that renders into the page; our fetching goes through Pinia stores with their own loading state. We don't use useRequestFetch — fetchWorker forwards the browser tag cookie manually, which is the only header that matters. We don't use axios, node-fetch, ky, or superagent — ofetch is already in the tree via Nuxt, throws on non-2XX by default, and does everything we need.
 */
 
-export async function fetchWorker(route, action, body = {}) { // from a Pinia store, Vue component, or Nuxt api handler, fetch to a server api in a cloudflare worker
+export async function fetchWorker(route, action, body = {}) { // from a Pinia store, Vue component, or Nuxt API handler, fetch to a server API in a Cloudflare worker
 	checkRoute(route)
 	checkAction(action)
 
@@ -549,18 +549,18 @@ export async function fetchWorker(route, action, body = {}) { // from a Pinia st
 	body = makePlain({...body, action}) // $fetch automatically stringifies, but would throw on a method or circular reference
 
 	// if this browser has a brownie for its userTag, include it in the body we POST
-	let brownie = brownieRead() // most won't, only during a provisional enrollment flow, or sudo hour, and they expire quickly
+	let brownie = brownieRead() // Most won't, only during a provisional enrollment flow, or sudo hour, and they expire quickly.
 	if (brownie) body.brownie = brownie // also won't if page code has called here on the server render, no local storage means no brownie
 
-	let browserTag // with universal rendering, we may already be on the server! if so, we must forward the browser tag cookie
+	let browserTag // With universal rendering, we may already be on the server! If so, we must forward the browser tag cookie.
 	if (import.meta.server && typeof useNuxtApp == 'function') {
 		browserTag = useNuxtApp().ssrContext?.event?.context?.browserTag
 	}
 	let headers = browserTag ? {cookie: `${composeCookieName()}=${composeCookieValue(browserTag)}`} : {}
 
 	const f = $fetch // used from Nuxt front end, so we always have Nuxt's $fetch
-	let response = await f(route, {method: 'POST', headers, body}) // throws if worker responds non-2XX; worker is first-party so that's what we want
-	if (response?.brownie) brownieApply(response.brownie) // a response that touched the brownie commands BrownieSet. or BrownieDelete.; a response without the field says nothing, and the page leaves its storage alone
+	let response = await f(route, {method: 'POST', headers, body}) // Throws if worker responds non-2XX; worker is first-party so that's what we want.
+	if (response?.brownie) brownieApply(response.brownie) // A response that touched the brownie commands BrownieSet. or BrownieDelete.; a response without the field says nothing, and the page leaves its storage alone.
 	return response
 }
 export async function fetchLambda({from, route, action, body = {}}) { // fetch to a Network 23 Lambda from a worker (with sealed envelope) or page (without)
@@ -573,11 +573,11 @@ export async function fetchLambda({from, route, action, body = {}}) { // fetch t
 		body.envelope = await sealEnvelope('Network23.', Limit.handoff, {
 			browserHash: getDoor().browserHash,
 			tag: getDoor().tag,
-		}) // workers prove identity with a sealed envelope; pages can't (no server key), so each page->lambda route handles its own auth. the letter carries the browser the worker is serving and the tag of the request it is serving, so the rows the lambda writes name the browser and gather with the worker's the way its own rows do
+		}) // Workers prove identity with a sealed envelope; pages can't (no server key), so each page->lambda route handles its own auth. The letter carries the browser the worker is serving and the tag of the request it is serving, so the rows the lambda writes name the browser and gather with the worker's the way its own rows do.
 	}
 
 	const f = $fetch // used from Nuxt front end or Nuxt back end, either way, we always have Nuxt's $fetch
-	return await f(lambda23(route), {method: 'POST', body}) // no timeout of ours; the lambda's own limit in serverless.yml is what ends a quiet call
+	return await f(lambda23(route), {method: 'POST', body}) // No timeout of ours; the lambda's own limit in serverless.yml is what ends a quiet call.
 }
 export async function fetchProvider({url, options}) { // from a worker or lambda, fetch to a third-party REST API
 	checkUrl(url)
@@ -587,11 +587,11 @@ export async function fetchProvider({url, options}) { // from a worker or lambda
 	return await f(url, options) // f is $fetch in worker, ofetch in lambda, and both throw on a non-2XX response code; no timeout unless the provider imposes one
 }
 
-export function lambda23(route) { // get the url of a Network 23 lambda function route, like '/message' or '/upload', running cloud or local
+export function lambda23(route) { // get the URL of a Network 23 lambda function route, like '/message' or '/upload', running cloud or local
 	if (isCloud()) {
 		let keys = {
-			'/message': 'message lambda url', // only workers may call these, so we even keep the lambda urls private
-			'/upload': 'upload lambda url, public', // the upload page needs to work with the upload lambda directly
+			'/message': 'message lambda url', // Only workers may call these, so we even keep the lambda URLs private.
+			'/upload': 'upload lambda url, public', // The upload page needs to work with the upload lambda directly.
 		}
 		let url = Key(keys[route])
 		if (!url) toss('unknown lambda route', {route, keys})
@@ -602,16 +602,16 @@ export function lambda23(route) { // get the url of a Network 23 lambda function
 }
 export function originApex() {
 	return isCloud() ? `https://${Key('domain, public')}` : `http://localhost:3000`
-} // nitro port
+} // Nitro port
 export function originDomain() {
 	return isCloud() ? Key('domain, public') : `localhost:3000`
 } // just domain
-// serverless framework's default port is 3000, but we customized to 4000; Nuxt has Nitro's default 3000; icarus runs vite on its default 5173
+// Serverless Framework's default port is 3000, but we customized to 4000; Nuxt has Nitro's default 3000; icarus runs Vite on its default 5173.
 
 function checkUrl(s) {
 	checkText(s)
 	new URL(s)
-} // the browser's URL constructor will throw if the given text is not an absolute URL
+} // The browser's URL constructor will throw if the given text is not an absolute URL.
 function checkRoute(s) {
 	checkText(s)
 	if (!s.startsWith('/')) toss('form', {s})
@@ -641,9 +641,9 @@ function checkRoute(s) {
 //
 
 /*
-oh, there's a knock at our front door! 🚪
-cloudflare has invoked a worker and sent an event for us to respond to a request using nuxt
-or, amazon has invoked a lambda and sent an event and context for us to respond
+Oh, there's a knock at our front door! 🚪
+Cloudflare has invoked a worker and sent an event for us to respond to a request using Nuxt
+or, Amazon has invoked a lambda and sent an event and context for us to respond.
 
 //copypasta for a worker api endpoint:
 export default defineEventHandler(async (workerEvent) => {
@@ -655,18 +655,18 @@ export const handler = async (lambdaEvent, lambdaContext) => {
 	return await doorLambda('POST', {lambdaEvent, lambdaContext, doorHandleBelow})
 }
 
-//copypasta for a handler where a module we host owns the request and the response, like @auth/core running the oauth flow:
+//copypasta for a handler where a module we host owns the request and the response, like @auth/core running the OAuth flow:
 export default defineEventHandler(async (workerEvent) => {
 	return await doorWorkerLite({workerEvent, doorHandleBelow})
 })
 
-then write your code in doorHandleBelow() beneath
+Then write your code in doorHandleBelow() beneath.
 */
 
 export async function doorWorker(method, {
 	actions, // a list of acceptable body.action tags, like ['CheckName.', 'TakeName.'] or whatever, so your action if doesn't need an else
-	useTurnstile, // true to protect this api endpoint with cloudflare turnstile; the page must have given us body.turnstileToken
-	workerEvent, // cloudflare event object
+	useTurnstile, // true to protect this API endpoint with Cloudflare Turnstile; the page must have given us body.turnstileToken
+	workerEvent, // Cloudflare event object
 	doorHandleBelow, // your function that runs code specific to the request
 }) {
 	try {
@@ -674,9 +674,9 @@ export async function doorWorker(method, {
 		try {
 			door = await doorWorkerOpen({method, workerEvent})
 			await doorWorkerCheck({door, actions, useTurnstile})
-			let browserHash = await hashText(checkTag(door.workerEvent.context.browserTag)) // the browser tag must always be present; toss if not a valid tag; valid tag passes through; hash to prevent worry of leaking back to untrusted page
+			let browserHash = await hashText(checkTag(door.workerEvent.context.browserTag)) // The browser tag must always be present; toss if not a valid tag; valid tag passes through; hash to prevent worry of leaking back to untrusted page.
 			door.browserHash = browserHash
-			door.brownie = await openBrownie({envelope: door.body?.brownie, browserHash}) // if the page sent a brownie, pin the opened letter for request code to read and change in place; the door never matches users--request code touches only notes whose userTag matches the signed-in user it resolved from the database
+			door.brownie = await openBrownie({envelope: door.body?.brownie, browserHash}) // If the page sent a brownie, pin the opened letter for request code to read and change in place; the door never matches users--request code touches only notes whose userTag matches the signed-in user it resolved from the database.
 			let brownieArrived = door.brownie ? makeText(door.brownie.notes) : '' // snapshot the notes as request code first sees them, so sealBrownie below can tell an untouched letter from a changed one
 			response = await doorAsyncLocalStorageRun(door, () => doorHandleBelow({ // run the handler with the door retrievable below it, so getDoor() answers anywhere below, however deep, and even through awaits! 🪄🎩
 				door, // give our handler the door object, and convenient shortcut access to:
@@ -703,16 +703,16 @@ export async function doorWorker(method, {
 	return null
 }
 export async function doorLambda(method, {
-	from, // who is allowed to call us here? trusted server code must hard-code "Worker." or "Page." in the call here
+	from, // Who is allowed to call us here? Trusted server code must hard-code "Worker." or "Page." in the call here.
 	actions,
 	lambdaEvent,
-	lambdaContext, // amazon event objects
+	lambdaContext, // Amazon event objects
 	doorHandleBelow,
 }) {
 	try {
-		// trusted server code must configure each lambda handler as accessible explicitly and exclusively from worker or page
+		// Trusted server code must configure each lambda handler as accessible explicitly and exclusively from worker or page.
 		if (!(from == 'Worker.' || from == 'Page.')) toss('code', {from})
-		// if we've configured the lambda calling us to talk directly to a page, we need to do the cors OPTIONS preflight
+		// If we've configured the lambda calling us to talk directly to a page, we need to do the CORS OPTIONS preflight.
 		if (from == 'Page.' && getLambdaMethod(lambdaEvent) == 'OPTIONS') {
 			return handleLambdaCorsPreflight(lambdaEvent.headers)
 		}
@@ -743,22 +743,22 @@ export async function doorLambda(method, {
 	}
 	let headers = {'Content-Type': 'application/json'}
 	if (from == 'Page.') handleLambdaCorsResponse(headers)
-	return {statusCode: 500, headers, body: ''} // body must be string, not null, for lambda function urls
+	return {statusCode: 500, headers, body: ''} // Body must be string, not null, for lambda function URLs.
 }
 export async function doorWorkerLite({ // the third door: doorWorker with fewer requirements in the middle, for a handler where a module we host owns the request and the response, like @auth/core under /api/oauth. lighter because it pins no method, leaves the body unread, asks for no action, and runs no brownie. the hull is the same as the other doors', and so is the log when the handler threw; what differs is the answer: rather than a 500 to a fetch that can handle one, a redirect for the browser, which is mid-navigation and can only follow one, to error3, which shows error.vue
-	workerEvent, // nitro's event, which the module reads as a web Request
+	workerEvent, // Nitro's event, which the module reads as a web Request
 	doorHandleBelow, // your function that runs the module and governs its response
 }) {
 	try {
 		let door = {}, response, error
 		try {
 			door = await doorWorkerLiteOpen({workerEvent})
-			// no check step here: there is no action to check against a list, and the module validates its own request
+			// No check step here: there is no action to check against a list, and the module validates its own request.
 			let browserHash = await hashText(checkTag(door.workerEvent.context.browserTag))
 			door.browserHash = browserHash
 			response = await doorAsyncLocalStorageRun(door, () => doorHandleBelow({
 				door,
-				workerEvent, // the module wants the raw event, to read the request its own way
+				workerEvent, // The module wants the raw event, to read the request its own way.
 				browserHash,
 			}))
 		} catch (e1) {
@@ -781,9 +781,9 @@ export async function doorWorkerLite({ // the third door: doorWorker with fewer 
 note on this design catching exceptions
 e1 is likely, on bad user input
 e2 shouldn't happen, if it does it means there's an error in code, probably missing an import
-e3 means awaytLogAlert threw, we can't trust any of our own code anymore
-so, we use console.error, which won't show up in datadog,
-but should still be findable in the amazon or cloudflare dashboard
+e3 means awaitLogAlert threw, we can't trust any of our own code anymore
+So, we use console.error, which won't show up in Datadog,
+but should still be findable in the Amazon or Cloudflare dashboard.
 */
 
 /*
@@ -791,13 +791,13 @@ Getting the door from code below it
 
 Everything a request knows about itself is on the door, and each of the three doors hands the door to the handler below it. A ledger write happens several calls further down, in code with no business taking a request as a parameter, so the door has to reach it another way. Not a module variable: one isolate on Cloudflare interleaves requests at every await, and request A would read request B's door whenever they overlap. AsyncLocalStorage is the mechanism built for this: Node's request-scoped context, in Node since version 12, native in workerd under the nodejs_compat flag the worker turns on, and implemented by every serverless JavaScript runtime that matters, with a language proposal following it. run(door, f) sets door as the store's current value, calls f, and stamps every continuation f creates with that value, so when an await resumes, even after other requests have run on the same isolate, the runtime reinstates this request's door before the resumed code asks for it. The door follows the chain of continuations rooted in f, and only that chain. It costs a reference per continuation and promises nothing about lifetime.
 
-The api is two ends. Each door invokes its handler through doorAsyncLocalStorageRun, the single writer. Code that needs the request calls getDoor. Outside any door there is no store: a script, a cron, a test without the grid door, a handler that hosts a module without wearing doorWorkerLite. getDoor tosses there on purpose, because a ledger row written with no request behind it is a mistake to fix in code, and the grid runner opens a test door around its tests.
+The API is two ends. Each door invokes its handler through doorAsyncLocalStorageRun, the single writer. Code that needs the request calls getDoor. Outside any door there is no store: a script, a cron, a test without the grid door, a handler that hosts a module without wearing doorWorkerLite. getDoor tosses there on purpose, because a ledger row written with no request behind it is a mistake to fix in code, and the grid runner opens a test door around its tests.
 */
 let _doorAsyncLocalStorage // the one AsyncLocalStorage instance, holding the door for everything running below one; unset until the first door runs on this isolate
 async function _doorAsyncLocalStorageLoad() { // the instance, importing and constructing it the first time
-	if (!_doorAsyncLocalStorage) { // the first door to run on this isolate pays for the import; every door after finds it here
+	if (!_doorAsyncLocalStorage) { // The first door to run on this isolate pays for the import; every door after finds it here.
 		let {asyncHooks} = await asyncHooksDynamicImport() // level1 keeps every dynamic import in one place; this one is loaded here, the first time a door runs, never by the page
-		_doorAsyncLocalStorage = new asyncHooks.AsyncLocalStorage() // one instance for the whole isolate; the separation between requests happens inside it, per continuation, not by having many
+		_doorAsyncLocalStorage = new asyncHooks.AsyncLocalStorage() // One instance for the whole isolate; the separation between requests happens inside it, per continuation, not by having many.
 	}
 	return _doorAsyncLocalStorage
 }
@@ -805,19 +805,19 @@ export async function doorAsyncLocalStorageRun(door, f) { // call f now, with do
 	let storage = await _doorAsyncLocalStorageLoad()
 	return await storage.run(door, f) // run sets door as the current value, calls f, and stamps every continuation f creates with door; when f settles, the current value reverts to what it was, so nothing outside sees the door
 }
-export function getDoor() { // the door above the code asking. tosses rather than returning false when nothing above opened one, because no code that asks for a door may run without one: a ledger write with no request behind it is a bug to fix in code, not a row with blanks
+export function getDoor() { // The door above the code asking. Tosses rather than returning false when nothing above opened one, because no code that asks for a door may run without one: a ledger write with no request behind it is a bug to fix in code, not a row with blanks.
 	let door = _doorAsyncLocalStorage ? _doorAsyncLocalStorage.getStore() : undefined // undefined until the first door has run on this isolate, and outside any run after that: a script, the page, a test without the grid door, a hosted module without doorWorkerLite
 	if (!door) toss('no door', {door})
 	return door
 }
 
-function _doorWorkerHeaders({workerEvent}) { // the start of a door any worker request has from its headers alone: the event, the origin, the ip, the geography, and the browser; doorWorkerOpen and doorWorkerLiteOpen both begin here
+function _doorWorkerHeaders({workerEvent}) { // The start of a door any worker request has from its headers alone: the event, the origin, the ip, the geography, and the browser; doorWorkerOpen and doorWorkerLiteOpen both begin here.
 	let door = {}
 	door.workerEvent = workerEvent // save everything they gave us about the request
 	door.headers = getWorkerHeaders(workerEvent)
-	door.origin = headerOrigin({headers: door.headers}) // put together the origin url like "https://cold3.cc" or "http://localhost:3000"
-	door.ip = toStringOrBlank(headerGetOne(door.headers, 'cf-connecting-ip')) // the address cloudflare saw, or blank without cloudflare, like local development
-	door.geography = headerGeography({headers: door.headers}) // and where cloudflare placed it, or {} without cloudflare
+	door.origin = headerOrigin({headers: door.headers}) // put together the origin URL like "https://cold3.cc" or "http://localhost:3000"
+	door.ip = toStringOrBlank(headerGetOne(door.headers, 'cf-connecting-ip')) // the address Cloudflare saw, or blank without Cloudflare, like local development
+	door.geography = headerGeography({headers: door.headers}) // and where Cloudflare placed it, or {} without Cloudflare
 	door.browser = headerBrowser({headers: door.headers}) // the browser's own account of itself, its agent string
 	door.tag = Tag() // this request's own tag, which every ledger row it writes carries in door_tag, so the records of one request gather under one filter
 	return door
@@ -849,12 +849,12 @@ async function doorWorkerOpen({method, workerEvent}) {
 	if (method != requestMethod) toss('method mismatch', {method, requestMethod, door}) // check the method
 	door.method = method // save the method
 	if (method == 'GET') {
-		door.query = getWorkerQuery(workerEvent) // parse the params object from the request url using unjs/ufo
+		door.query = getWorkerQuery(workerEvent) // parse the params object from the request URL using unjs/ufo
 
 		// authenticate worker get request: (0) block entirely!
 		toss('worker get not in use', {door})
 	} else if (method == 'POST') {
-		door.body = await getWorkerBody(workerEvent) // safely decode the body of the http request; await because it may still be arriving!
+		door.body = await getWorkerBody(workerEvent) // safely decode the body of the HTTP request; await because it may still be arriving!
 
 		// authenticate worker post request: (1) https; (2) origin omitted or valid
 		checkForwardedSecure(door.headers)
@@ -863,7 +863,7 @@ async function doorWorkerOpen({method, workerEvent}) {
 	return door
 }
 async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
-	let sources = [] // unlike the cloudflare code above, the lambda event and context objects do not contain environment variables
+	let sources = [] // Unlike the Cloudflare code above, the lambda event and context objects do not contain environment variables.
 	if (defined(typeof process) && process.env) {
 		sources.push({note: 'l10', environment: process.env})
 	} // seeing l10 both local and cloud; must be built into server bundle because there is no dashboard source
@@ -871,16 +871,16 @@ async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
 
 	let door = {} // our object that bundles together everything about this incoming request
 	door.from = from
-	door.tag = Tag() // a tag of our own, which the worker's overwrites below when a worker sent us; a page reaching us directly starts its own request here
+	door.tag = Tag() // A tag of our own, which the worker's overwrites below when a worker sent us; a page reaching us directly starts its own request here.
 
-	door.lambdaEvent = lambdaEvent // save everything amazon is telling us about it
+	door.lambdaEvent = lambdaEvent // save everything Amazon is telling us about it
 	door.lambdaContext = lambdaContext
 	door.headers = lambdaEvent.headers
 	door.origin = headerOrigin({headers: door.headers}) // the function url's host and forwarded protocol, assembled the way the worker door assembles its origin
 	door.ip = toStringOrBlank(
 		isCloud() ? lambdaEvent.requestContext?.http?.sourceIp : lambdaEvent.requestContext?.identity?.sourceIp,
-	) // the address that reached the function url, from payload format 2.0 in the cloud and the older api gateway format serverless-offline sends locally
-	door.geography = {} // no cloudflare stands in front of a lambda, so where the ip is stays unknown, and {} means exactly that
+	) // the address that reached the function URL, from payload format 2.0 in the cloud and the older API Gateway format serverless-offline sends locally
+	door.geography = {} // No Cloudflare stands in front of a lambda, so where the IP is stays unknown, and {} means exactly that.
 	door.browser = headerBrowser({headers: door.headers}) // the agent string of whoever called: a browser, or the worker's fetch
 	// ^ the four cells a ledger row reads from the door, the same four the worker doors carry
 
@@ -893,7 +893,7 @@ async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
 		// authenticate lambda get request: (0) block entirely!
 		toss('lambda get not in use', {door}) // when you do uploads, you'll probably need to add requests for signed URLs to upload to S3 here, ttd november2025
 	} else if (method == 'POST') {
-		door.bodyText = lambdaEvent.body // with amazon, we get here after the body has arrived, and we have to parse it
+		door.bodyText = lambdaEvent.body // With Amazon, we get here after the body has arrived, and we have to parse it.
 		door.body = makeObject(door.bodyText)
 
 		// authenticate lambda post request: (1) https; (2) origin correct for worker or page
@@ -904,13 +904,13 @@ async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
 	return door
 }
 async function doorWorkerLiteOpen({workerEvent}) {
-	let sources = [] // the same nuxt worker as doorWorkerOpen, so the same places its environment variables may be, under this door's own codes, so a log says which door decrypted, and so the two can differ the day a hosted module's entry point finds keys somewhere else
+	let sources = [] // the same Nuxt worker as doorWorkerOpen, so the same places its environment variables may be, under this door's own codes, so a log says which door decrypted, and so the two can differ the day a hosted module's entry point finds keys somewhere else
 	if (defined(typeof process) && process.env) {
 		sources.push({note: 'e10', environment: process.env})
 	} // env built into the worker bundle at deploy
 	if (workerEvent.context?.cloudflare?.env) {
 		sources.push({note: 'e20', environment: workerEvent.context.cloudflare.env})
-	} // the cloudflare runtime env nitro hangs on the request event
+	} // the Cloudflare runtime env Nitro hangs on the request event
 	await decryptKeys('lite', sources)
 
 	let door = _doorWorkerHeaders({workerEvent}) // make door object to bundle everything together about this request we're doing, starting with what the headers say
@@ -920,7 +920,7 @@ async function doorWorkerLiteOpen({workerEvent}) {
 		// authenticate lite get request: (1) https
 		checkForwardedSecure(door.headers)
 	} else if (door.method == 'POST') { // the form that starts the flow; the body stays unread, the module parses it itself
-		// authenticate lite post request: (1) https; (2) origin omitted or valid, the same-origin check we rely on in place of the module's csrf check, which the handler skips
+		// authenticate lite post request: (1) https; (2) origin omitted or valid, the same-origin check we rely on in place of the module's CSRF check, which the handler skips
 		checkForwardedSecure(door.headers)
 		checkOriginOmittedOrValid(door.headers)
 	} else toss('method not supported', {door})
@@ -928,10 +928,10 @@ async function doorWorkerLiteOpen({workerEvent}) {
 }
 
 async function doorWorkerCheck({door, actions, useTurnstile}) {
-	// make sure the action the page wants is in the api endpoint code's hardcoded list of actions it expects
+	// make sure the action the page wants is in the API endpoint code's hardcoded list of actions it expects
 	checkActions({action: door.body?.action, actions})
 
-	// if the api endpoint code requires cloudflare turnstile, make sure the page sent a valid token
+	// if the API endpoint code requires Cloudflare Turnstile, make sure the page sent a valid token
 	if (useTurnstile || door?.body?.action?.includes('Turnstile')) {
 		await checkTurnstileToken(door.body.turnstileToken, door.ip)
 	} else if (door?.body?.turnstileToken) { // notice the coding mistake of a page sending a token the server does not require!
@@ -939,15 +939,15 @@ async function doorWorkerCheck({door, actions, useTurnstile}) {
 	}
 }
 async function doorLambdaCheck({door, actions}) {
-	// make sure the action the page wants is in the api endpoint code's hardcoded list of actions it expects
+	// make sure the action the page wants is in the API endpoint code's hardcoded list of actions it expects
 	checkActions({action: door.body?.action, actions})
 
 	// if this is a lambda for workers, make sure they include the standard envelope that proves they're our servers not attackers
-	if (door.from == 'Worker.') { // this lambda endpoint is configured to be called by trusted code in a worker
-		// the worker must prove it's one of our servers, not some random outsider, by including a valid envelope, which can only be sealed with a server secret
+	if (door.from == 'Worker.') { // This lambda endpoint is configured to be called by trusted code in a worker.
+		// The worker must prove it's one of our servers, not some random outsider, by including a valid envelope, which can only be sealed with a server secret.
 		door.letter = await openEnvelope('Network23.', door?.body?.envelope) // throws on missing, wrong action, or expired
-	} else if (door.from == 'Page.') { // this lambda endpoint is configured to be called by potentially compromised javascript on a page
-		// no standard envelope; each endpoint fashions its own authentication
+	} else if (door.from == 'Page.') { // This lambda endpoint is configured to be called by potentially compromised JavaScript on a page.
+		// No standard envelope; each endpoint fashions its own authentication.
 	}
 }
 
@@ -956,11 +956,11 @@ async function doorWorkerShut({door, response, error}) {
 	door.error = error
 
 	let r
-	if (error) { // processing this request caused an error
+	if (error) { // Processing this request caused an error.
 		logAlert('door worker shut', {body: door.body, response, error}) // tell staff about it
 		r = null // return no response
 	} else if (door.method == 'POST') {
-		r = makePlain(response) // nuxt will stringify and add status code and headers, make plain to see into errors and not throw if there's a method or a circular reference!
+		r = makePlain(response) // Nuxt will stringify and add status code and headers, make plain to see into errors and not throw if there's a method or a circular reference!
 	}
 	await awaitDoorPromises()
 	return r
@@ -975,8 +975,8 @@ async function doorLambdaShut({door, response, error}) {
 		r = null
 	} else {
 		let headers = {'Content-Type': 'application/json'}
-		if (door.from == 'Page.') handleLambdaCorsResponse(headers) // missing or mismatched access control allow origin will cause the (trustworthy) browser to swallow the response rather than giving it to the (suspect) script on the page
-		r = {statusCode: 200, headers, body: makeText(response)} // by comparison, amazon wants it raw
+		if (door.from == 'Page.') handleLambdaCorsResponse(headers) // Missing or mismatched access control allow origin will cause the (trustworthy) browser to swallow the response rather than giving it to the (suspect) script on the page.
+		r = {statusCode: 200, headers, body: makeText(response)} // By comparison, Amazon wants it raw.
 	}
 	await awaitDoorPromises()
 	return r
@@ -986,11 +986,11 @@ async function doorWorkerLiteShut({door, response, error}) {
 	door.error = error
 
 	let r
-	if (error) { // our own code or the module threw: a database write below, a key that didn't decrypt, the module crashing; ours or our infra, not the provider
+	if (error) { // Our own code or the module threw: a database write below, a key that didn't decrypt, the module crashing; ours or our infra, not the provider.
 		logAlert('door lite shut', {method: door.method, response, error}) // tell staff about it; only cells that are plainly absent when the open itself threw and the door is still empty
 		r = new Response(null, { // a web Response, the shape the module's own answers take, so h3 sends it the same way
-			status: 303, // the redirect built for after a POST: the browser always follows it with a GET and never resends the body, where a 302 leaves the method to the browser and a 307 keeps the POST on purpose
-			headers: {location: '/error3'}, // the browser is mid-navigation and can only follow a redirect, so send it to the landing page that shows error.vue; the error is in the log above, not in the url
+			status: 303, // The redirect built for after a POST: the browser always follows it with a GET and never resends the body, where a 302 leaves the method to the browser and a 307 keeps the POST on purpose.
+			headers: {location: '/error3'}, // The browser is mid-navigation and can only follow a redirect, so send it to the landing page that shows error.vue; the error is in the log above, not in the URL.
 		})
 	} else {
 		r = response // the module's own response, passed through untouched
@@ -1022,13 +1022,13 @@ Notes: (i) The Network 23 Application Programming Interface is exclusively for s
 (ii) the worker and lambda have shared a secret securely stored in both server environments
 (iii) valid only would allow page access, but we must also allow omitted for SSR to work
 (iv) all site APIs are POST; we block GET entirely
-(v) similarly, there are no GET lambdas; note that this whole grid is for api.net23.cc; vhs.net23.cc is the cloudfront function which does its own checks of the method and origin and referer headers
+(v) similarly, there are no GET lambdas; note that this whole grid is for api.net23.cc; vhs.net23.cc is the CloudFront function which does its own checks of the method and origin and referer headers
 */
 export function checkForwardedSecure(headers) {
 	if (isLocal()) return // skip these checks during local development
 	let n = headerCount(headers, 'X-Forwarded-Proto')
 	if (n == 0) {
-		// seeing CloudNuxtServer with headers just {accept, content-type, and host: "localhost"} when $fetch calls an api endpoint to render on the server during universal rendering, so making X-Forwarded-Proto required doesn't work
+		// seeing CloudNuxtServer with headers just {accept, content-type, and host: "localhost"} when $fetch calls an API endpoint to render on the server during universal rendering, so making X-Forwarded-Proto required doesn't work
 	} else if (n == 1) {
 		let v = headerGet(headers, 'X-Forwarded-Proto')
 		if (v != 'https') toss('x forwarded proto header not https', {n, v, headers})
@@ -1042,12 +1042,12 @@ function getWorkerHeaders(workerEvent) {
 } // but this is just a property dereference
 function getWorkerMethod(workerEvent) {
 	return workerEvent.req.method
-} // abstracted these to refactor here when nitro migrates to h3 v2
+} // abstracted these to refactor here when Nitro migrates to h3 v2
 function getLambdaMethod(lambdaEvent) {
 	return (isCloud() ?
-		lambdaEvent.requestContext?.http?.method // deployed to cloud, lambda function urls use payload format version 2.0
+		lambdaEvent.requestContext?.http?.method // deployed to cloud, lambda function URLs use payload format version 2.0
 		 :
-		lambdaEvent.httpMethod) // running locally, object arrives in older api gateway format
+		lambdaEvent.httpMethod) // running locally, object arrives in older API Gateway format
 }
 async function getWorkerBody(workerEvent) {
 	return await h3v1_readBody(workerEvent)
@@ -1056,7 +1056,7 @@ export function checkOriginOmittedOrValid(headers) {
 	let n = headerCount(headers, 'Origin')
 	if (n == 0) { // omitted is fine
 	} else if (n == 1) checkOriginValid(headers) // if exactly one origin header is present, then make sure it's valid
-	else toss('headers malformed with multiple origin', {headers}) // headers malformed this way would be very unusual
+	else toss('headers malformed with multiple origin', {headers}) // Headers malformed this way would be very unusual.
 }
 export function checkOriginOmitted(headers) {
 	if (headerCount(headers, 'Origin')) toss('origin must not be present', {headers})
@@ -1076,7 +1076,7 @@ export function headerCount(headers, name) {
 	let n = 0
 	Object.keys(headers).forEach(header => {
 		if (sameIgnoringCase(header, name)) n++
-	}) // Cloudflare lowercases header names, while Amazon leaves them in Title-Case like the HTTP standard. JavaScript object property names are case sensitive, so a collision like {name: "value1", Name: "value2"} is possible. so here, we deal with all that ;)
+	}) // Cloudflare lowercases header names, while Amazon leaves them in Title-Case like the HTTP standard. JavaScript object property names are case sensitive, so a collision like {name: "value1", Name: "value2"} is possible. So here, we deal with all that ;)
 	return n
 }
 export function headerGet(headers, name) {
@@ -1102,12 +1102,12 @@ function headerOrigin({headers}) {
 		'://' +
 		toStringOrBlank(headerGetOne(headers, 'host'))
 	)
-	// just in cloudflare, we need the origin like "http://localhost:3000" or "https://cold3.cc"
-	// from chat and observation, we assemble it from two headers
+	// Just in Cloudflare, we need the origin like "http://localhost:3000" or "https://cold3.cc"
+	// From chat and observation, we assemble it from two headers.
 	// workerEvent.req.url should be useful, but it's just the route, like "/api/something", which is the part we don't need!
-	// the lambda door assembles its origin from the same two headers, which a function url sets the same way
+	// The lambda door assembles its origin from the same two headers, which a function URL sets the same way.
 }
-export function headerGeography({headers}) { // where cloudflare placed the request's ip, from the headers it adds: country always, and city, region, and postal when it knows them; a key cloudflare didn't send stays absent, and without cloudflare the object is {}
+export function headerGeography({headers}) { // where Cloudflare placed the request's IP, from the headers it adds: country always, and city, region, and postal when it knows them; a key Cloudflare didn't send stays absent, and without Cloudflare the object is {}
 	let geography = {}
 	let country = headerGetOne(headers, 'cf-ipcountry')
 	if (country) geography.country = country
@@ -1129,23 +1129,23 @@ export function headerBrowser({headers}) { // the browser's account of itself fr
 /*
 CORS
 
-our page at cold3.cc calls our lambdas at on.aws; not the same domain!
-browsers block scripts from reading cross-origin responses
-script still calls us, we still reply, but the (trustworthy) browser swallows the response
-rather than giving it to (potentially malicious) javascript on a page from some random domain
+Our page at cold3.cc calls our lambdas at on.aws; not the same domain!
+Browsers block scripts from reading cross-origin responses.
+Script still calls us, we still reply, but the (trustworthy) browser swallows the response
+rather than giving it to (potentially malicious) JavaScript on a page from some random domain.
 
-two enforcers here:
+Two enforcers here:
 (1) we check incoming Origin header, returning 403 if unknown
 (2) browser checks our Access-Control-Allow-Origin response header,
 swallowing our response rather than giving it to script on a page from a domain that's not ours
 
-this protects a user with a trustworthy browser which has navigated onto a malicious site at an unknown domain
-the attacker themselves can spoof Origin with curl or their own modified browser
+This protects a user with a trustworthy browser which has navigated onto a malicious site at an unknown domain.
+The attacker themselves can spoof Origin with curl or their own modified browser
 but cannot prevent a target victim's trustworthy browser from setting Origin to us honestly,
-and correctly not delivering a response from us to script on a foreign domain
+and correctly not delivering a response from us to script on a foreign domain.
 */
-function handleLambdaCorsPreflight(headers) { // browsers send OPTIONS before POST to ask if that's going to work; this is the CORS preflight
-	if (isOriginValid(headers)) { // the origin domain the browser wrote into the headers to us is ok
+function handleLambdaCorsPreflight(headers) { // Browsers send OPTIONS before POST to ask if that's going to work; this is the CORS preflight.
+	if (isOriginValid(headers)) { // The origin domain the browser wrote into the headers to us is ok.
 		return {
 			statusCode: 204, // preflight success
 			headers: {
@@ -1161,7 +1161,7 @@ function handleLambdaCorsPreflight(headers) { // browsers send OPTIONS before PO
 	}
 }
 function handleLambdaCorsResponse(headers) {
-	headers['Access-Control-Allow-Origin'] = originApex() // every response needs this header, not just the preflight
+	headers['Access-Control-Allow-Origin'] = originApex() // Every response needs this header, not just the preflight.
 }
 
 //      _                                              _
@@ -1183,7 +1183,7 @@ Know the weaknesses before leaning on this. Cloudflare gives every request a fre
 
 The direction is away from all of it. Every write to the database already awaits, deliberately, and an awaited round trip to Supabase costs about a hundred milliseconds. We would rather pay that on the paths that mutate than trust an environment we don't control to finish what we started, and when the logging apparatus comes down this section goes with it. The trade we are choosing, and it is worth saying plainly rather than discovering later: a hundred milliseconds here and there, in exchange for simplicity and for knowing that what we wrote actually landed.
 */
-const durationWait = 4 * Time.second // only wait 4 seconds for parallel promises to finish before returning the web response, which can cause cloudflare and amazon to tear down the execution environment
+const durationWait = 4 * Time.second // only wait 4 seconds for parallel promises to finish before returning the web response, which can cause Cloudflare and Amazon to tear down the execution environment
 let _doorPromises = []
 export function keepPromise(p) { // instead of awaiting p, add it here to keep going in parallel, and keep the promise of waiting for it at the end
 	_doorPromises.push(
@@ -1195,10 +1195,10 @@ export function keepPromise(p) { // instead of awaiting p, add it here to keep g
 // v ttd october2024 remove export when count2 is using door properly
 export async function awaitDoorPromises(door) { // takes door just to log it
 	let results = []
-	if (_doorPromises.length) { // we've got some promises to wait for
+	if (_doorPromises.length) { // We've got some promises to wait for.
 		let note1 = _doorPromises.length
 
-		// all the added door promises have been running in parallel, combine them now to wait for them all to finish
+		// All the added door promises have been running in parallel, combine them now to wait for them all to finish.
 		let all = Promise.all(_doorPromises)
 		_doorPromises = [] // move the promises from the array to all
 
@@ -1232,7 +1232,7 @@ export async function awaitDoorPromises(door) { // takes door just to log it
 noop(async () => { // a demonstration of waiting for door promises, success and fail, fast and slow
 	// change between 1 and 10 seconds, and with and without failing door promises, to see different behaviors working
 	const durationSlow = 1 * Time.second
-	const addFailures = true // for instance, 10 seconds and false failures shows the time limit working
+	const addFailures = true // For instance, 10 seconds and false failures shows the time limit working.
 
 	const durationFast = 200
 	function bad(s) {
@@ -1261,7 +1261,7 @@ noop(async () => { // a demonstration of waiting for door promises, success and 
 			/*
 		you want to call bad to have it throw
 		this works fine in p4 above
-		but here, something about set timeout, javascript, or your stack catches it too early
+		but here, something about set timeout, JavaScript, or your stack catches it too early
 		super weird but moving on
 		*/
 		}, durationFast)
@@ -1272,7 +1272,7 @@ noop(async () => { // a demonstration of waiting for door promises, success and 
 		}, durationSlow)
 	})
 
-	// they're all already started and running in parallel; add them to the door promises array
+	// They're all already started and running in parallel; add them to the door promises array.
 	keepPromise(p1) // successes
 	if (addFailures) keepPromise(p2)
 	keepPromise(p3)
@@ -1281,9 +1281,9 @@ noop(async () => { // a demonstration of waiting for door promises, success and 
 	if (addFailures) keepPromise(p6)
 	keepPromise(p7)
 
-	// returning the web response can cause amazon and cloudflare to tear down the execution environment immediately!
-	// so, before we return from the request handler, we await all the promises we added
-	// but in case there's a really slow one, we also give up after 4 seconds
+	// Returning the web response can cause Amazon and Cloudflare to tear down the execution environment immediately!
+	// So, before we return from the request handler, we await all the promises we added
+	// but in case there's a really slow one, we also give up after 4 seconds.
 	log('start time')
 	let results = await awaitDoorPromises() // returns when all are done, or the timeout happened first
 	log(look(results))
@@ -1306,7 +1306,7 @@ noop(() => { // first, a demonstration of a promise race
 		}, 3 * Time.second)
 	})
 
-	log("and, they're off!") // logs below won't show up in icarus; look at console in the browser
+	log("and, they're off!") // Logs below won't show up in icarus; look at console in the browser.
 	Promise.race([p1, p2]).then(result => {
 		log('1 versus 2 race result:', look(result)) // hits here, quick success, after 1 (not 2) seconds
 	}).catch(error => {
@@ -1327,7 +1327,7 @@ noop(() => { // first, a demonstration of a promise race
 //
 
 /*
-The brownie is a secure place for the user at a browser to keep state from the server--a sealed letter parked in localStorage that survives refreshes and spa lifetimes, opaque to the page, which can neither read nor forge it. It is not authentication and not a JWT: the browserTag cookie identifies the browser, the Browser credential row links it to a signed-in user, and the brownie holds only what's ephemeral--the provisional records of in-flight flows, like a totp secret between the qr scan and the first code, the codes of live otp challenges, or someday sudo permission, each note labeled to die in about twenty minutes. It's the sealed-session lineage (Rails CookieStore, h3's own useSession) rather than a session store on KV or Redis, because ephemeral state deserves neither a second database nor Supabase's durability--with three reasoned deviations: localStorage instead of a cookie (the ciphertext rode every request's headers for nothing, and 4KB caps growth), explicit body carriage the server reads on purpose, and per-note owners, which neither lineage has.
+The brownie is a secure place for the user at a browser to keep state from the server--a sealed letter parked in localStorage that survives refreshes and spa lifetimes, opaque to the page, which can neither read nor forge it. It is not authentication and not a JWT: the browserTag cookie identifies the browser, the Browser credential row links it to a signed-in user, and the brownie holds only what's ephemeral--the provisional records of in-flight flows, like a TOTP secret between the QR scan and the first code, the codes of live otp challenges, or someday sudo permission, each note labeled to die in about twenty minutes. It's the sealed-session lineage (Rails CookieStore, h3's own useSession) rather than a session store on KV or Redis, because ephemeral state deserves neither a second database nor Supabase's durability--with three reasoned deviations: localStorage instead of a cookie (the ciphertext rode every request's headers for nothing, and 4KB caps growth), explicit body carriage the server reads on purpose, and per-note owners, which neither lineage has.
 
 The letter carries browserHash and notes, and each note names its own type, expiration, and owner. That one shape does most of the work: housemates sharing a browser profile share the letter, notes mixed, and each flow touches only notes whose userTag matches the user it resolved--so Alice finishing her enrollment reseals a letter still carrying the note Bob needs, a note can be owned by nobody yet for sign-up flows before a tag exists, and nothing in devtools reveals who is mid-flow, since owners live only inside the ciphertext.
 
@@ -1338,13 +1338,13 @@ The door never tosses over a brownie. A poisoned entry would otherwise blow up e
 To move a new flow in: the door hands request code the open letter as door.brownie--set your note with a type, an expiration, and an owner through the brownie vocabulary below, and the door seals whatever the letter holds on the way out. That's the whole contract.
 */
 
-function brownieRead() { // the sealed ciphertext this browser is holding, or blank for nothing--text or blank; tabs share the entry and read fresh at each use; private to level2, with fetchWorker and brownieHeld its only callers
+function brownieRead() { // The sealed ciphertext this browser is holding, or blank for nothing--text or blank; tabs share the entry and read fresh at each use; private to level2, with fetchWorker and brownieHeld its only callers.
 	try {
-		if (!defined(typeof localStorage)) return '' // no localStorage off the page; a plain platform check rather than a nuxt build flag, because icarus stays framework-agnostic
+		if (!defined(typeof localStorage)) return '' // no localStorage off the page; a plain platform check rather than a Nuxt build flag, because icarus stays framework-agnostic
 		return localStorage.getItem('brownie') || ''
 	} catch (e) {
 		return ''
-	} // a browser set to block site data throws on any localStorage touch, even the typeof probe above--a legitimate try/catch at the platform boundary, degrading those browsers to holding nothing, so flows there don't survive a refresh
+	} // A browser set to block site data throws on any localStorage touch, even the typeof probe above--a legitimate try/catch at the platform boundary, degrading those browsers to holding nothing, so flows there don't survive a refresh.
 }
 export function brownieHeld() { // true when this browser is holding a brownie--presence only, never contents; lets the credential store skip its recovery follow-up when there's nothing to recover, which is almost always
 	return !!brownieRead()
@@ -1356,45 +1356,45 @@ function brownieApply({action, envelope}) { // execute a response's command; pri
 		checkText(envelope)
 		try {
 			if (defined(typeof localStorage)) localStorage.setItem('brownie', envelope)
-		} catch (e) {} // no localStorage off the page; on it, blocked site data throws on any touch and a full quota throws on set--drop the command, and flows at this browser don't survive refresh
+		} catch (e) {} // No localStorage off the page; on it, blocked site data throws on any touch and a full quota throws on set--drop the command, and flows at this browser don't survive refresh.
 	} else if (action == 'BrownieDelete.') { // nothing in flight anymore
 		try {
 			if (defined(typeof localStorage)) localStorage.removeItem('brownie')
 		} catch (e) {} // the same platform boundary as the set above
-	} else toss('action', {action}) // our own server speaks this protocol, so an unrecognized command is our own bug
+	} else toss('action', {action}) // Our own server speaks this protocol, so an unrecognized command is our own bug.
 }
 
 export async function openBrownie({envelope, browserHash}) { // open an arriving brownie envelope into its letter of notes, or false when none arrived--the pair to sealBrownie below
-	if (!envelope) return false // no brownie sent, the common case; no letter, and the response will say nothing
+	if (!envelope) return false // No brownie sent, the common case; no letter, and the response will say nothing.
 	let letter
 	try {
-		letter = await openEnvelope('Brownie.', envelope, {skipExpirationCheck: true}) // decrypting proves the letter is authentic, stayed secret, and wasn't tampered with; the note expirations checked below are what govern the contents
+		letter = await openEnvelope('Brownie.', envelope, {skipExpirationCheck: true}) // Decrypting proves the letter is authentic, stayed secret, and wasn't tampered with; the note expirations checked below are what govern the contents.
 	} catch (e) {
 		letter = {}
 	} // an envelope that won't open--corruption, tampering, or sealed by an older shape of our own protocol; arrive empty, which the response turns into BrownieDelete., cleaning this browser up in one request
 	if (!(isText(letter.browserHash) && sameText(letter.browserHash, browserHash))) letter.notes = [] // wipe the notes unless the sealed browserHash matches the request's; isText guards sameText, which tosses over a blank
 	letter.notes = Array.isArray(letter.notes) ?
 		letter.notes.filter(n => isInt1(n?.expiration) && Now() <= n.expiration) :
-		[] // every note must carry its own expiration, a positive integer epoch still in the future; expired and malformed notes are discarded here, so request code only ever sees live ones
+		[] // Every note must carry its own expiration, a positive integer epoch still in the future; expired and malformed notes are discarded here, so request code only ever sees live ones.
 	return letter
 }
 export async function sealBrownie({letter, browserHash, arrived}) { // seal a request's brownie letter back up, returning the command that tells the page what to keep: BrownieSet. with the replacement envelope, BrownieDelete. when the notes are gone, or undefined for no command--undefined rather than false, because assigning it to response.brownie leaves the serialized response without the field at all, which is the protocol's silence
-	if (!letter) return // no brownie arrived and no request code created one; the response will say nothing, and the page will leave its storage alone
-	if (letter.notes.length == 0) return {action: 'BrownieDelete.'} // nothing in flight; the page clears what it holds. An explicit command, never inferred from silence--and decided before the unchanged check below, so a letter that arrived empty, like junk that wouldn't open, still gets cleaned up
-	if (arrived && makeText(letter.notes) == arrived) return // request code carried the letter and left it exactly as it arrived, so the response says nothing--most requests during a flow are unrelated to it, and a stale replacement from one of them, landing late, would clobber state the page stored after this request departed
+	if (!letter) return // No brownie arrived and no request code created one; the response will say nothing, and the page will leave its storage alone.
+	if (letter.notes.length == 0) return {action: 'BrownieDelete.'} // Nothing in flight; the page clears what it holds. An explicit command, never inferred from silence--and decided before the unchanged check below, so a letter that arrived empty, like junk that wouldn't open, still gets cleaned up.
+	if (arrived && makeText(letter.notes) == arrived) return // Request code carried the letter and left it exactly as it arrived, so the response says nothing--most requests during a flow are unrelated to it, and a stale replacement from one of them, landing late, would clobber state the page stored after this request departed.
 	letter.browserHash = browserHash // stamp the browser binding fresh from the request's cookie, for openBrownie's comparison next time
 	let expiration = Math.max(...letter.notes.map(n => n.expiration)) // sealEnvelope wants a duration, so give it the letter's true horizon, the latest note; enforcement stays per note at open
 	let envelope = await sealEnvelope('Brownie.', expiration - Now(), letter)
 	return {action: 'BrownieSet.', envelope}
 }
 
-// request code's vocabulary for the letter: find, drop, set, and add notes, always scoped by owner, so one user's flow can never touch a housemate's note
-function brownieCheck(note) { // the tripwires every note write trips, so a malformed note fails on the line that made it, not at the distant seal: a note names its type, a positive integer expiration, and its owner--requiring an owner means ownerless sign-up notes arrive as a deliberate relaxation later, not an accident now
+// Request code's vocabulary for the letter: find, drop, set, and add notes, always scoped by owner, so one user's flow can never touch a housemate's note.
+function brownieCheck(note) { // The tripwires every note write trips, so a malformed note fails on the line that made it, not at the distant seal: a note names its type, a positive integer expiration, and its owner--requiring an owner means ownerless sign-up notes arrive as a deliberate relaxation later, not an accident now.
 	checkAction(note.type)
 	checkInt1(note.expiration)
 	checkTag(note.userTag)
 }
-export function brownieGet(letter, type, userTag) { // the note of this type owned by this user, or undefined--for singleton types like totp enrollment
+export function brownieGet(letter, type, userTag) { // the note of this type owned by this user, or undefined--for singleton types like TOTP enrollment
 	checkAction(type)
 	checkTag(userTag)
 	return letter.notes.find(n => n.type == type && n.userTag == userTag)
@@ -1433,16 +1433,16 @@ export function brownieAdd(letter, note) { // add this note alongside this user'
 /*
 very brief notes about logging:
 
-do use console log and console error, they go to local terminal, amazon cloudwatch, and maybe later cloudflare, too
+Do use console log and console error, they go to local terminal, Amazon CloudWatch, and maybe later Cloudflare, too.
 
 log sinks include:
 -icarus textarea
 -node write file
 -browser inspector
 -bash command line
--amazon dashboard
--cloudflare dashboard
--datadog
+-Amazon dashboard
+-Cloudflare dashboard
+-Datadog
 
 types of logs include:
 -temporary for development, DEBUG, dog()
@@ -1459,17 +1459,17 @@ parts of a complete log:
 -longer message, composed message that describes easily
 -human readable watch, like from look()
 -machine complete watch, like from makeText()'s wrapped stringify
--size of all that before you send it to datadog, so you know if this is going to impact your bill
+-size of all that before you send it to Datadog, so you know if this is going to impact your bill
 
-log exceptions at the top of the call stack, not at the bottom
-so, not in toss(), but rather around door
+Log exceptions at the top of the call stack, not at the bottom
+so, not in toss(), but rather around door.
 
 general checks
 []everywhere you call console log and console error directly, shouldn't they go through this system?
 general questions
-[]what do you do with a caught exception after logging to datadog has failed?
+[]what do you do with a caught exception after logging to Datadog has failed?
 future expeditions
-[]errors on the page, how do they get to datadog? through a fetch to api, i guess, but then they're not trusted? what's the right nuxt way to deal with these?
+[]errors on the page, how do they get to Datadog? through a fetch to API, i guess, but then they're not trusted? what's the right Nuxt way to deal with these?
 */
 
 /*
@@ -1497,37 +1497,37 @@ i want to use datadog for a variety of purposes. for instance, here are four:
 .................................................................
 log is our wrapper on console.log, which adds the time and works with icarus
 use with look() to see into objects with types, values, and structure
-when you're done with code, log calls should already be removed
+When you're done with code, log calls should already be removed.
 .................................................................
 ... dog('note', s1, o2) ........................... [DEBUG] .....
 .................................................................
-dog is like log, but it goes to datadog, too
-also just for development, this is if you want to see what code is doing that's deployed
-in datadog, dog logs are tagged debug
+dog is like log, but it goes to Datadog, too
+Also just for development, this is if you want to see what code is doing that's deployed.
+In Datadog, dog logs are tagged debug.
 .................................................................
 ... logAudit('title', {w1, w2}) ................... [AUDIT] .....
 .................................................................
-we want to keep an audit trail of every use of every third-party api
-for instance, did we try to send this email? charge this credit card? how did the api respond?
-audit logs get saved in datadog both from local and cloud deployed code, because the use of the api was real
+We want to keep an audit trail of every use of every third-party API.
+For instance, did we try to send this email? Charge this credit card? How did the API respond?
+Audit logs get saved in Datadog both from local and cloud deployed code, because the use of the API was real.
 .................................................................
 ... logAlert('title', {e, w1, w2}) ................ [ALERT] .....
 .................................................................
-in every entrypoint where your code starts running, have a try block that catches and sends to alert
-this means that a mistake you didn't intend, a truly exceptional circumstance, has otherwise gone uncaught
-in deployed cloud code only, alert logs to to datadog; from there they should wake up the fellow on pager duty!
+In every entrypoint where your code starts running, have a try block that catches and sends to alert.
+This means that a mistake you didn't intend, a truly exceptional circumstance, has otherwise gone uncaught.
+In deployed cloud code only, alert logs go to Datadog; from there they should wake up the fellow on pager duty!
 .................................................................
 ... ROBIN .......................................................
 .................................................................
-not here but related is the round robin system of api use
-functions will record duration and success of higher level user tasks, like entering a code in a text message
-robin won't use datadog, but rather two tables in postgres
+Not here but related is the round robin system of API use.
+Functions will record duration and success of higher level user tasks, like entering a code in a text message.
+robin won't use Datadog, but rather two tables in Postgres
 .................................................................
 ... RUM .........................................................
 .................................................................
-so all that's great, but is the real experience of real users on the site fast?
-for that, we'll incorporate real user monitoring, probably datadog's product, which is separate from logs
-the run script on client side pages communicates with their back end, and makes nice charts for us to review
+So all that's great, but is the real experience of real users on the site fast?
+For that, we'll incorporate real user monitoring, probably Datadog's product, which is separate from logs.
+The run script on client side pages communicates with their back end, and makes nice charts for us to review.
 .................................................................
 ... the end .....................................................
 */
@@ -1543,27 +1543,27 @@ export function logAlert(headline, watch) {
 export async function awaitDog(...a) { // await async forms
 	let {s, l} = await prepareLog('debug', 'type:debug', 'DEBUG', '↓', a)
 	console.log(isCloud() ? s : l) // always also log to standard out
-	if (decryptedServerSecrets()) await sendLog(s) // page code can't log to datadog because we don't have secrets
+	if (decryptedServerSecrets()) await sendLog(s) // Page code can't log to Datadog because we don't have secrets.
 }
 export async function awaitLogAudit(headline, watch) {
 	let {s, l} = await prepareLog('info', 'type:audit', 'AUDIT', headline, watch)
 	console.log(isCloud() ? s : l)
-	if (decryptedServerSecrets()) await sendLog(s) // keep an audit trail of every use of third party apis, running both cloud *and* local
+	if (decryptedServerSecrets()) await sendLog(s) // keep an audit trail of every use of third party APIs, running both cloud *and* local
 }
 export async function awaitLogAlert(headline, watch) {
 	let {s, l} = await prepareLog('error', 'type:alert', 'ALERT', headline, watch)
 	console.error(isCloud() ? s : l)
-	if (decryptedServerSecrets() && isCloud()) await sendLog(s) // only log to datadog if from deployed code
+	if (decryptedServerSecrets() && isCloud()) await sendLog(s) // only log to Datadog if from deployed code
 }
 async function prepareLog(status, type, label, headline, watch) {
 	let sticker = stickerParts() // find out what, where, and when we're running, also makes a tag for this sticker check right now
-	let d = { // this is the object we'll log to datadog
-		// datadog required
+	let d = { // This is the object we'll log to Datadog.
+		// Datadog required
 		ddsource: sticker.where, // the source of the log
 		service: sticker.where, // the name of the service that created the log, setting the same but this field is required
 		message: '', // description of what happened; very visible in dashboard; required, we'll fill in below
 
-		// datadog reccomended
+		// Datadog recommended
 		// not sending: hostname: k.where,//hostname where the log came from; not required and additionally redundant
 		status: status, // the severity level of what happened, like "debug", "info", "warn", "error", "critical"
 		tags: [type, 'where:' + sticker.where, 'what:' + sticker.sealedText + sticker.hashText], // set tags to categorize and filter logs, array of "key:value" strings
@@ -1572,7 +1572,7 @@ async function prepareLog(status, type, label, headline, watch) {
 		tag: sticker.tag, // tag this log entry so if you see it two places you know it's the same one, not a second identical one
 		when: sayStamp(sticker.now), // human readable time local to reader, not computer; the tick number is also logged, in sticker.nowTick
 		sticker: sticker, // put the whole sticker in here, which includes the complete code hash, the tags we found to sense what environment this is, and the tick count now as we're preparing the log object
-		watch: {}, // message (datadog required) and watch (our custom property) are the two important ones we fill in below
+		watch: {}, // message (Datadog required) and watch (our custom property) are the two important ones we fill in below
 	}
 
 	// set the watch object, and compose the message
@@ -1586,10 +1586,10 @@ async function prepareLog(status, type, label, headline, watch) {
 
 	// prepare the body
 	let b, s, size, m, l
-	b = [d] // prepare the body b, our fetch will send one log to datadog; we could send two at once like [d1, d2]
+	b = [d] // prepare the body b, our fetch will send one log to Datadog; we could send two at once like [d1, d2]
 	s = makeText(b) // prepare the body, stringified, s; deal with error objects, circular references, and methods
-	s = redactBeforeLogging(s) // mark out secrets; won't change the length, won't mess up the stringified format for datadog's parse
-	size = s.length // byte size of body, this is how datadog bills us
+	s = redactBeforeLogging(s) // mark out secrets; won't change the length, won't mess up the stringified format for Datadog's parse
+	size = s.length // byte size of body, this is how Datadog bills us
 	s = s.replace('‹SIZE›', `‹${size}›`) // insert the length in the first line of the message
 	m = d.message.replace('‹SIZE›', `‹${size}›`)
 	l = m + ' ➜ 🐶' // just for local output while developing, format onto multiple lines and end with an emoji
@@ -1613,7 +1613,7 @@ async function sendLog(s) {
 	} catch (e) {
 		task.error = e
 	}
-	task.duration = Now() - t // the try block protects our code from the unpredictable behavior of this third-party API we're calling with fetch provider
+	task.duration = Now() - t // The try block protects our code from the unpredictable behavior of this third-party API we're calling with fetch provider.
 }
 
 
@@ -1638,10 +1638,10 @@ async function sendLog(s) {
 //
 
 export function useTurnstileHere() {
-	return isCloud() // it's hard to test turnstile locally as it's looking for deployed ips and hostnames
+	return isCloud() // It's hard to test Turnstile locally as it's looking for deployed IPs and hostnames.
 }
 
-// used in app.vue to get the turnstile script on the whole site, just in case we need to use it
+// used in app.vue to get the Turnstile script on the whole site, just in case we need to use it
 export function addTurnstileHeadScript(head) {
 	if (!useTurnstileHere()) return
 	if (!head.script) head.script = []
@@ -1649,17 +1649,17 @@ export function addTurnstileHeadScript(head) {
 		// from https://developers.cloudflare.com/turnstile/get-started/#add-the-turnstile-widget-to-your-site
 		src: 'https://challenges.cloudflare.com/turnstile/v0/api.js',
 		async: true, // tell the browser: you can download this script while you're parsing the HTML,
-		defer: true, // but don't run the script until you've finished fully paring the HTML
+		defer: true, // but don't run the script until you've finished fully parsing the HTML
 	})
-} // cloudflare's official documentation says to load turnstile in a script tag this way; there is no npm module, and cloudflare warns proxying or caching the script will break things. old fashioned, but intentional and correct as of 2025dec
+} // Cloudflare's official documentation says to load Turnstile in a script tag this way; there is no npm module, and Cloudflare warns proxying or caching the script will break things. Old fashioned, but intentional and correct as of 2025dec.
 
-// used by trusted code in a worker for a nuxt api handler, to validate a turnstile token submitted with form data from an untrusted user
+// used by trusted code in a worker for a Nuxt API handler, to validate a Turnstile token submitted with form data from an untrusted user
 export async function checkTurnstileToken(token, ip) {
 	if (!useTurnstileHere()) return
-	check({String: [token, ip]}) // not Text: cloudflare made the token and reported the ip, so their exact form isn't ours to judge
-	if (token.trim() == '' || ip.trim() == '') toss('type', {token, ip}) // refuse only a blank, which cloudflare could never pass
+	check({String: [token, ip]}) // not Text: Cloudflare made the token and reported the IP, so their exact form isn't ours to judge
+	if (token.trim() == '' || ip.trim() == '') toss('type', {token, ip}) // refuse only a blank, which Cloudflare could never pass
 
-	// switch this on and deploy to demonstrate turnstile protection
+	// switch this on and deploy to demonstrate Turnstile protection
 	if (switch_off) token = 'Extra' + token // add some extra stuff at the start of the token to mess it up
 
 	let task = {name: 'check turnstile'}
@@ -1674,7 +1674,7 @@ export async function checkTurnstileToken(token, ip) {
 		task.error = e
 	}
 	if (!task.response?.success || !task.response?.hostname) {
-		logAudit('turnstile', {token, ip, task}) // for third party messaging APIs, we audit success and failure; here just failure
+		logAudit('turnstile', {token, ip, task}) // For third party messaging APIs, we audit success and failure; here just failure.
 		toss('turnstile challenge failed', {token, ip, task})
 	}
 }
@@ -1705,13 +1705,13 @@ export async function checkTurnstileToken(token, ip) {
 
 /*
 robin will do two pretty cool things:
-(1) if an external api breaks, even silently, robin will notice and immediately stop using it
-(2) while several comparable apis are working, robin will know which one lets users complete tasks the fastest
+(1) if an external API breaks, even silently, robin will notice and immediately stop using it
+(2) while several comparable APIs are working, robin will know which one lets users complete tasks the fastest
 and it does this not on simulated use, but rather watching real users' real interactions
 
-the design is simple:
+The design is simple:
 -the table schema is generalized so code can track a new resource and provider just by mentioning it
--p50 and p95 are calculated by postgres directly, so server code doesn't need to do that
+-p50 and p95 are calculated by Postgres directly, so server code doesn't need to do that
 -short term and full history tables allow for both moment to moment awareness, and a full historical record
 
 
@@ -1762,11 +1762,11 @@ export function setTestDatabase(o) {
 }
 
 export async function getDatabase() {
-	if (isInSimulationMode()) { // running in local Node, $ yarn test has entered simulation mode to run grid tests
-		if (!_testDatabase) toss('state') // the setup in grid.test.js registers the test database before any grid test runs
+	if (isInSimulationMode()) { // running in local Node, $ pnpm test has entered simulation mode to run grid tests
+		if (!_testDatabase) toss('state') // The setup in grid.test.js registers the test database before any grid test runs.
 		return _testDatabase
 	} else { // every other environment and runtime, including local development and deployed production
-		if (!_supabase) { // first call in this mode, setup supabase
+		if (!_supabase) { // first call in this mode, setup Supabase
 			_supabase = createClient(Key('supabase real1, url'), Key('supabase real1, secret'))
 		}
 		return {context: 'Real.', database: _supabase}
@@ -1822,9 +1822,9 @@ export async function queryTop({table, title, cell}) {
 	return data[0] // data is an array with one element, or empty if none found
 }
 
-// apply the given cells to a query as equality filters; queryGet, queryUpdate, and queryDelete share this so every helper speaks identical filters
-// a plain-object value holds json path filters on that column, named like every other cell by its own column title: some_json: {city: 'Akron'} filters some_json->>city
-// level2 alone spells the path--callers pass bare property names, PostgREST single-quotes the key when it renders SQL, and supafake in grid renders that same spelling for PGlite
+// Apply the given cells to a query as equality filters; queryGet, queryUpdate, and queryDelete share this so every helper speaks identical filters.
+// A plain-object value holds JSON path filters on that column, named like every other cell by its own column title: some_json: {city: 'Akron'} filters some_json->>city.
+// level2 alone spells the path--callers pass bare property names, PostgREST single-quotes the key when it renders SQL, and supafake in grid renders that same spelling for PGlite.
 function applyQueryCells(query, cells) {
 	for (let [title, cell] of Object.entries(cells)) {
 		if (isPlain(cell)) {
@@ -1846,7 +1846,7 @@ export async function queryGet(table, cells, options) { // cells is like {title1
 		checkInt0(options.since)
 		query = query.gte('row_tick', options.since)
 	} // optionally filter by time
-	let {data, error} = await query.order('row_tick', {ascending: false}) // send it to supabase
+	let {data, error} = await query.order('row_tick', {ascending: false}) // send it to Supabase
 	if (error) toss('supabase', {error})
 	return data
 }
@@ -1884,15 +1884,15 @@ export async function queryAddRows({table, rows}) {
 	if (error) toss('supabase', {error})
 }
 
-// edit the rows where finds, writing every cell in set into each of them; the two are named so a caller can't swap them
-// returns the rows as they stand after the edit, an empty array when nothing matched; a json cell in set replaces the column whole, it never merges
+// Edit the rows where finds, writing every cell in set into each of them; the two are named so a caller can't swap them.
+// Returns the rows as they stand after the edit, an empty array when nothing matched; a JSON cell in set replaces the column whole, it never merges.
 export async function queryUpdate(table, {where, set}) { // where filters the same way queryGet's cells do, json paths included; set is like {title1: 'cell1', title2: 'cell2', ...}
 	checkQueryTitle(table)
-	if (!isPlain(where) || !isPlain(set)) toss('use', {table, where, set}) // a call in the old positional shape fails here, by name, rather than deeper down
+	if (!isPlain(where) || !isPlain(set)) toss('use', {table, where, set}) // A call in the old positional shape fails here, by name, rather than deeper down.
 	checkQueryCells(where)
 	checkQueryRow(set)
-	if (!Object.keys(where).length || !Object.keys(set).length) toss('query', {table, where, set}) // no filter would edit every row in the table, and nothing to set would edit nothing; either is a confused caller
-	for (let title of ['row_tag', 'row_tick']) if (title in set) toss('query', {table, set}) // a row's identity and its clock are never edited
+	if (!Object.keys(where).length || !Object.keys(set).length) toss('query', {table, where, set}) // No filter would edit every row in the table, and nothing to set would edit nothing; either is a confused caller.
+	for (let title of ['row_tag', 'row_tick']) if (title in set) toss('query', {table, set}) // A row's identity and its clock are never edited.
 	const {database} = await getDatabase()
 	let query = applyQueryCells(database.from(table).update(set), where)
 	let {data, error} = await query.select()
@@ -1904,7 +1904,7 @@ export async function queryUpdate(table, {where, set}) { // where filters the sa
 export async function queryDelete(table, cells) { // cells filters the same way queryGet's does, json paths included, so a caller that hid by these cells deletes by the same ones
 	checkQueryTitle(table)
 	checkQueryCells(cells)
-	if (!Object.keys(cells).length) toss('query', {table, cells}) // no filter would empty the table, which no caller means
+	if (!Object.keys(cells).length) toss('query', {table, cells}) // No filter would empty the table, which no caller means.
 	const {database} = await getDatabase()
 	let {error} = await applyQueryCells(database.from(table).delete(), cells)
 	if (error) toss('supabase', {error})
@@ -1934,14 +1934,14 @@ export async function queryCountSince({table, title, cell, since}) {
 	return count
 }
 
-// add the row unless a unique index on the table already holds one that matches it, like ledger7 holding one Hit. per browser per hour
-// PostgREST's on_conflict takes a column list and no predicate, so nothing postgrest-js offers can name a partial unique index; a plain insert that lets the index raise 23505 is the one mechanism that reaches it from this stack, and it's one round trip with no race, because the index decides inside the same statement
+// Add the row unless a unique index on the table already holds one that matches it, like ledger7 holding one Hit. per browser per hour.
+// PostgREST's on_conflict takes a column list and no predicate, so nothing postgrest-js offers can name a partial unique index; a plain insert that lets the index raise 23505 is the one mechanism that reaches it from this stack, and it's one round trip with no race, because the index decides inside the same statement.
 export async function queryAddRowIfHashUnique({table, row}) {
 	checkQueryTitle(table)
 	checkQueryFillRows([row])
 	const {database} = await getDatabase()
 	let {error} = await database.from(table).insert(row)
-	if (error && error.code != '23505') toss('supabase', {error}) // 23505 is the index refusing a duplicate, the quiet answer this helper exists for; anything else is a real failure
+	if (error && error.code != '23505') toss('supabase', {error}) // 23505 is the index refusing a duplicate, the quiet answer this helper exists for; anything else is a real failure.
 }
 
 // get the most recent row with title1: cell1 and title2: a number greater than cell2GreaterThan, like 1 or 2 fine if you pass in 0
@@ -2008,12 +2008,12 @@ export function checkQueryRow(row) { // check a row like {"name_text": "bob", "h
 function checkQueryCells(cells) { // check filter cells for the helpers that take them, where a plain-object value holds json path filters
 	for (let [title, cell] of Object.entries(cells)) {
 		if (isPlain(cell)) {
-			checkQueryTitle(title) // a path filter names its column the same way every other cell does
-			if (!Object.keys(cell).length) toss('query', {title, cell}) // an empty object filters nothing, so a caller passing one is confused
+			checkQueryTitle(title) // A path filter names its column the same way every other cell does.
+			if (!Object.keys(cell).length) toss('query', {title, cell}) // An empty object filters nothing, so a caller passing one is confused.
 			for (let [key, value] of Object.entries(cell)) {
 				checkQueryPathKey(key)
 				checkText(value)
-			} // path filters compare the text ->> extracts, never blank, because an absent key is the blank
+			} // Path filters compare the text ->> extracts, never blank, because an absent key is the blank.
 		} else {
 			checkQueryCell(title, cell)
 		}
@@ -2022,7 +2022,7 @@ function checkQueryCells(cells) { // check filter cells for the helpers that tak
 function checkQueryPathKey(key) {
 	if (!isQueryPathKey(key)) toss('check path', {key})
 }
-export function isQueryPathKey(key) { // a path key is a bare word in javascript property style, like provider or browserHash
+export function isQueryPathKey(key) { // a path key is a bare word in JavaScript property style, like provider or browserHash
 	return typeof key == 'string' && key.length > 0 && key.length <= 63 && /^[A-Za-z][A-Za-z0-9]*$/.test(key)
 }
 export function checkQueryCell(title, cell) { // in a column with the given title, check the value in a cell
@@ -2030,19 +2030,19 @@ export function checkQueryCell(title, cell) { // in a column with the given titl
 	let type = _type(title)
 	if (type == 'tag') checkTag(cell)
 	else if (type == 'hash') checkHash(cell)
-	else if (type == 'text') checkString(cell) // text in a cell can be blank
-	else if (type == 'json') checkPlain(cell) // a json cell is exactly a plain object of plain data, which core knows how to recognize
-	else checkInt(cell) // a cell with no type suffix holds an integer, and negative ones are fine here, unlike a count
+	else if (type == 'text') checkString(cell) // Text in a cell can be blank.
+	else if (type == 'json') checkPlain(cell) // A JSON cell is exactly a plain object of plain data, which core knows how to recognize.
+	else checkInt(cell) // A cell with no type suffix holds an integer, and negative ones are fine here, unlike a count.
 }
 export function _type(s) { // from a column title like "name_type", clip out "type"
 	let i = s.lastIndexOf('_')
 	return i == -1 ? s : s.slice(i + 1) // return whole thing if not found
 }
 
-// this simple and nearby function keeps us safe from making a bad query
+// This simple and nearby function keeps us safe from making a bad query.
 export function isQueryTitle(s) { // table names and column titles are like "some_name_text"
 	return (
-		typeof s == 'string' && s.length > 0 && s.length <= 63 && // PostgreSQL table and column names must fit in 63 bytes
+		typeof s == 'string' && s.length > 0 && s.length <= 63 && // PostgreSQL table and column names must fit in 63 bytes.
 		/^[a-z](?:[a-z0-9_]*[a-z0-9])?$/.test(s)
 	) // lowercase, can have numerals but not start with one, can have underscores but not start or end with one
 }

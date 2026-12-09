@@ -134,7 +134,7 @@ returns query string parameters like:
 path=%2Ffolder1%2Ffolder2%2F&tick=1733785941120&seed=gh9U49hZ2Cdp0osLFdFL4&hash=NYAIl8bGpoY0PQx4Eq5p8
 Gb%2BabT%2FX%2FOx0Edh3ifBJ7g%3D
 
-note the uri encoding that turns / into %2F and = into %3D; path and hash can have characters that need to be encoded
+Note the URI encoding that turns / into %2F and = into %3D; path and hash can have characters that need to be encoded.
 */
 export async function vhsSign(path, expiration) {
 	return await _vhsSign(Data({base16: Key('vhs, secret')}), path, Now(), expiration, Tag())
@@ -189,7 +189,7 @@ export function validateMessageForm() {
 
 export const otpConstants = { // factory settings for OTP codes to prove email and SMS 📟
 	expiration: 20 * Time.minute, // For each code: dead in 20 minutes,
-	guesses: 4, // and dead after 4 wrong guesses. Also, dead after issued replacement
+	guesses: 4, // and dead after 4 wrong guesses. Also, dead after issued replacement.
 
 	limitHard: 24, // For each address: limit 24 codes,
 	day: Time.day, // in 24 hours.
@@ -200,7 +200,7 @@ export const otpConstants = { // factory settings for OTP codes to prove email a
 
 	limitStrong: 1, // First 1 code in 5 days to an address,
 	short: 4, // can be short like "1234".
-	standard: 6, // after that, longer like "123456"
+	standard: 6, // after that, longer like "123456".
 
 	alphabet: prefix_alphabet, // 21 letters that don't look like numbers "ABCDEFHJKMNPQRTUVWXYZ" omitting gG~9, iI~1, lL~1, oO~0, sS~5
 	/*
@@ -230,42 +230,42 @@ export const otpConstants = { // factory settings for OTP codes to prove email a
 Object.freeze(otpConstants)
 
 export async function credentialOtpSend({v, provider, userTag}) {
-	checkTag(userTag) // the endpoint resolved the signed-in user and answered SignedOut. if there wasn't one; an otp flow requires a signed-in user from send through enter
-	checkAction(provider) // and the endpoint mapped the page's provider letter to a canonical tag like 'Amazon.' or 'Twilio.'; fail loud here, before anything reaches the lambda
+	checkTag(userTag) // The endpoint resolved the signed-in user and answered SignedOut. if there wasn't one; an OTP flow requires a signed-in user from send through enter.
+	checkAction(provider) // and the endpoint mapped the page's provider letter to a canonical tag like 'Amazon.' or 'Twilio.'; fail loud here, before anything reaches the lambda.
 
 	let refuse = async outcome => {
 		await credentialOtpMentioned({userTag, type: v.type, v, outcome})
 		return {success: false, outcome}
-	} // how steps 0 and 1 say no: no code goes out, but we record the mention with why, since repeated mentions of a held address are the evidence a confused user keeps typing an address that isn't theirs, and a run of cooled ones is someone hammering an address with codes
+	} // How steps 0 and 1 say no: no code goes out, but we record the mention with why, since repeated mentions of a held address are the evidence a confused user keeps typing an address that isn't theirs, and a run of cooled ones is someone hammering an address with codes.
 
 	// 📬 Step 0 Claim: Has another user already proven they control this address?
 	let holder = await credentialOtpHolder({type: v.type, f0: v.f0})
-	if (holder && holder.userTag != userTag) return await refuse('Held.') // no code; a proven address can't be challenged by anyone else
+	if (holder && holder.userTag != userTag) return await refuse('Held.') // No code; a proven address can't be challenged by anyone else.
 
 	// 📬 Step 1 Permit: Are we allowed to send another code to this address right now?
 	let now = Now() // we use trail to count, how many codes have we sent this address
 	let rows5 = await trailGet(safefill`OTP opened challenge: address ${v.f0}`, otpConstants.week) // in the last 5 days?
 	let rows1 = rows5.filter(row => row.row_tick >= now - otpConstants.day) // in the last 1 day?
-	if (rows1.length >= otpConstants.limitHard) { // too many! 24 codes in the last 24 hours!
-		return await refuse('CoolHard.') // here, we enforce the "hard" limit, which is important to prevent an attacker from spamming their friend with useless unwanted codes
+	if (rows1.length >= otpConstants.limitHard) { // Too many! 24 codes in the last 24 hours!
+		return await refuse('CoolHard.') // Here, we enforce the "hard" limit, which is important to prevent an attacker from spamming their friend with useless unwanted codes.
 	}
-	if (rows5.length >= otpConstants.limitSoft) { // we've sent 2+ codes to this address in the last 5 days
-		let cool = rows5[0].row_tick + otpConstants.minutes // tick when this address cools down; first row in array is most recent
+	if (rows5.length >= otpConstants.limitSoft) { // We've sent 2+ codes to this address in the last 5 days.
+		let cool = rows5[0].row_tick + otpConstants.minutes // Tick when this address cools down; first row in array is most recent.
 		if (now < cool) {
-			return await refuse('CoolSoft.') // here, we enforce the "soft" limit, to slow the user down, encourage them to actually check their spam folder rather than spamming themselves another code
+			return await refuse('CoolSoft.') // Here, we enforce the "soft" limit, to slow the user down, encourage them to actually check their spam folder rather than spamming themselves another code.
 		}
-	} // if we make it here, we're allowed to send the address a new code
+	} // If we make it here, we're allowed to send the address a new code.
 	await credentialOtpMentioned({userTag, type: v.type, v}) // record the mention, with no outcome because a code is going out
 	let strength = rows5.length < otpConstants.limitStrong ? otpConstants.short : otpConstants.standard // choose code length 4 or 6
 
 	// 📬 Step 2 Compose: Make a new random code and compose message text about it
 	let o = { // o holds information about this new challenge
-		tag: Tag(), // identifier of the challenge; the page sends it back with each guess, and every row and message about the challenge carries it
+		tag: Tag(), // Identifier of the challenge; the page sends it back with each guess, and every row and message about the challenge carries it.
 		answer: otpGenerate(strength), // the correct answer, which we'll send to address and keep only as a hash in the trail
 		provider: provider, // ttd january, robin system will choose this
 		address: v, // validated address with three forms as well as .type like "Email." or "Phone."
 	}
-	let prefix = await otpPrefix(o.tag, otpConstants.alphabet) // drived from unique tag; helps the user find the right challenge
+	let prefix = await otpPrefix(o.tag, otpConstants.alphabet) // derived from unique tag; helps the user find the right challenge
 	o.subjectText = `Code ${prefix} ${o.answer} for ${Key('message brand')}`
 	const warning = ` - Don't tell anyone, they could steal your whole account!`
 	let sticker = otpConstants.sticker ? 'STICKER' : '' // gets replaced by the sticker on the lambda
@@ -274,7 +274,7 @@ export async function credentialOtpSend({v, provider, userTag}) {
 		`<html><body><p style="font-size:24px; font-family: -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;"><span style="color:#ff00ff;">${o.subjectText}</span><span style="color:#808080;">${warning}${sticker}</span></p></body></html>`
 
 	// 📬 Step 3 Send: Have Network 23 actually send the email or SMS
-	let sent, duration // the closing row at the bottom carries both
+	let sent, duration // The closing row at the bottom carries both.
 	let forms = {f0: o.address.f0, f1: o.address.f1, f2: o.address.f2} // the address in its three forms, on both rows of the pair
 	if (!isInSimulationMode()) { // ttd january, have grid tests work but not actually send messages or need net23 local running
 		await ledgerAdd({
@@ -298,16 +298,16 @@ export async function credentialOtpSend({v, provider, userTag}) {
 				messageText: o.messageText,
 				messageHtml: o.messageHtml,
 			},
-		}) // no try: the lambda is our code, so a throw is a bug for the top gate, and the catch belongs at persephone's provider calls
+		}) // No try: the lambda is our code, so a throw is a bug for the top gate, and the catch belongs at persephone's provider calls.
 		duration = Now() - t // stop here, because the closing row waits for step 4 below
 	} else {
-		;(await getDatabase()).inbox.push({type: o.address.type, f0: o.address.f0, tag: o.tag, answer: o.answer}) // the message lands in the inbox the simulation database carries instead, so a grid test learns the code the way a person does, by reading the message
+		;(await getDatabase()).inbox.push({type: o.address.type, f0: o.address.f0, tag: o.tag, answer: o.answer}) // The message lands in the inbox the simulation database carries instead, so a grid test learns the code the way a person does, by reading the message.
 	}
 
 	// 📬 Step 4 Sent: Record the challenge, in the trail and in credential_table
 	await trailAddMany([
-		{message: safefill`OTP opened challenge: address ${o.address.f0}`}, // record we bothered this address; the permit step counts these across every user who ever asked for a code here
-		{message: safefill`OTP answer: tag ${o.tag} answer ${o.answer}`}, // the answer, as the hash of this message; enter hashes the guess into the same words and looks for a match
+		{message: safefill`OTP opened challenge: address ${o.address.f0}`}, // Record we bothered this address; the permit step counts these across every user who ever asked for a code here.
+		{message: safefill`OTP answer: tag ${o.tag} answer ${o.answer}`}, // The answer, as the hash of this message; enter hashes the guess into the same words and looks for a match.
 	])
 	await credentialOtpChallenged({userTag, type: o.address.type, v: o.address, provider: o.provider, tag: o.tag}) // the Challenged. row: the state of the flow, with the tag that names it and the provider that carried the code
 	if (sent) {
@@ -325,11 +325,11 @@ export async function credentialOtpSend({v, provider, userTag}) {
 	return {success: true} // ttd january, if the lambda fails, but doesn't throw, we know there's no email waiting, but don't tell the page, or try a second provider; revisit this choice at some point
 }
 
-// the user entered a code on the page, which could be right or wrong
+// The user entered a code on the page, which could be right or wrong.
 export async function credentialOtpEnter({tag, guess, userTag}) {
-	check({Tag: [userTag, tag]}) // as at send, the endpoint resolved the signed-in user before calling us; the tag is the page's handle on the enter box she typed into, learned from the snapshot
+	check({Tag: [userTag, tag]}) // As at send, the endpoint resolved the signed-in user before calling us; the tag is the page's handle on the enter box she typed into, learned from the snapshot.
 
-	// find the challenge: this user's visible challenged row carrying this tag; starting from the user is what keeps a housemate's guess at her box from finding anything
+	// Find the challenge: this user's visible challenged row carrying this tag; starting from the user is what keeps a housemate's guess at her box from finding anything.
 	let challenge = (await credentialRows({user_tag: userTag, event_text: 'Challenged.', json: {tag}}))[0]
 	if (!challenge || Now() >= challenge.row_tick + otpConstants.expiration) return {success: false, outcome: 'Expired.'} // no live challenge: never hers, past its twenty minutes, replaced by a resend, or already closed; every way, lead the user to request a new code
 	let v = {ok: true, f0: challenge.f0_text, f1: challenge.f1_text, f2: challenge.f2_text, type: challenge.type_text} // the address, in the shape validateEmailOrPhone gave send
@@ -338,32 +338,32 @@ export async function credentialOtpEnter({tag, guess, userTag}) {
 	let rows = await trailGetAny([
 		safefill`OTP guessed wrong: tag ${tag}`,
 		safefill`OTP answer: tag ${tag} answer ${guess}`,
-	], otpConstants.expiration) // two hashes in one call to supabase: the wrong guesses so far, and the answer message, which the guess hashes into only when it's right
+	], otpConstants.expiration) // two hashes in one call to Supabase: the wrong guesses so far, and the answer message, which the guess hashes into only when it's right
 	const missedHash = await hashText(safefill`OTP guessed wrong: tag ${tag}`)
 	const answerHash = await hashText(safefill`OTP answer: tag ${tag} answer ${guess}`) // compute the same message hashes here to find and filter next
 	let missed = rows.filter(r => r.hash == missedHash).length // number of wrong guesses we recorded on this challenge
 	let correct = rows.some(r => r.hash == answerHash) // true if the guess is the answer
-	if (missed >= otpConstants.guesses) return {success: false, outcome: 'Expired.'} // the fourth wrong guess deletes the challenge, so this can't be reached; the guard stays beneath it
+	if (missed >= otpConstants.guesses) return {success: false, outcome: 'Expired.'} // The fourth wrong guess deletes the challenge, so this can't be reached; the guard stays beneath it.
 
-	// before considering the guess, make sure another user hasn't proven this address while this challenge was live; the send guard can't catch a race where both users held live codes and the other validated first
+	// Before considering the guess, make sure another user hasn't proven this address while this challenge was live; the send guard can't catch a race where both users held live codes and the other validated first.
 	let holder = await credentialOtpHolder({type: v.type, f0: v.f0})
 	if (holder && holder.userTag != userTag) {
-		await _otpDeleteChallenge({userTag, tag}) // the challenge is dead no matter what the guess was; the address is spoken for
+		await _otpDeleteChallenge({userTag, tag}) // The challenge is dead no matter what the guess was; the address is spoken for.
 		await ledgerAdd({action: v.type, event: 'Refused.', userTag, tag, json: {address: forms, guess, outcome: 'Held.'}}) // an address two users reached for at once, and the one who lost the race, on the record with what they typed
 		return {success: false, outcome: 'Held.'}
 	}
 
 	if (correct) { // ✍🏻 correct guess
-		await credentialOtpProven({userTag, type: v.type, v, tag}) // save the proof: the challenge becomes it, or her standing proof takes the tag, and the challenge is done either way
+		await credentialOtpProven({userTag, type: v.type, v, tag}) // Save the proof: the challenge becomes it, or her standing proof takes the tag, and the challenge is done either way.
 		return {success: true}
 	} else { // ✍🏻 wrong guess
 		await trailAdd(safefill`OTP guessed wrong: tag ${tag}`) // count this incorrect guess in the trail
 		let lives = otpConstants.guesses - missed - 1 // calculate remaining guesses this challenge can safely accept
 
 		if (lives <= 0) { // ✍🏻 expired by too many wrong guesses
-			await _otpDeleteChallenge({userTag, tag}) // the trail counted the guesses; deleting the row is what ends the challenge
-			await ledgerAdd({action: v.type, event: 'Expired.', userTag, tag, json: {address: forms, guess}}) // the fourth wrong guess closed the challenge
-			return {success: false, outcome: 'Expired.'} // treat exhausted guesses like expired; user remedy is the same: request a new code
+			await _otpDeleteChallenge({userTag, tag}) // The trail counted the guesses; deleting the row is what ends the challenge.
+			await ledgerAdd({action: v.type, event: 'Expired.', userTag, tag, json: {address: forms, guess}}) // The fourth wrong guess closed the challenge.
+			return {success: false, outcome: 'Expired.'} // Treat exhausted guesses like expired; user remedy is the same: request a new code.
 		} else { // ✍🏻 person can guess again
 			await ledgerAdd({
 				action: v.type,
@@ -371,7 +371,7 @@ export async function credentialOtpEnter({tag, guess, userTag}) {
 				userTag,
 				tag,
 				json: {address: forms, guess, outcome: 'Wrong.', lives},
-			}) // the trail counts the guess; this row keeps what was typed and names the ip that typed it, which is what finds the attacker who learned alice's number and is guessing at her code
+			}) // The trail counts the guess; this row keeps what was typed and names the IP that typed it, which is what finds the attacker who learned Alice's number and is guessing at her code.
 			return {success: false, outcome: 'Wrong.', lives} // tell the person how many guesses they have left; may encourage them to type more carefully
 		}
 	}
@@ -425,12 +425,12 @@ ALTER INDEX index1 RENAME TO index2;
 ttd november2025
 lots of things you can think of as credentials, and move and handle here, many entirely
 
-[]totp codes
+[]TOTP codes
 []email and sms addresses
 []traditional passwords
 []user names, those are reserved on the site, and owned by a single user
-[]oauth accounts
-[]ethereum address
+[]OAuth accounts
+[]Ethereum address
 and you now realize: []browsers a user is signed in to!
 */
 
@@ -441,7 +441,7 @@ and you now realize: []browsers a user is signed in to!
 //  \___|_|  \___|\__,_|\___|_| |_|\__|_|\__,_|_| | .__/ \__,_|___/___/ \_/\_/ \___/|_|  \__,_|
 //                                                |_|
 
-// password: one Proven. row per user, edited in place when it changes and deleted when removed; the hash the page computed rides hash_text, and the cycles it used ride json
+// Password: one Proven. row per user, edited in place when it changes and deleted when removed; the hash the page computed rides hash_text, and the cycles it used ride json.
 export async function credentialPasswordGet({userTag}) {
 	checkTag(userTag)
 	let rows = await credentialRows({user_tag: userTag, type_text: 'Password.', event_text: 'Proven.'})
@@ -452,22 +452,22 @@ export async function credentialPasswordGet({userTag}) {
 export async function credentialPasswordSet({userTag, hash, cycles}) {
 	checkTag(userTag)
 	checkHash(hash)
-	checkInt1(cycles) // the note holds cycles as a real number, so the boundary checks it is one
+	checkInt1(cycles) // The note holds cycles as a real number, so the boundary checks it is one.
 	let rows = await queryUpdate('credential_table', {
 		where: {user_tag: userTag, type_text: 'Password.', event_text: 'Proven.'},
 		set: {hash_text: hash, json: {cycles}},
 	}) // change the password she has by editing its row
-	if (!rows.length) await credentialSet({userTag, type: 'Password.', event: 'Proven.', hash, json: {cycles}}) // she had none, so this is her first, or her first since a remove
-	await ledgerAdd({action: 'Password.', event: 'Proven.', userTag, json: {cycles}}) // the ledger row after the credential row; the cycles ride, the hash never does
+	if (!rows.length) await credentialSet({userTag, type: 'Password.', event: 'Proven.', hash, json: {cycles}}) // She had none, so this is her first, or her first since a remove.
+	await ledgerAdd({action: 'Password.', event: 'Proven.', userTag, json: {cycles}}) // The ledger row after the credential row; the cycles ride, the hash never does.
 }
 export async function credentialPasswordRemove({userTag}) {
 	checkTag(userTag)
-	await queryDelete('credential_table', {user_tag: userTag, type_text: 'Password.'}) // every Password. row of hers, an old hidden one included: absence is the answer
+	await queryDelete('credential_table', {user_tag: userTag, type_text: 'Password.'}) // Every Password. row of hers, an old hidden one included: absence is the answer.
 	await ledgerAdd({action: 'Password.', event: 'Removed.', userTag})
 }
 
-// sign in with a name and a password: find the name's user, and compare the hash the page computed to the one the password row holds
-// returns {userTag} on a match, or false on any miss; a miss against text shaped like a name writes the Password. Refused. row that shows a run of misses against one name, credential stuffing, with the ip of each try
+// Sign in with a name and a password: find the name's user, and compare the hash the page computed to the one the password row holds.
+// Returns {userTag} on a match, or false on any miss; a miss against text shaped like a name writes the Password. Refused. row that shows a run of misses against one name, credential stuffing, with the IP of each try.
 export async function credentialPasswordVerify({raw, hash}) {
 	checkString(raw)
 	checkText(hash) // the name as the user typed it, a string for validateName to judge next, not checkText; and the hash the page computed from the password with the cycles it fetched first
@@ -480,7 +480,7 @@ export async function credentialPasswordVerify({raw, hash}) {
 		action: 'Password.',
 		event: 'Refused.',
 		json: {name: {f0: v.f0, f1: v.f1, f2: v.f2}, outcome: nameRecord ? 'WrongPassword.' : 'UnknownName.'},
-	}) // no user is signed in at the browser that asked, so user_tag_text stays blank and the name asked for rides json; the page hears only InvalidCredentials., so a stranger can't learn which names exist, but the ledger keeps the difference
+	}) // No user is signed in at the browser that asked, so user_tag_text stays blank and the name asked for rides json; the page hears only InvalidCredentials., so a stranger can't learn which names exist, but the ledger keeps the difference.
 	return false
 }
 
@@ -491,19 +491,19 @@ export async function credentialPasswordVerify({raw, hash}) {
 //  \___|_|  \___|\__,_|\___|_| |_|\__|_|\__,_|_|  \__\___/ \__| .__/
 //                                                             |_|
 
-// totp: one Totp. row per user, or none: Challenged. while she is enrolling and Proven. once the first code checks out, the same row edited from one stage to the other, with the shared secret that generates codes in json
-async function _totpRead({userTag}) { // one query for everything totp knows about a user: her secret if enrolled, and the one she's enrolling with if mid-flow, each blank otherwise; the one place a start is read, so the clock below holds everywhere
+// TOTP: one Totp. row per user, or none: Challenged. while she is enrolling and Proven. once the first code checks out, the same row edited from one stage to the other, with the shared secret that generates codes in json.
+async function _totpRead({userTag}) { // one query for everything TOTP knows about a user: her secret if enrolled, and the one she's enrolling with if mid-flow, each blank otherwise; the one place a start is read, so the clock below holds everywhere
 	checkTag(userTag)
 	let rows = await credentialRows({user_tag: userTag, type_text: 'Totp.'}) // every visible Totp. row, newest first
 	let proven = rows.find(r => r.event_text == 'Proven.')
-	let enrolling = rows.find(r => r.event_text == 'Challenged.') // the newest start; enroll1 deletes an earlier one, so at most one stands
-	let live = enrolling && Now() < enrolling.row_tick + Limit.expirationUser // a start lives twenty minutes; a stale one reads as none, which is graceful for a slow user, not an attacker
+	let enrolling = rows.find(r => r.event_text == 'Challenged.') // The newest start; enroll1 deletes an earlier one, so at most one stands.
+	let live = enrolling && Now() < enrolling.row_tick + Limit.expirationUser // A start lives twenty minutes; a stale one reads as none, which is graceful for a slow user, not an attacker.
 	return {secret: proven ? proven.json.secret : '', enrollingSecret: live ? enrolling.json.secret : ''}
 }
-async function _totpDeleteChallenge({userTag}) { // delete the user's Challenged. row, the start of her enrollment; the ledger row that opened it is the evidence that she tried
+async function _totpDeleteChallenge({userTag}) { // Delete the user's Challenged. row, the start of her enrollment; the ledger row that opened it is the evidence that she tried.
 	await queryDelete('credential_table', {user_tag: userTag, type_text: 'Totp.', event_text: 'Challenged.'})
 }
-export async function credentialTotpGet({userTag}) { // the totp snapshot: {secret, enrollment}, the proven secret in base32 or blank, and the in-flight enrollment {uri, identifier} for the page to draw as a qr code, or false
+export async function credentialTotpGet({userTag}) { // the TOTP snapshot: {secret, enrollment}, the proven secret in base32 or blank, and the in-flight enrollment {uri, identifier} for the page to draw as a QR code, or false
 	let {secret, enrollingSecret} = await _totpRead({userTag})
 	let enrollment = false
 	if (!secret && enrollingSecret) { // worth showing only while she isn't enrolled
@@ -512,7 +512,7 @@ export async function credentialTotpGet({userTag}) { // the totp snapshot: {secr
 			brand: Key('domain, public'),
 			account: await _totpEnrollAccount(userTag),
 			label: true,
-		}) // the same uri enroll1 gave her, so every snapshot draws the qr code she already scanned
+		}) // the same URI enroll1 gave her, so every snapshot draws the QR code she already scanned
 		enrollment = {uri: e.uri, identifier: e.identifier}
 	}
 	return {secret, enrollment}
@@ -525,11 +525,11 @@ export async function credentialTotpSet({userTag, secret}) {
 		set: {event_text: 'Proven.', json: {secret}},
 	})
 	if (!rows.length) await credentialSet({userTag, type: 'Totp.', event: 'Proven.', json: {secret}})
-	await ledgerAdd({action: 'Totp.', event: 'Proven.', userTag}) // the enrollment, on the record; the secret never rides the ledger
+	await ledgerAdd({action: 'Totp.', event: 'Proven.', userTag}) // The enrollment, on the record; the secret never rides the ledger.
 }
 export async function credentialTotpRemove({userTag}) {
 	checkTag(userTag)
-	await queryDelete('credential_table', {user_tag: userTag, type_text: 'Totp.'}) // her one Totp. row, whichever stage it is in: absence is the answer
+	await queryDelete('credential_table', {user_tag: userTag, type_text: 'Totp.'}) // Her one Totp. row, whichever stage it is in: absence is the answer.
 	await ledgerAdd({action: 'Totp.', event: 'Removed.', userTag})
 }
 
@@ -547,38 +547,38 @@ Guesses. Six digits are a million possibilities, so a verifier has to limit wron
 The secret. Section 5.1 recommends encrypting stored keys. Ours is kept in base32 in the user's Totp. row, protected as the database is protected and no further.
 */
 /*
-code entry must be supplemented by a rate limiting method,
-as an attacker who gets to the code guess box could quickly try all million possibilities
-consider a simple guard that only allows N guesses in a time period P--how do we choose N and P?
-lower N is more secure, but a sloppy user is inconvenienced by locking their own account
-longer P is more secure, but makes an attack to send intentional wrong guesses to lock the user's account more impactful
+Code entry must be supplemented by a rate limiting method,
+as an attacker who gets to the code guess box could quickly try all million possibilities.
+Consider a simple guard that only allows N guesses in a time period P--how do we choose N and P?
+Lower N is more secure, but a sloppy user is inconvenienced by locking their own account.
+Longer P is more secure, but makes an attack to send intentional wrong guesses to lock the user's account more impactful.
 
-so what's the equation?
+So what's the equation?
 S = B/P = ln(0.5) / ln(1 - (3 * N/1000000))
 - 0.5 is 50% chance of guessing correctly
 - 1000000 is total possible 6 digit codes
 - 3 is number of targets a guess can match for previous, current, next time windows
-the attacker is limited to N guesses every P period time, creating a guard that breaks in B lifetime
-guard strength is S = B/P, the system breaks after this many time period durations
-let's plug in some N guesses to calculate the resulting S strength multiplier
+The attacker is limited to N guesses every P period time, creating a guard that breaks in B lifetime.
+Guard strength is S = B/P, the system breaks after this many time period durations.
+Let's plug in some N guesses to calculate the resulting S strength multiplier.
 N  4 guesses: S 57761 (/365.25 for a P of 24 hours = 158 years to break)
 N  6 guesses: S 38507 (105 years) 📌 we're going to pick this one
 N 12 guesses: S 19253 (52 years, allowing more guesses means a shorter lifetime to break)
 
-also solved the same equation holding break time constant at 100 years which is 36525 days
-to be able to go between N guesses allowed in P_days time period
+Also solved the same equation holding break time constant at 100 years which is 36525 days
+to be able to go between N guesses allowed in P_days time period.
 P_days = 36525 * ln(1 - (3 * N / 1000000)) / ln(0.5)
 N = (1000000 / 3) * (1 - e^(P_days * ln(0.5) / 36525))
-played around with those in wolfram alpha; more guesses fit in longer time periods
+Played around with those in Wolfram Alpha; more guesses fit in longer time periods.
 
-both OTP and TOTP have strength calculations related to the geometric distribution or birthday problem 🧮
+Both OTP and TOTP have strength calculations related to the geometric distribution or birthday problem 🧮
 */
 export const totp_guard_wrong_guesses = 6 // only let a first factor authenticated user enter 6 wrong code guesses
 const totp_guard_horizon = Time.day // every 24 hours, to make an attacker spend 105 years to reach 50% chance of correct guess
 
-// an enrolled user typed the six digits their app shows, to sign in or before something that wants a second factor; check the code against their secret
-// returns {ok: true} on a right code, or {ok: false, outcome} with Wrong. for a wrong one, Used. for a right one sent a second time, and Later. when the guard has seen too many wrong ones inside its horizon
-// tosses if the user isn't enrolled, because the page ghosts this control when she isn't
+// An enrolled user typed the six digits their app shows, to sign in or before something that wants a second factor; check the code against their secret.
+// Returns {ok: true} on a right code, or {ok: false, outcome} with Wrong. for a wrong one, Used. for a right one sent a second time, and Later. when the guard has seen too many wrong ones inside its horizon.
+// Tosses if the user isn't enrolled, because the page ghosts this control when she isn't.
 export async function credentialTotpVerify({userTag, code}) {
 	checkTag(userTag)
 	checkTotpCode(code)
@@ -589,31 +589,31 @@ export async function credentialTotpVerify({userTag, code}) {
 	// protect guesses on this secret from a brute force attack, which would succeed quickly
 	let n = await trailCount(safefill`TOTP wrong guess: secret ${secret}`, totp_guard_horizon)
 	if (n >= totp_guard_wrong_guesses) {
-		await ledgerAdd({action: 'Totp.', event: 'Refused.', userTag, json: {outcome: 'Later.', code}}) // the guard tripped: whoever this is has the password and is hammering the inner door, and this row names the ip of the try that tripped it
+		await ledgerAdd({action: 'Totp.', event: 'Refused.', userTag, json: {outcome: 'Later.', code}}) // The guard tripped: whoever this is has the password and is hammering the inner door, and this row names the IP of the try that tripped it.
 		return {ok: false, outcome: 'Later.'}
 	}
 
 	let valid = await totpValidate({secret: Data({base32: secret}), code, now: Now()})
 	if (valid) { // guess at code from page is correct
 		if (!(await _totpSpend({secret, code}))) { // right, but this code was already accepted once
-			await ledgerAdd({action: 'Totp.', event: 'Refused.', userTag, json: {outcome: 'Used.', code}}) // a replay isn't a guess, so the guard doesn't count it; this row names the ip that sent it
+			await ledgerAdd({action: 'Totp.', event: 'Refused.', userTag, json: {outcome: 'Used.', code}}) // A replay isn't a guess, so the guard doesn't count it; this row names the IP that sent it.
 			return {ok: false, outcome: 'Used.'}
 		}
-		await trailAdd(safefill`TOTP right guess: secret ${secret}`) // we can use this to detect if a user has a totp they haven't used in months, and maybe lost
-		await ledgerAdd({action: 'Totp.', event: 'Proven.', userTag}) // she proved control of the app again
+		await trailAdd(safefill`TOTP right guess: secret ${secret}`) // We can use this to detect if a user has a TOTP they haven't used in months, and maybe lost.
+		await ledgerAdd({action: 'Totp.', event: 'Proven.', userTag}) // She proved control of the app again.
 		return {ok: true}
 	} else { // guess at code from page is wrong
 		await trailAdd(safefill`TOTP wrong guess: secret ${secret}`)
-		await ledgerAdd({action: 'Totp.', event: 'Refused.', userTag, json: {outcome: 'Wrong.', code}}) // the trail counts the guess for the guard; the ledger names the ip that made it
+		await ledgerAdd({action: 'Totp.', event: 'Refused.', userTag, json: {outcome: 'Wrong.', code}}) // The trail counts the guess for the guard; the ledger names the IP that made it.
 		return {ok: false, outcome: 'Wrong.'}
 	}
 }
-// mark a right code spent, and answer true if this is the first time we've accepted it; somebody who watched her type it has a minute and a half to send it again
+// Mark a right code spent, and answer true if this is the first time we've accepted it; somebody who watched her type it has a minute and a half to send it again.
 async function _totpSpend({secret, code}) {
 	let message = safefill`TOTP code accepted: secret ${secret} code ${code}`
-	let life = (2 * totp_constants.window + 1) * totp_constants.period * Time.second // a code is right in its own period and the one on either side
+	let life = (2 * totp_constants.window + 1) * totp_constants.period * Time.second // A code is right in its own period and the one on either side.
 	await trailAdd(message) // add before we count, so two requests racing with the same code each find the other's row
-	return (await trailCount(message, life)) == 1 // alone means first; two that tie both count two, and both are refused
+	return (await trailCount(message, life)) == 1 // Alone means first; two that tie both count two, and both are refused.
 }
 
 /*
@@ -621,9 +621,9 @@ Enrolling an authenticator app is two steps with a gap in the middle that we can
 shows it as a QR code, the user scans it into their app, and step 2 asks them to type the first code it produces.
 Nothing is proven until that code checks out, so between the steps the secret lives on a Challenged. row in
 credential_table, the start of the enrollment: the secret in json, and row_tick as its clock. The row is also why the
-qr code survives a refresh: by the time the page holds it, the user has already scanned it into their app, and throwing
-it away orphans the entry they just made there. Every snapshot rebuilds the same uri from the row, the server render
-included, so the qr code is back on first paint, at any browser signed in as her.
+QR code survives a refresh: by the time the page holds it, the user has already scanned it into their app, and throwing
+it away orphans the entry they just made there. Every snapshot rebuilds the same URI from the row, the server render
+included, so the QR code is back on first paint, at any browser signed in as her.
 
 The row belongs to its owner, and that is the whole of what keeps step 2 safe: the query is by user_tag, so the next
 person to sign in at a shared browser finds nothing of theirs to resume, and only a request signed in as her, which the
@@ -631,7 +631,7 @@ Browser. row already vouches for, can find her start at all. A start lives twent
 _totpRead, the one place a start is read, so a stale start is inert everywhere at once and nothing needs to sweep it.
 
 One enrollment is in flight per user, so starting again deletes the earlier start, at this browser or any other, and at
-most one stands. Finishing edits the start into the enrollment itself, so she is never shown the qr code of an enrollment
+most one stands. Finishing edits the start into the enrollment itself, so she is never shown the QR code of an enrollment
 she then removed. The ledger rows are the evidence that she tried.
 */
 
@@ -640,41 +640,41 @@ async function _totpEnrollAccount(userTag) { // name the entry in the user's aut
 	return userName?.name?.f1 ? `@${userName.name.f1}` : '@anon' // later use email if the user has that, ttd march
 }
 
-// totp enrollment step 1: the user wants an authenticator app as a second factor, so make them a secret and write the start of the enrollment for step 2
-// returns the enrollment for the page to show as a QR code; the snapshot rebuilds the same one from the row on every render
+// TOTP enrollment step 1: the user wants an authenticator app as a second factor, so make them a secret and write the start of the enrollment for step 2.
+// Returns the enrollment for the page to show as a QR code; the snapshot rebuilds the same one from the row on every render.
 export async function credentialTotpEnroll1({userTag}) {
 	let {secret} = await _totpRead({userTag})
-	if (secret) toss('state', {userTag}) // the page thought enrollment was possible, and one user holds one enrollment
+	if (secret) toss('state', {userTag}) // The page thought enrollment was possible, and one user holds one enrollment.
 
 	let enrollment = await totpEnroll({
 		brand: Key('domain, public'),
 		account: await _totpEnrollAccount(userTag),
 		label: true,
 	})
-	await _totpDeleteChallenge({userTag}) // one enrollment in flight per user, so starting again replaces an abandoned start
+	await _totpDeleteChallenge({userTag}) // One enrollment in flight per user, so starting again replaces an abandoned start.
 	await credentialSet({userTag, type: 'Totp.', event: 'Challenged.', json: {secret: enrollment.secret}}) // the start, with row_tick as its clock
 	await ledgerAdd({action: 'Totp.', event: 'Challenged.', userTag}) // the start, on the record, without its secret
 	return {uri: enrollment.uri, identifier: enrollment.identifier}
 }
 
-// totp enrollment step 2: the secret is in their app and they've typed the first code it gave them
-// returns {ok: true} once the enrollment is saved, or {ok: false, outcome} for a sad path the page can act on
+// TOTP enrollment step 2: the secret is in their app and they've typed the first code it gave them.
+// Returns {ok: true} once the enrollment is saved, or {ok: false, outcome} for a sad path the page can act on.
 export async function credentialTotpEnroll2({userTag, code}) {
 	checkTotpCode(code)
 	let {secret, enrollingSecret} = await _totpRead({userTag})
-	if (secret) toss('state', {userTag}) // as at step 1, the page thought enrollment was possible
-	if (!enrollingSecret) return {ok: false, outcome: 'Expired.'} // she took too long, cancelled, or never started; every way, the remedy is the same, start over
+	if (secret) toss('state', {userTag}) // As at step 1, the page thought enrollment was possible.
+	if (!enrollingSecret) return {ok: false, outcome: 'Expired.'} // She took too long, cancelled, or never started; every way, the remedy is the same, start over.
 	checkTotpSecret(enrollingSecret)
 
 	let valid = await totpValidate({secret: Data({base32: enrollingSecret}), code, now: Now()})
-	if (!valid) return {ok: false, outcome: 'BadCode.'} // rate limiting not necessary during enrollment, because the page is already showing the secret in the qr uri, so guarding guesses would defend nothing; the start stands, so she can try again with the code in front of her
+	if (!valid) return {ok: false, outcome: 'BadCode.'} // rate limiting not necessary during enrollment, because the page is already showing the secret in the QR URI, so guarding guesses would defend nothing; the start stands, so she can try again with the code in front of her
 
-	await credentialTotpSet({userTag, secret: enrollingSecret}) // the start becomes the enrollment, the same row edited to Proven., so nothing is left in flight to resume
+	await credentialTotpSet({userTag, secret: enrollingSecret}) // The start becomes the enrollment, the same row edited to Proven., so nothing is left in flight to resume.
 	return {ok: true}
 }
 
-// the user backed out of an enrollment in flight; delete her start, and the snapshot in the same response cleans the page up
-// idempotent, because a stale tab can cancel what another tab already finished or cancelled
+// The user backed out of an enrollment in flight; delete her start, and the snapshot in the same response cleans the page up.
+// Idempotent, because a stale tab can cancel what another tab already finished or cancelled.
 export async function credentialTotpClear({userTag}) {
 	checkTag(userTag)
 	await _totpDeleteChallenge({userTag})
@@ -689,7 +689,7 @@ export async function credentialTotpClear({userTag}) {
 //
 
 export const walletConstants = Object.freeze({
-	limit: 2, // a user can hold two proven addresses at once, and no more 🔑
+	limit: 2, // A user can hold two proven addresses at once, and no more 🔑
 	connectors: ['Injected.', 'WalletConnect.'], // the two ways the page connects a wallet, wagmi's injected connector for an extension like MetaMask and the WalletConnect relay for a phone app; the challenged row keeps which one, context for the timing story rather than anything the proof needs
 
 	/*
@@ -708,11 +708,11 @@ export const walletConstants = Object.freeze({
 	*/
 })
 
-// wallet: a user can prove they control up to walletConstants.limit Ethereum addresses, and no two users can hold the same one
-// one Proven. row per address held and one Challenged. row per address in flight, the challenge edited into the proof when the signature checks out; a mention is a ledger row only
-// the address rides the f triad: f0 the lowercased address to match as unique, f1 and f2 both the EIP-55 checksummed face
+// Wallet: a user can prove they control up to walletConstants.limit Ethereum addresses, and no two users can hold the same one.
+// One Proven. row per address held and one Challenged. row per address in flight, the challenge edited into the proof when the signature checks out; a mention is a ledger row only.
+// The address rides the f triad: f0 the lowercased address to match as unique, f1 and f2 both the EIP-55 checksummed face.
 
-// validate an ethereum address into the three forms; any casing is accepted, and text that isn't an address returns {ok: false}
+// Validate an Ethereum address into the three forms; any casing is accepted, and text that isn't an address returns {ok: false}.
 export async function validateWallet(raw) {
 	if (typeof raw != 'string') return {ok: false}
 	let {viem} = await viemDynamicImport()
@@ -731,32 +731,32 @@ export async function credentialWalletGet({userTag}) { // list the addresses thi
 	return rows.map(row => row.f2_text) // [address, ...] checksummed, zero to the limit of them
 }
 
-export async function credentialWalletHolder({f0}) { // which user, if any, has proven they control this address? any spelling accepted
+export async function credentialWalletHolder({f0}) { // Which user, if any, has proven they control this address? Any spelling accepted.
 	checkText(f0)
 	let v = await validateWallet(f0)
-	if (!v.ok) toss('use', {f0}) // callers hold addresses a wallet or our own table handed them, so anything else is a broken caller
+	if (!v.ok) toss('use', {f0}) // Callers hold addresses a wallet or our own table handed them, so anything else is a broken caller.
 	let rows = await credentialRows({type_text: 'Ethereum.', f0_text: v.f0, event_text: 'Proven.'}) // the matching form
 	let row = rows[0]
 	if (row) return {userTag: row.user_tag}
-	return false // nobody has proven it; mentions and challenges reserve an address for no one
+	return false // Nobody has proven it; mentions and challenges reserve an address for no one.
 }
 
-// may this user start proving this address right now? returns false to go ahead, or the outcome naming their remedy
-// both steps of the prove flow ask this: step 1 so a doomed attempt never reaches the wallet with a signature request the user can't spend, and step 2 because the answer can change in the minutes they spend signing
+// May this user start proving this address right now? Returns false to go ahead, or the outcome naming their remedy.
+// Both steps of the prove flow ask this: step 1 so a doomed attempt never reaches the wallet with a signature request the user can't spend, and step 2 because the answer can change in the minutes they spend signing.
 export async function credentialWalletRefusal({userTag, address}) {
 	checkTag(userTag)
 	checkText(address)
 	let holder = await credentialWalletHolder({f0: address})
-	if (holder && holder.userTag != userTag) return 'WalletClaimedElsewhere.' // one address, one holder; the account that has it must remove it before anyone else can prove it
+	if (holder && holder.userTag != userTag) return 'WalletClaimedElsewhere.' // One address, one holder; the account that has it must remove it before anyone else can prove it.
 	let mine = await credentialWalletGet({userTag}) // checksummed faces
 	if (mine.some(a => a.toLowerCase() == address.toLowerCase())) return 'WalletAlreadyProven.' // compared in lowercase, the matching form, so no spelling difference slips a duplicate through
-	if (mine.length >= walletConstants.limit) return 'WalletFull.' // at the limit; the remedy is to remove one and make room
+	if (mine.length >= walletConstants.limit) return 'WalletFull.' // At the limit; the remedy is to remove one and make room.
 	return false
 }
 
-// record proof a user controls an Ethereum address; returns {ok: true} once the proof stands, or {ok: false, outcome} when a rule declines it
-// the rules live here beside the write rather than up at the endpoint, so no path can reach the table around them
-// nonce names the challenge that proved it, which becomes the proof; blank for a proof set directly, as the tests do, which inserts one
+// Record proof a user controls an Ethereum address; returns {ok: true} once the proof stands, or {ok: false, outcome} when a rule declines it.
+// The rules live here beside the write rather than up at the endpoint, so no path can reach the table around them.
+// nonce names the challenge that proved it, which becomes the proof; blank for a proof set directly, as the tests do, which inserts one.
 export async function credentialWalletSet({userTag, address, nonce = ''}) {
 	checkTag(userTag)
 	checkText(address)
@@ -765,11 +765,11 @@ export async function credentialWalletSet({userTag, address, nonce = ''}) {
 	if (!v.ok) toss('use', {address})
 	let forms = {f0: v.f0, f1: v.f1, f2: v.f2} // the address in its three forms, on every ledger row this writes
 	let outcome = await credentialWalletRefusal({userTag, address})
-	if (!outcome && nonce) { // the proof is the challenge this nonce names, edited into it: one statement spends the nonce and records the proof, so a replayed signature finds nothing to spend
+	if (!outcome && nonce) { // The proof is the challenge this nonce names, edited into it: one statement spends the nonce and records the proof, so a replayed signature finds nothing to spend.
 		let rows = await queryUpdate('credential_table', {
 			where: {user_tag: userTag, type_text: 'Ethereum.', f0_text: v.f0, event_text: 'Challenged.', json: {nonce}},
 			set: {event_text: 'Proven.'},
-		}) // the nonce and the connector stay in json, so the proof keeps the challenge's story
+		}) // The nonce and the connector stay in JSON, so the proof keeps the challenge's story.
 		if (!rows.length) outcome = 'Expired.' // already spent, by another tab or by a replay that got in first
 	}
 	if (outcome) {
@@ -814,15 +814,15 @@ contract wallets, which genuinely cannot be checked without asking the contract,
 again shortly" during an outage instead of being told their good signature is bad.
 */
 
-// wallet prove step 1: the page has connected a wallet and wants to prove the person at this browser controls it
-// returns {outcome} when a rule declines the flow before it starts, or {nonce} to go ahead
+// Wallet prove step 1: the page has connected a wallet and wants to prove the person at this browser controls it.
+// Returns {outcome} when a rule declines the flow before it starts, or {nonce} to go ahead.
 export async function credentialWalletProve1({userTag, address, connector}) {
 	checkTag(userTag)
 	checkText(address)
 	checkAction(connector)
-	if (!walletConstants.connectors.includes(connector)) toss('use', {connector}) // the page names one of the two connectors it has; anything else is a broken caller
+	if (!walletConstants.connectors.includes(connector)) toss('use', {connector}) // The page names one of the two connectors it has; anything else is a broken caller.
 	let v = await validateWallet(address)
-	if (!v.ok) toss('use', {address}) // the page connected a real wallet, so anything else is a broken caller
+	if (!v.ok) toss('use', {address}) // The page connected a real wallet, so anything else is a broken caller.
 
 	let forms = {f0: v.f0, f1: v.f1, f2: v.f2} // the address in its three forms, on every ledger row this writes
 	await ledgerAdd({action: 'Ethereum.', event: 'Mentioned.', userTag, json: {address: forms, connector}}) // the mention, recorded before we decide so a refused attempt still leaves its trace; a ledger row only, since a mention is history and not a credential
@@ -833,13 +833,13 @@ export async function credentialWalletProve1({userTag, address, connector}) {
 		return {outcome}
 	}
 
-	let nonce = Tag() // 21 base62 characters; the page embeds this in the SIWE message it asks the wallet to sign
+	let nonce = Tag() // 21 base62 characters; the page embeds this in the SIWE message it asks the wallet to sign.
 	await queryDelete('credential_table', {
 		user_tag: userTag,
 		type_text: 'Ethereum.',
 		f0_text: v.f0,
 		event_text: 'Challenged.',
-	}) // one challenge per address in flight: starting again, from another tab or after walking away, replaces the earlier one, whose nonce dies with it
+	}) // One challenge per address in flight: starting again, from another tab or after walking away, replaces the earlier one, whose nonce dies with it.
 	await credentialSet({
 		userTag,
 		type: 'Ethereum.',
@@ -848,13 +848,13 @@ export async function credentialWalletProve1({userTag, address, connector}) {
 		f1: v.f1,
 		f2: v.f2,
 		json: {nonce, connector},
-	}) // the challenge: we challenged this address with this nonce, row_tick is its clock, and the connector is how she connected
+	}) // The challenge: we challenged this address with this nonce, row_tick is its clock, and the connector is how she connected.
 	await ledgerAdd({action: 'Ethereum.', event: 'Challenged.', userTag, tag: nonce, json: {address: forms, connector}})
 	return {nonce}
 }
 
-// wallet prove step 2: the page returns the SIWE message it built and the wallet's signature over it
-// returns {ok: true} once the proof is saved, or {ok: false, outcome} for a sad path the page can act on
+// Wallet prove step 2: the page returns the SIWE message it built and the wallet's signature over it.
+// Returns {ok: true} once the proof is saved, or {ok: false, outcome} for a sad path the page can act on.
 export async function credentialWalletProve2({userTag, address, message, signature}) {
 	checkTag(userTag)
 	checkText(address)
@@ -862,14 +862,14 @@ export async function credentialWalletProve2({userTag, address, message, signatu
 	checkString(signature)
 	if (signature.trim() == '') toss('type', {signature}) // 0x followed by 130 or 132 base16 characters; not checkText, as the wallet formats it and we pass it on, refusing only a blank
 	let v = await validateWallet(address)
-	if (!v.ok) toss('use', {address}) // the endpoint hands us the checksummed face; the rows hold the lowercase f0
+	if (!v.ok) toss('use', {address}) // The endpoint hands us the checksummed face; the rows hold the lowercase f0.
 	let forms = {f0: v.f0, f1: v.f1, f2: v.f2} // the address in its three forms, on every ledger row this writes
 	let refuse = async outcome => {
 		await ledgerAdd({action: 'Ethereum.', event: 'Refused.', userTag, json: {address: forms, outcome}})
 		return {ok: false, outcome}
-	} // a refusal touches no table, writes its ledger row, and answers the caller; a bad signature or a nonce we never issued is somebody pushing on the flow, the third kind of record
+	} // A refusal touches no table, writes its ledger row, and answers the caller; a bad signature or a nonce we never issued is somebody pushing on the flow, the third kind of record.
 
-	// viem arrives through the dynamic import helper rather than a static import at the top of this file: these modules are big, static imports of them have broken the cloudflare deploy before, and the grid tests name this function, which keeps whatever it references alive in every bundle a tree shaker looks at
+	// viem arrives through the dynamic import helper rather than a static import at the top of this file: these modules are big, static imports of them have broken the Cloudflare deploy before, and the grid tests name this function, which keeps whatever it references alive in every bundle a tree shaker looks at.
 	let {viem, viem_chains, viem_siwe, viem_utils} = await viemDynamicImport()
 
 	// find the challenge this message answers, by the nonce inside it
@@ -888,15 +888,15 @@ export async function credentialWalletProve2({userTag, address, message, signatu
 
 	let now = new Date() // one reading of the clock for both steps below, so a slow check can't judge the message by two different moments
 
-	// 🔑 step 1, offline: does the message say what it should, and did this address sign it?
+	// 🔑 Step 1, offline: does the message say what it should, and did this address sign it?
 	// validateSiweMessage enforces that the message was signed for our origin, around our nonce, by the address being claimed, and inside the lifetime the message declares for itself--defense in depth alongside the row's own clock
 	if (!viem_siwe.validateSiweMessage({message: parsed, domain: originDomain(), nonce, address, time: now})) {
-		return await refuse('BadSignature.') // the message itself is wrong, and no wallet of any kind could make that right
+		return await refuse('BadSignature.') // The message itself is wrong, and no wallet of any kind could make that right.
 	}
 	let valid = await viem_utils.verifyMessage({address, message, signature}) // recover the signer from the signature; an ordinary key-backed wallet--very nearly every wallet--proves itself right here, touching no network at all
 
-	// 🔑 step 2, on chain: a smart contract wallet holds no key to recover from, so step 1 says no even for a signature its own code would accept
-	// only that code can settle it, and it lives on the blockchain. this is the one path that needs a chain provider, and it's a corner of a corner: a minority of users bring wallets, and a minority of those are contracts
+	// 🔑 Step 2, on chain: a smart contract wallet holds no key to recover from, so step 1 says no even for a signature its own code would accept
+	// Only that code can settle it, and it lives on the blockchain. This is the one path that needs a chain provider, and it's a corner of a corner: a minority of users bring wallets, and a minority of those are contracts.
 	if (!valid && !isInSimulationMode()) {
 		let client = viem.createPublicClient({chain: viem_chains.mainnet, transport: viem.http(Key('alchemy url, secret'))}) // secret server only Alchemy key with no Origin header requirements, separate from the Origin restricted client side key; viem's transport times out at ten seconds, the only limit on this call
 		let request = {message, signature, domain: originDomain(), nonce, address, time: now.toISOString()} // what we hand the chain provider, kept whole on the closing row
@@ -908,7 +908,7 @@ export async function credentialWalletProve2({userTag, address, message, signatu
 			tag: nonce,
 			json: {address: forms},
 		}) // opening the pair before we ask
-		let t = Now() // after that row lands, so the number below times alchemy
+		let t = Now() // after that row lands, so the number below times Alchemy
 		let chainId
 		try {
 			chainId = await client.getChainId() // ask something trivial first: verifySiweMessage answers false whether the contract declined or we simply couldn't reach it, and those two owe the user completely different words
@@ -930,7 +930,7 @@ export async function credentialWalletProve2({userTag, address, message, signatu
 				duration: Now() - t,
 				json: {address: forms, request, ...makePlain({error: e})},
 			}) // closing the pair with the error as it came, from whichever of the two calls threw
-			return await refuse('Later.') // our provider is down, so we can't judge a contract wallet at all; the remedy is to wait and try again, which is what Later. means everywhere it appears
+			return await refuse('Later.') // Our provider is down, so we can't judge a contract wallet at all; the remedy is to wait and try again, which is what Later. means everywhere it appears.
 		}
 		await ledgerAdd({
 			action: 'Ethereum.',
@@ -944,8 +944,8 @@ export async function credentialWalletProve2({userTag, address, message, signatu
 	}
 	if (!valid) return await refuse('BadSignature.')
 
-	// the signature checks out: credentialWalletSet spends the nonce and saves the proof in one statement, after running the rules again,
-	// because the minutes the user spent signing were long enough for another tab or another account to change the answer
+	// The signature checks out: credentialWalletSet spends the nonce and saves the proof in one statement, after running the rules again,
+	// because the minutes the user spent signing were long enough for another tab or another account to change the answer.
 	return await credentialWalletSet({userTag, address, nonce})
 }
 
@@ -956,14 +956,14 @@ export async function credentialWalletProve2({userTag, address, message, signatu
 //  \___|_|  \___|\__,_|\___|_| |_|\__|_|\__,_|_|  \___/ \__,_|\__,_|\__|_| |_|
 //
 
-// our list of configured oauth providers
-export function oauthProviders() { // factory preset list of oauth providers; Auth.js might have more listed in preparation
+// our list of configured OAuth providers
+export function oauthProviders() { // Factory preset list of OAuth providers; Auth.js might have more listed in preparation.
 	return Key('oauth, providers, public').split(';').map(item => {
 		let [tag, name, display] = item.split('/')
 		return {tag, name, display}
 	})
 }
-export function credentialOauthParse(provider, proof) { // back from provider's oauth flow, parse from proof {account, profile, user}
+export function credentialOauthParse(provider, proof) { // back from provider's OAuth flow, parse from proof {account, profile, user}
 	checkAction(provider)
 	let email, handle, name
 
@@ -976,7 +976,7 @@ export function credentialOauthParse(provider, proof) { // back from provider's 
 		name = proof.profile.global_name // may be null when user hasn't set a display name
 	} else if (provider == 'Google.') {
 		name = proof.profile.name
-		if (email?.isGmail) handle = email.f2 // Google has no @-handle concept; for gmail/googlemail use the f2 presented form so Helga still sees googlemail.com if that's what she registered with. unification lives in f0 for matching, not display
+		if (email?.isGmail) handle = email.f2 // Google has no @-handle concept; for gmail/googlemail use the f2 presented form so Helga still sees googlemail.com if that's what she registered with. Unification lives in f0 for matching, not display.
 	} else if (provider == 'Twitter.') {
 		handle = proof.profile.data?.username // profile.data is the Twitter v2 wrapper, optional in case the shape changes
 		name = proof.profile.data?.name
@@ -988,21 +988,19 @@ export function credentialOauthParse(provider, proof) { // back from provider's 
 	return {
 		provider,
 		proof, // pass through
-		identifier: proof.account.providerAccountId, // the provider's stable id for this user, who usually never sees it. Auth.js promises always text. Most providers have long numerals (not GUIDs) like Discord 18-digit "987654321098765432", Google 21 digit, Twitter and GitHub much shorter
+		identifier: proof.account.providerAccountId, // The provider's stable id for this user, who usually never sees it. Auth.js promises always text. Most providers have long numerals (not GUIDs) like Discord 18-digit "987654321098765432", Google 21 digit, Twitter and GitHub much shorter.
 		handle, // provider's @-style username — Discord "alex_dev_42" (lowercase, unique), Twitter "mkbhd" no @ in value, GitHub "sindresorhus". Google doesn't have one so we pin the user's gmail display form. Platforms often let users change this
 		name, // provider's display name — freely typed, often changes, often contains spaces/emoji/punctuation: "Marques Brownlee", "李明", "Sindre Sorhus". No enforced format. may be empty/undefined
-		email, // validated email forms {f0, f1, f2} if greedy-validation succeeded, otherwise undefined falsey. availability varies: Google near-guaranteed (OIDC), Discord common (but null if user hasn't verified), GitHub common (auth.js fetches /user/emails when public email is private), Twitter never (Auth.js OAuth 2 doesn't return email)
+		email, // Validated email forms {f0, f1, f2} if greedy-validation succeeded, otherwise undefined falsey. Availability varies: Google near-guaranteed (OIDC), Discord common (but null if user hasn't verified), GitHub common (Auth.js fetches /user/emails when public email is private), Twitter never (Auth.js OAuth 2 doesn't return email).
 	}
 }
 
 /*
-oauth: a user can link any number of oauth accounts but only have one account for each provider
-all oauth rows share type Oauth. the provider like Discord. or Google. rides in the note
-one Proven. row per provider linked and one Challenged. row per provider in flight, the challenge edited into the proof when the
-provider answers and deleted when the callback refuses or the user cancels; a start from a browser nobody is signed in at is a
-ledger row only, and a callback with no live start of the signed-in user's is refused
+OAuth: a user can link any number of OAuth accounts but only have one account for each provider.
+All OAuth rows share type Oauth. The provider like Discord. or Google. rides in the note.
+One Proven. row per provider linked and one Challenged. row per provider in flight, the challenge edited into the proof when the provider answers and deleted when the callback refuses or the user cancels; a start from a browser nobody is signed in at is a ledger row only, and a callback with no live start of the signed-in user's is refused.
 */
-// record we're sending the person at this browser into a third party oauth flow; userTag is blank when nobody is signed in, and then only the ledger records the start
+// Record we're sending the person at this browser into a third party OAuth flow; userTag is blank when nobody is signed in, and then only the ledger records the start.
 export async function credentialOauthChallenge({userTag = '', provider}) {
 	checkTagOrBlank(userTag)
 	checkAction(provider)
@@ -1012,14 +1010,14 @@ export async function credentialOauthChallenge({userTag = '', provider}) {
 			type_text: 'Oauth.',
 			event_text: 'Challenged.',
 			json: {provider},
-		}) // one challenge per provider in flight: starting again replaces the earlier one
+		}) // One challenge per provider in flight: starting again replaces the earlier one.
 		await credentialSet({userTag, type: 'Oauth.', event: 'Challenged.', json: {provider}}) // the flow in flight, which the callback edits into the proof
 	}
 	await ledgerAdd({action: 'Oauth.', event: 'Challenged.', provider, userTag}) // every start, signed in or not, so a proof always has a start behind it and a signed-out start is itself on the record
 }
 
-// the flow ended at the provider without a proof: the user cancelled, or the provider or @auth/core refused; delete the challenge and record what came back
-// userTag and provider are blank when the handler doesn't know them, a flow that broke before naming a provider or a browser nobody is signed in at, and then only the ledger row is written
+// The flow ended at the provider without a proof: the user cancelled, or the provider or @auth/core refused; delete the challenge and record what came back.
+// userTag and provider are blank when the handler doesn't know them, a flow that broke before naming a provider or a browser nobody is signed in at, and then only the ledger row is written.
 export async function credentialOauthCancel({userTag = '', provider = '', json = {}}) {
 	checkTagOrBlank(userTag)
 	checkActionOrBlank(provider)
@@ -1030,17 +1028,17 @@ export async function credentialOauthCancel({userTag = '', provider = '', json =
 			type_text: 'Oauth.',
 			event_text: 'Challenged.',
 			json: {provider},
-		}) // the flow is over; a proof already standing is a Proven. row and stays
+		}) // The flow is over; a proof already standing is a Proven. row and stays.
 	}
 	await ledgerAdd({action: 'Oauth.', event: 'Cancelled.', provider, userTag, json})
 }
 
 /*
-record proof a user controls a third party oauth account, with information about it
-returns {ok: true} once the challenge this user started for this provider has become the proof, or {ok: false, outcome}: 'Expired.' when she has no live start, so a proof can only land on the account that set off, 'OauthAlreadyLinked.' (this user has another account for this provider), or 'OauthClaimedElsewhere.' (the providerId is held by a different cold3 account)
-writes the Oauth. ledger row beside the credential row, Proven. after the edit or Refused. with the outcome, carrying the same facts about the link and the whole proof, so the ledger tells the story of the link on its own
-ui will let user change their account with a provider by removing an old one and then adding a new one
-caller is expected to have run credentialOauthParse on the proof and pass the resulting fields here; this function is dumb storage and does no provider-specific parsing of its own
+Record proof a user controls a third party OAuth account, with information about it.
+Returns {ok: true} once the challenge this user started for this provider has become the proof, or {ok: false, outcome}: 'Expired.' when she has no live start, so a proof can only land on the account that set off, 'OauthAlreadyLinked.' (this user has another account for this provider), or 'OauthClaimedElsewhere.' (the providerId is held by a different cold3 account).
+Writes the Oauth. ledger row beside the credential row, Proven. after the edit or Refused. with the outcome, carrying the same facts about the link and the whole proof, so the ledger tells the story of the link on its own.
+UI will let user change their account with a provider by removing an old one and then adding a new one.
+Caller is expected to have run credentialOauthParse on the proof and pass the resulting fields here; this function is dumb storage and does no provider-specific parsing of its own.
 */
 export async function credentialOauthSet({userTag, provider, proof, identifier, handle, name, email}) {
 	checkTag(userTag)
@@ -1054,7 +1052,7 @@ export async function credentialOauthSet({userTag, provider, proof, identifier, 
 		email: email ? {f0: email.f0, f1: email.f1, f2: email.f2} : undefined,
 		proof,
 	} // what the ledger row carries: the facts the credential row keeps, the email when the provider gave one, and the whole proof; ?? undefined turns a null into an absent key
-	let refuse = async outcome => { // a refusal ends the flow: the challenge goes, the ledger row says why, and the caller hears the outcome
+	let refuse = async outcome => { // A refusal ends the flow: the challenge goes, the ledger row says why, and the caller hears the outcome.
 		await queryDelete('credential_table', {
 			user_tag: userTag,
 			type_text: 'Oauth.',
@@ -1065,18 +1063,18 @@ export async function credentialOauthSet({userTag, provider, proof, identifier, 
 		return {ok: false, outcome}
 	}
 
-	// the start this callback finishes: this user's live challenge for this provider, so a proof can only land on the account that set off
-	// the state cookie binds the flow to the browser; this binds it to the person, which is what stops a stranger's start at a shared computer from linking their account to hers
+	// The start this callback finishes: this user's live challenge for this provider, so a proof can only land on the account that set off.
+	// The state cookie binds the flow to the browser; this binds it to the person, which is what stops a stranger's start at a shared computer from linking their account to hers.
 	let challenge =
 		(await credentialRows({user_tag: userTag, type_text: 'Oauth.', event_text: 'Challenged.', json: {provider}}))[0]
 	if (!challenge || Now() >= challenge.row_tick + Limit.expirationUser) return await refuse('Expired.') // no live start of hers: someone else set off at this browser, or she signed in mid-flow, or it was days ago; every way, start over
 
-	// check 1: this user already has SOME account linked for this provider
+	// Check 1: this user already has SOME account linked for this provider.
 	let mine = await credentialRows({user_tag: userTag, type_text: 'Oauth.', json: {provider}, event_text: 'Proven.'})
-	if (mine.length) return await refuse('OauthAlreadyLinked.') // already linked; caller must prompt user to Remove first to switch accounts
+	if (mine.length) return await refuse('OauthAlreadyLinked.') // Already linked; caller must prompt user to Remove first to switch accounts.
 
-	// check 2: any OTHER user has THIS specific providerId linked — one provider identity, one cold3 account; queryGet filters hidden rows, so a removed claim is releasable to a new holder
-	// trust the provider: the identifier is unique per user on their side, and is in the normalized form they hand to us — we store it verbatim; credential20 indexes the identifier path this filter rides
+	// Check 2: any OTHER user has THIS specific providerId linked — one provider identity, one cold3 account; queryGet filters hidden rows, so a removed claim is releasable to a new holder.
+	// Trust the provider: the identifier is unique per user on their side, and is in the normalized form they hand to us — we store it verbatim; credential20 indexes the identifier path this filter rides.
 	let claimed = await credentialRows({type_text: 'Oauth.', json: {provider, identifier}, event_text: 'Proven.'})
 	if (claimed.some(r => r.user_tag != userTag)) return await refuse('OauthClaimedElsewhere.')
 
@@ -1087,15 +1085,15 @@ export async function credentialOauthSet({userTag, provider, proof, identifier, 
 	- (done) also watch out for and block duplicates related to the provider's id, like what if another user here has already proven this provider's third party account, with the providerId, probably the same person, but who knows? figure out what to do there
 	*/
 
-	// what the credential row keeps: the provider's email in the triad, or blanks, and in json the provider name like 'Discord.', the identifier, the user's account number there that stays the same through handle edits,
-	// the @-style handle or gmail address standing in for Google, the display name separate from the handle so both are readable, and the auth.js slice of the proof as real nested json, inner nulls verbatim, for audit and re-parsing
-	// discord and github hand over null for a handle or name the user never set, and ?? undefined turns that into an absent key, the blank of a property
+	// what the credential row keeps: the provider's email in the triad, or blanks, and in JSON the provider name like 'Discord.', the identifier, the user's account number there that stays the same through handle edits,
+	// the @-style handle or Gmail address standing in for Google, the display name separate from the handle so both are readable, and the Auth.js slice of the proof as real nested JSON, inner nulls verbatim, for audit and re-parsing
+	// Discord and GitHub hand over null for a handle or name the user never set, and ?? undefined turns that into an absent key, the blank of a property
 	let address = email ? {f0: email.f0, f1: email.f1, f2: email.f2} : {f0: '', f1: '', f2: ''}
 	let held = {provider, identifier, handle: handle ?? undefined, name: name ?? undefined, proof}
 	let rows = await queryUpdate('credential_table', {
 		where: {row_tag: challenge.row_tag},
 		set: {event_text: 'Proven.', f0_text: address.f0, f1_text: address.f1, f2_text: address.f2, json: held},
-	}) // the challenge becomes the proof, found by its own tag
+	}) // The challenge becomes the proof, found by its own tag.
 	if (!rows.length) return await refuse('Expired.') // gone between the read and the edit: another tab finished or cancelled first
 	await ledgerAdd({action: 'Oauth.', event: 'Proven.', provider, userTag, json}) // the ledger row after the credential row, from the same values
 	return {ok: true}
@@ -1106,7 +1104,7 @@ export async function credentialOauthRemove({userTag, provider}) {
 	await queryDelete('credential_table', {user_tag: userTag, type_text: 'Oauth.', json: {provider}}) // every Oauth. row of hers with this provider, the proof and any challenge in flight: absence is the answer
 	await ledgerAdd({action: 'Oauth.', event: 'Removed.', provider, userTag})
 }
-export async function credentialOauthGet({userTag}) { // list this user's linked oauth credentials across providers we currently support
+export async function credentialOauthGet({userTag}) { // list this user's linked OAuth credentials across providers we currently support
 	checkTag(userTag)
 	let rows = await credentialRows({user_tag: userTag, type_text: 'Oauth.', event_text: 'Proven.'})
 	let providerSet = new Set(oauthProviders().map(p => p.tag))
@@ -1118,7 +1116,7 @@ export async function credentialOauthGet({userTag}) { // list this user's linked
 			handle: r.json.handle ?? '',
 			name: r.json.name ?? '',
 			email: r.f2_text,
-		})) // an absent key is the note's blank, and callers keep getting ''
+		})) // An absent key is the note's blank, and callers keep getting ''.
 }
 
 //                    _            _   _       _         _
@@ -1130,9 +1128,9 @@ export async function credentialOauthGet({userTag}) { // list this user's linked
 
 /*
 email and phone: a user can prove they control any number of addresses; they're all peers, with no main or default
-an address she holds is one Proven. row, and an address she is proving is one Challenged. row, which becomes the proof when the code checks out, or is deleted when the flow ends any other way
+An address she holds is one Proven. row, and an address she is proving is one Challenged. row, which becomes the proof when the code checks out, or is deleted when the flow ends any other way.
 both may stand at once when she proves an address she already holds, like a sudo check; then the proof is the address, and finishing edits the proof and deletes the challenge, while abandoning leaves the proof untouched
-a mention is a ledger row only: that she typed an address is a fact worth keeping, and not a credential
+A mention is a ledger row only: that she typed an address is a fact worth keeping, and not a credential.
 remove deletes every row about that address, so a removed address doesn't linger looking pending; adding it again starts fresh
 v throughout is the result of validateEmailOrPhone, carrying the three forms and .type like 'Email.' or 'Phone.'
 */
@@ -1142,10 +1140,10 @@ export async function credentialOtpHolder({type, f0}) { // which user, if any, h
 	let rows = await credentialRows({type_text: type, f0_text: f0, event_text: 'Proven.'})
 	let row = rows[0]
 	if (row) return {userTag: row.user_tag}
-	return false // nobody has proven it; mentions and challenges don't reserve an address for anyone
+	return false // Nobody has proven it; mentions and challenges don't reserve an address for anyone.
 }
 
-// record in the ledger that a user mentioned an address, a fact worth keeping and not a credential; outcome is why the send refused to go on, Held., CoolSoft., or CoolHard., or blank when a code went out
+// Record in the ledger that a user mentioned an address, a fact worth keeping and not a credential; outcome is why the send refused to go on, Held., CoolSoft., or CoolHard., or blank when a code went out.
 export async function credentialOtpMentioned({userTag, type, v, outcome = ''}) {
 	checkTag(userTag)
 	checkActionOrBlank(outcome)
@@ -1160,7 +1158,7 @@ export async function credentialOtpMentioned({userTag, type, v, outcome = ''}) {
 export async function credentialOtpChallenged({userTag, type, v, provider, tag = ''}) { // record we used provider to send a code to address v; tag names the challenge, and a row without one, like a fixture in the tests, never reads as live
 	checkTag(userTag)
 	checkAction(provider)
-	checkTagOrBlank(tag) // provider is a canonical tag like 'Amazon.' or 'Twilio.'; the endpoint maps the page's single letter before any of this
+	checkTagOrBlank(tag) // provider is a canonical tag like 'Amazon.' or 'Twilio.'; the endpoint maps the page's single letter before any of this.
 	await queryDelete('credential_table', {user_tag: userTag, type_text: type, f0_text: v.f0, event_text: 'Challenged.'}) // one challenge per address in flight: a resend replaces her earlier one, whose code dies with it; scoped by owner, so a housemate's challenge to the same address rides on
 	await credentialSet({
 		userTag,
@@ -1181,23 +1179,23 @@ export async function credentialOtpChallenged({userTag, type, v, provider, tag =
 	}) // the state of the flow, with the challenge in the tag margin and the provider in its column; the dealing itself is the send's own pair
 }
 
-export async function credentialOtpProven({userTag, type, v, tag = ''}) { // the user typed the correct code; save proof they control this address, naming the challenge that proved it so the proof points at its history
+export async function credentialOtpProven({userTag, type, v, tag = ''}) { // The user typed the correct code; save proof they control this address, naming the challenge that proved it so the proof points at its history.
 	checkTag(userTag)
 	checkTagOrBlank(tag)
 	let holder = await credentialOtpHolder({type, f0: v.f0})
-	if (holder && holder.userTag != userTag) return false // another user proved it first, maybe while this challenge was live; decline the claim so an address never has two holders
+	if (holder && holder.userTag != userTag) return false // Another user proved it first, maybe while this challenge was live; decline the claim so an address never has two holders.
 	let cells = {user_tag: userTag, type_text: type, f0_text: v.f0, event_text: 'Challenged.'}
 	if (tag) cells.json = {tag} // her challenge for this address, the one the tag names when the caller has it
 	let challenge = (await credentialRows(cells))[0]
-	if (!challenge) return false // no start of this flow; the user removed the address mid-challenge, and a late correct code shouldn't resurrect it
+	if (!challenge) return false // No start of this flow; the user removed the address mid-challenge, and a late correct code shouldn't resurrect it.
 	let held = (await credentialRows({user_tag: userTag, type_text: type, f0_text: v.f0, event_text: 'Proven.'}))[0] // the proof she already holds, when she is proving an address again
-	if (held) { // the proof stands, takes the new face and the tag that proved it again, and the challenge is done
+	if (held) { // The proof stands, takes the new face and the tag that proved it again, and the challenge is done.
 		await queryUpdate('credential_table', {
 			where: {row_tag: held.row_tag},
 			set: {f1_text: v.f1, f2_text: v.f2, json: tag ? {tag} : {}},
 		})
 		await queryDelete('credential_table', {row_tag: challenge.row_tag})
-	} else { // the challenge becomes the proof: the same row edited, with the tag that proved it kept in its json
+	} else { // The challenge becomes the proof: the same row edited, with the tag that proved it kept in its JSON.
 		await queryUpdate('credential_table', {
 			where: {row_tag: challenge.row_tag},
 			set: {event_text: 'Proven.', f1_text: v.f1, f2_text: v.f2, json: tag ? {tag} : {}},
@@ -1207,15 +1205,15 @@ export async function credentialOtpProven({userTag, type, v, tag = ''}) { // the
 	return true
 }
 
-// a user's addresses of one type, and her live challenges among them, from one read: {addresses, challenges}
-// an address is a Proven. row she holds or a live Challenged. row she is proving, and each live challenge is also an enter box
+// A user's addresses of one type, and her live challenges among them, from one read: {addresses, challenges}
+// An address is a Proven. row she holds or a live Challenged. row she is proving, and each live challenge is also an enter box.
 export async function credentialOtpGet({userTag, type}) {
 	checkTag(userTag)
 	let rows = await credentialRows({user_tag: userTag, type_text: type}) // her Proven. and Challenged. rows, newest first
 	let proofs = rows.filter(r => r.event_text == 'Proven.')
 	let live = rows.filter(r =>
 		r.event_text == 'Challenged.' && isText(r.json.tag) && Now() < r.row_tick + otpConstants.expiration
-	) // live while it carries a tag and is inside its twenty minutes; a stale one is ignored until the next send replaces it, and a row without a tag, like a test fixture, never reads as live
+	) // Live while it carries a tag and is inside its twenty minutes; a stale one is ignored until the next send replaces it, and a row without a tag, like a test fixture, never reads as live.
 	let addresses = proofs.map(r => ({f0: r.f0_text, f1: r.f1_text, f2: r.f2_text, event: 'Proven.'}))
 	for (let r of live) {
 		if (!addresses.some(a => a.f0 == r.f0_text)) {
@@ -1244,8 +1242,8 @@ export async function credentialOtpRemove({userTag, type, f0}) { // delete every
 //  \___|_|  \___|\__,_|\___|_| |_|\__|_|\__,_|_| |_.__/|_|  \___/ \_/\_/ |___/\___|_|
 //
 
-// browser: one Proven. row per browser a user is signed in at, hash_text holding the browser hash and the note empty
-// sign-in takes the browser over, one row per hash whoever's it was, and sign-out anywhere deletes every row of the user's, so it means everywhere
+// Browser: one Proven. row per browser a user is signed in at, hash_text holding the browser hash and the note empty.
+// Sign-in takes the browser over, one row per hash whoever's it was, and sign-out anywhere deletes every row of the user's, so it means everywhere.
 export async function credentialBrowserGet({browserHash}) { // what user, if any, is signed in at this browser?
 	checkHash(browserHash)
 	let rows = await credentialRows({type_text: 'Browser.', hash_text: browserHash, event_text: 'Proven.'}) // the hottest query in the application, riding credential19
@@ -1273,8 +1271,8 @@ export async function credentialBrowserRemove({userTag}) { // sign this user out
 //  \___|_|  \___|\__,_|\___|_| |_|\__|_|\__,_|_| |_| |_|\__,_|_| |_| |_|\___|
 //
 
-// name: one Proven. row per user, edited in place when it changes and deleted when removed; f0 and f2 are unique across users, which credentialNameCheck keeps by reading first
-// lookup between user tags and names to render a profile page, let the user see their name, or choose or change it
+// Name: one Proven. row per user, edited in place when it changes and deleted when removed; f0 and f2 are unique across users, which credentialNameCheck keeps by reading first.
+// Lookup between user tags and names to render a profile page, let the user see their name, or choose or change it.
 export async function credentialNameGet({ // returns false not found, or {userTag, name} with all three valid name forms
 	// provide any one of these:
 	userTag, // get a user's name, all three forms, if the user exists and has a name; used to show the user their own name info
@@ -1312,7 +1310,7 @@ export async function credentialNameSet({userTag, raw1, raw2}) {
 		where: {user_tag: userTag, type_text: 'Name.', event_text: 'Proven.'},
 		set: {f0_text: v.f0, f1_text: v.f1, f2_text: v.f2},
 	}) // change the name she has by editing its row, all three forms at once
-	if (!rows.length) await credentialSet({userTag, type: 'Name.', event: 'Proven.', f0: v.f0, f1: v.f1, f2: v.f2}) // she had none, so this is her first, or her first since a remove
+	if (!rows.length) await credentialSet({userTag, type: 'Name.', event: 'Proven.', f0: v.f0, f1: v.f1, f2: v.f2}) // She had none, so this is her first, or her first since a remove.
 	await ledgerAdd({action: 'Name.', event: 'Proven.', userTag, json: {name: {f0: v.f0, f1: v.f1, f2: v.f2}}}) // the three forms taken; the name this replaced, if any, is in the ledger row before this one
 	return v
 }
@@ -1328,8 +1326,8 @@ export async function credentialNameCheck({ // returns false taken or not valid,
 	if (!(v1.ok && v2.ok)) return false
 
 	if (await credentialNameGet({f0: v1.f0})) return false // make sure desired route, normalized, is not already taken
-	if (await credentialNameGet({f2: v2.f2})) return false // we also require display names to be unique
-	return bundleValid({f0: v1.f0, f1: v1.f1, f2: v2.f2}) // note how we composite together both validated objects ✂️
+	if (await credentialNameGet({f2: v2.f2})) return false // We also require display names to be unique.
+	return bundleValid({f0: v1.f0, f1: v1.f1, f2: v2.f2}) // Note how we composite together both validated objects ✂️
 }
 
 // remove a user's name credential, freeing it for others
@@ -1408,9 +1406,9 @@ export async function credentialRows(cells) {
 export async function credentialSet({userTag, type, event, f0 = '', f1 = '', f2 = '', hash = '', json = {}}) {
 	checkTag(userTag)
 	checkText(type)
-	checkEvent(event) // these three are required, everything else is optional; event is a tag like 'Proven.'
+	checkEvent(event) // These three are required, everything else is optional; event is a tag like 'Proven.'
 	check({String: [f0, f1, f2]})
-	checkHashOrBlank(hash) // the row's one meaningful hash, or blank; json is guarded below by level2's isPlain check on the cell
+	checkHashOrBlank(hash) // The row's one meaningful hash, or blank; JSON is guarded below by level2's isPlain check on the cell.
 	await queryAddRow({
 		table: 'credential_table',
 		row: {
@@ -1537,9 +1535,9 @@ The charter: what ledger_table is for, and the rules every writer follows
 
 The ledger documents three kinds of thing, each completely, everything we know at the moment and nothing less. Changes of state inside the application: Alice changes her password, removes an email, adds a phone, kept so a later version of the site can act on the history and staff can see what an account went through. Every dealing with a third party: we asked Twilio this and they answered this, with the tick and the duration on each, so a query can show that a send always took five seconds until the day it took fifteen. And records around addresses that could be contested between users, two people each believing they are alice.k@gmail.com, or someone scanning by misusing a credential flow: the radar that shows where the system is being pushed, so a vulnerability is understood from its record long after.
 
-Every mutation of a live table writes its ledger row, and the function that mutates is the function that records. Not the endpoint above it, so a new caller cannot forget, and a grid test that walks the function proves the row. Every mutating function in this file has the same three parts, top to bottom: the checks on its parameters, the table change, and the ledger write, both reading the same locals. The row records what the function was asked to do, from the values it was given, never what the table held before or after, so the two calls stay independent; history is the rows read in order, and the sessions a sign-out ended are the Proven. rows above it. A refusal gets its row too, since it sits beside table changes that have theirs and is often the clearest picture of an attack; the exceptions are paths where nobody else is involved and nothing is contested, like a wrong first code during totp enrollment or a name that is taken.
+Every mutation of a live table writes its ledger row, and the function that mutates is the function that records. Not the endpoint above it, so a new caller cannot forget, and a grid test that walks the function proves the row. Every mutating function in this file has the same three parts, top to bottom: the checks on its parameters, the table change, and the ledger write, both reading the same locals. The row records what the function was asked to do, from the values it was given, never what the table held before or after, so the two calls stay independent; history is the rows read in order, and the sessions a sign-out ended are the Proven. rows above it. A refusal gets its row too, since it sits beside table changes that have theirs and is often the clearest picture of an attack; the exceptions are paths where nobody else is involved and nothing is contested, like a wrong first code during TOTP enrollment or a name that is taken.
 
-A row is complete, and duplicates nothing. Complete: an address or a name in all three forms under a key named for what it is, the guess that was typed, the tag of the challenge, and for a dealing with a provider the whole object we handed them and the whole object they handed back, however large, the otp send's message text included, because the row is the record of what we did. Never a secret: no password hash, no totp secret; a wallet nonce rides because the page holds it in the clear anyway. Not duplicated: a cell with no natural value stays blank, and nothing is hashed or invented to fill a column. A dealing with a third party is its own row, separate from the row about the user's data, so a query by provider finds the dealings without the user's rows in the way, and a query by user finds the user's rows without the provider's payloads.
+A row is complete, and duplicates nothing. Complete: an address or a name in all three forms under a key named for what it is, the guess that was typed, the tag of the challenge, and for a dealing with a provider the whole object we handed them and the whole object they handed back, however large, the otp send's message text included, because the row is the record of what we did. Never a secret: no password hash, no TOTP secret; a wallet nonce rides because the page holds it in the clear anyway. Not duplicated: a cell with no natural value stays blank, and nothing is hashed or invented to fill a column. A dealing with a third party is its own row, separate from the row about the user's data, so a query by provider finds the dealings without the user's rows in the way, and a query by user finds the user's rows without the provider's payloads.
 
 A dealing gets two rows, Asked. before the call and Answered. after, joined by the challenge or nonce in tag_text, with how long we waited in duration on the close. A provider that never answers leaves the open row with no close, and counting those is how we learn how often that happens. The instrument needs no timeout of ours, which is why none is set. For the message send the wait spans the hop through our lambda, cold start included, and the provider's own time rides inside the task the close carries.
 
@@ -1626,7 +1624,7 @@ Three cells in ledger_table say what a row is about, and they read as a sentence
 
 event_text is the verb. Mentioned., Challenged., Proven., Refused., Cancelled., Removed., Expired., and Closed. say what happened to the user's data. Asked. and Answered. are a pair around a dealing with a third party, one written before the call and one after, so an Asked. with no Answered. beside it is a call that never came back.
 
-provider_text names that third party wherever one is in the row: the provider that carried a code, the provider an oauth account is with, the chain provider we asked. It stays blank when none was involved.
+provider_text names that third party wherever one is in the row: the provider that carried a code, the provider an OAuth account is with, the chain provider we asked. It stays blank when none was involved.
 
 None of this is a list to enforce or complete. checkActionOrBlank checks that a word is shaped like a tag, not that it appears here, and the grid tests pin the exact word each flow writes. The discipline is a habit at each site instead: use the same word when it is the same thing, and use the word the surrounding flow already uses. A list the code enforced would have to be edited before any new flow could record anything, and would go stale the first time somebody worked around it.
 */
@@ -1639,7 +1637,7 @@ export async function ledgerAddMany(a) { // keep a lasting record of something t
 	await queryAddRows({table: 'ledger_table', rows})
 }
 function _ledgerRow(e, now) { // check one record and shape it as a ledger_table row; the one place a ledger row is assembled, so a batch and a single insert can never drift apart
-	let door = getDoor() // the request this record belongs to, for its ip and origin; tosses when there is none, because a ledger row with no request behind it is a bug in the caller
+	let door = getDoor() // the request this record belongs to, for its IP and origin; tosses when there is none, because a ledger row with no request behind it is a bug in the caller
 	checkHash(wrapper.hash)
 	let {
 		action, // the subject of the record, like 'Email.'
@@ -1648,7 +1646,7 @@ function _ledgerRow(e, now) { // check one record and shape it as a ledger_table
 		browserHash = door.browserHash, // the browser that was here, from the door like the ip and origin, unless the record names one itself, as a hit does with the hash it was given
 		userTag = '', // the user, or blank if nobody's identified
 		hash = '', // the row's one meaningful hash when what happened was about something we can name that way, so every record about that thing is an indexed lookup; blank when it wasn't
-		tag = '', // the row's one meaningful tag when what happened was about something we name that way, like the otp challenge a code belongs to; blank when it wasn't, which is the common case
+		tag = '', // the row's one meaningful tag when what happened was about something we name that way, like the OTP challenge a code belongs to; blank when it wasn't, which is the common case
 		duration = -1, // how long we waited on a third party, in milliseconds, on the row that closes the pair; -1 everywhere else
 		json = {}, // everything else about what happened, kept as data a later reader can query and read back
 		browser = door.browser, // the browser's account of itself, the door's agent string unless the record extends it, as a hit does with what the page said about its graphics
@@ -1681,8 +1679,8 @@ export async function recordHit({browserHash, userTag, graphics}) { // record a 
 	checkHash(browserHash)
 	checkTagOrBlank(userTag)
 	checkPlain(graphics)
-	checkHash(wrapper.hash) // the hash below folds it in, so it's checked here before use as well as in the row
-	let door = getDoor() // the origin, ip, geography, and agent come from the request above, not from the caller
+	checkHash(wrapper.hash) // The hash below folds it in, so it's checked here before use as well as in the row.
+	let door = getDoor() // The origin, IP, geography, and agent come from the request above, not from the caller.
 
 	let now = Now()
 	let browser = {...door.browser, ...graphics} // the browser's account of itself, plus the page's account of the browser's graphics
@@ -1696,7 +1694,7 @@ export async function recordHit({browserHash, userTag, graphics}) { // record a 
 		browser,
 		wrapper: wrapper.hash,
 	})
-	let row = _ledgerRow({action: 'Hit.', browserHash, userTag, hash, browser}, now) // everything a hit knows has a column, so its json stays {}
+	let row = _ledgerRow({action: 'Hit.', browserHash, userTag, hash, browser}, now) // Everything a hit knows has a column, so its JSON stays {}.
 	await queryAddRowIfHashUnique({table: 'ledger_table', row}) // ledger7 refuses the row when this hour already holds the visit, and the helper takes that quietly
 }
 
@@ -1786,7 +1784,7 @@ export async function settingRead(name, defaultValue) {
 	checkText(name)
 	checkString(defaultValueText)
 	let rows = await queryGet('settings_table', {setting_name_text: name})
-	let row = rows[0] // unique index guarantees 0 or 1 visible rows per setting name
+	let row = rows[0] // Unique index guarantees 0 or 1 visible rows per setting name.
 	if (!row) {
 		row = {setting_name_text: name, setting_value_text: defaultValueText}
 		await queryAddRow({table: 'settings_table', row})

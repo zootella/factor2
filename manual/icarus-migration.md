@@ -1,8 +1,6 @@
 # icarus migration
 
-This file is for the day a project that calls icarus's helpers switches to calling ergo's instead. icarus marks each of its own functions with how ergo's compares: the same, different in a way the mark says in a few words, or staying in icarus to be rebuilt on what ergo has. Those marks are the list to work from, function by function. This file holds what a mark can't: the differences that run through many functions, and the ones that take more than a few words to say. A difference the two projects mean to remove isn't here, since it's settled between them and then it's gone.
-
-ergo's comments and documentation describe ergo as it is, and leave the differences to icarus's marks and this file. Each claim here was checked against icarus's own code, most of them by running it beside ergo's. icarus is JavaScript, so this file uses the JavaScript edition's names.
+Here *icarus* means cold3's icarus. Code written against it, like cold3's site and Lambda functions, calls ergo's helpers instead when it comes to factor2, and this file is for that day. cold3's icarus marks each of its functions with how ergo's compares: the same, different in a way the mark says in a few words, or staying in icarus to be rebuilt on what ergo has. Those marks are the list to work from, function by function. This file holds what a mark can't: the differences that run through many functions, and the ones that take more than a few words to say. Each was checked by running cold3's icarus beside ergo, and the names are the JavaScript edition's.
 
 ## Everywhere
 

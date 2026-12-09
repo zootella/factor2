@@ -1,5 +1,5 @@
 // grid tests--the integration suite over the simulated database, moved out of the level files august 2026
-// vitest runs this file with the unit tests; nothing imports it, so the tests, their helpers, and the fake database adapter never ride in a production bundle or the lambda artifact
+// Vitest runs this file with the unit tests; nothing imports it, so the tests, their helpers, and the fake database adapter never ride in a production bundle or the lambda artifact.
 
 import {test, assert, beforeAll} from 'vitest'
 const {ok} = assert // keep the short name tiny tests used, so test bodies stay as they were
@@ -103,12 +103,12 @@ const gridDoor = {
 } // the door grid tests run below, holding the four cells, the browser hash, and the tag that ledger writes read from a door, so every row they write names the request it came from
 function grid(f) {
 	test('', () => doorAsyncLocalStorageRun(gridDoor, f))
-} // every grid test runs with the test door retrievable below it, the way request code does; they run in the order written, and share one database
+} // Every grid test runs with the test door retrievable below it, the way request code does; they run in the order written, and share one database.
 function random32() {
 	return Data({random: hash_size}).base32()
 } // 32 random bytes in base32, a made-up hash for a test to put where a real one goes; the tests below want a great many of them
 
-// the otp tests read each code from the inbox the simulation database carries, which send fills in place of handing the message to the lambda, the way a person reads the code from their email or texts
+// The OTP tests read each code from the inbox the simulation database carries, which send fills in place of handing the message to the lambda, the way a person reads the code from their email or texts.
 async function _otpCode(f0) {
 	return (await getDatabase()).inbox.findLast(m => m.f0 == f0)
 } // the newest message to an address: {type, f0, tag, answer}
@@ -125,38 +125,38 @@ async function _otpLive(userTag, type) {
 	return (await credentialOtpGet({userTag, type})).challenges
 } // the user's live challenges of one type, as the snapshot projects them
 
-grid(async () => { // otp: sanity check
-	let userTag = Tag() // otp flows require a signed-in user; the endpoint resolves the tag from the browser and passes it down
-	let v = validateEmailOrPhone(Tag() + '@example.com') // a random address keeps trail rate limits from earlier test runs out of this test
+grid(async () => { // OTP: sanity check
+	let userTag = Tag() // OTP flows require a signed-in user; the endpoint resolves the tag from the browser and passes it down.
+	let v = validateEmailOrPhone(Tag() + '@example.com') // A random address keeps trail rate limits from earlier test runs out of this test.
 
 	let sendResult = await credentialOtpSend({v, provider: 'Amazon.', userTag})
 	ok(sendResult.success)
 	let m = await _otpCode(v.f0)
-	ok(m.tag && m.answer) // the code went out, with the tag that names the challenge
+	ok(m.tag && m.answer) // The code went out, with the tag that names the challenge.
 	let live = await _otpLive(userTag, 'Email.')
-	ok(live.length == 1 && live[0].tag == m.tag && live[0].address.f0 == v.f0 && live[0].start > 0) // the challenge is a row, and the snapshot projects it as tag, start, and address, never the answer
+	ok(live.length == 1 && live[0].tag == m.tag && live[0].address.f0 == v.f0 && live[0].start > 0) // The challenge is a row, and the snapshot projects it as tag, start, and address, never the answer.
 	let row = (await credentialRows({user_tag: userTag, event_text: 'Challenged.'}))[0]
-	ok(row.json.tag == m.tag && row.json.provider == 'Amazon.' && row.hash_text == '') // the row carries the tag beside the provider, and binds to no browser
+	ok(row.json.tag == m.tag && row.json.provider == 'Amazon.' && row.hash_text == '') // The row carries the tag beside the provider, and binds to no browser.
 
 	let enterResult = await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag})
 	ok(enterResult.success)
-	ok((await _otpLive(userTag, 'Email.')).length == 0) // the challenge closed: it became the proof, so nothing is in flight
+	ok((await _otpLive(userTag, 'Email.')).length == 0) // The challenge closed: it became the proof, so nothing is in flight.
 	let proof = (await credentialRows({user_tag: userTag, event_text: 'Proven.'}))[0]
-	ok(proof.row_tag == row.row_tag && proof.json.tag == m.tag) // the proof is the challenge's own row, naming the challenge that proved it
+	ok(proof.row_tag == row.row_tag && proof.json.tag == m.tag) // The proof is the challenge's own row, naming the challenge that proved it.
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1) // one row: no mention, and no spent challenge behind it
 })
-grid(async () => { // otp: two addresses in flight at once, alice's email and phone
+grid(async () => { // OTP: two addresses in flight at once, Alice's email and phone
 	let userTag = Tag()
 	let e = validateEmailOrPhone(Tag() + '@example.com'), p = validateEmailOrPhone('(510) 555-1234')
 
-	// alice requests a code to her email, then a minute later, her phone
+	// Alice requests a code to her email, then a minute later, her phone.
 	await credentialOtpSend({v: e, provider: 'Twilio.', userTag})
 	ageNow(Time.minute)
 	await credentialOtpSend({v: p, provider: 'Amazon.', userTag})
 	ok((await _otpLive(userTag, 'Email.')).length == 1 && (await _otpLive(userTag, 'Phone.')).length == 1) // one live challenge of each type
 	let me = await _otpCode(e.f0), mp = await _otpCode(p.f0)
 
-	// she guesses wrong for email, then correct for phone, then correct for email
+	// She guesses wrong for email, then correct for phone, then correct for email.
 	ageNow(Time.minute)
 	ok((await credentialOtpEnter({tag: me.tag, guess: '101', userTag})).outcome == 'Wrong.')
 	ageNow(Time.minute)
@@ -166,7 +166,7 @@ grid(async () => { // otp: two addresses in flight at once, alice's email and ph
 	ok((await credentialOtpEnter({tag: me.tag, guess: me.answer, userTag})).success)
 	ok((await _otpLive(userTag, 'Email.')).length == 0)
 })
-grid(async () => { // otp: code expires after 20 minutes
+grid(async () => { // OTP: code expires after 20 minutes
 	let userTag = Tag()
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 
@@ -180,7 +180,7 @@ grid(async () => { // otp: code expires after 20 minutes
 	ok((await _otpLive(userTag, 'Email.')).length == 0) // and the snapshot no longer offers the stale challenge, though its row stays visible in the table
 	ok((await credentialRows({user_tag: userTag, event_text: 'Challenged.'})).length == 1)
 })
-grid(async () => { // otp: 3 wrong guesses then correct works; 4 wrong exhausts code
+grid(async () => { // OTP: 3 wrong guesses then correct works; 4 wrong exhausts code
 	let userTag = Tag()
 	let v3 = validateEmailOrPhone(Tag() + '@example.com'), v4 = validateEmailOrPhone(Tag() + '@example.com')
 
@@ -201,17 +201,17 @@ grid(async () => { // otp: 3 wrong guesses then correct works; 4 wrong exhausts 
 	ok((await credentialOtpEnter({tag: m4.tag, guess: m4.answer, userTag})).outcome == 'Expired.') // fifth correct rejected: the challenge is gone
 	ok((await _otpLive(userTag, 'Email.')).length == 0)
 
-	let wrong = await _ledger(userTag, 'Email.', 'Refused.') // every wrong guess left a row naming the browser that made it, with the guesses left
+	let wrong = await _ledger(userTag, 'Email.', 'Refused.') // Every wrong guess left a row naming the browser that made it, with the guesses left.
 	ok(
 		wrong.length == 6 &&
 			wrong.every(r => r.json.outcome == 'Wrong.' && isText(r.json.guess) && isText(r.json.address.f0)) &&
 			wrong.filter(r => r.tag_text == m4.tag).length == 3 && wrong.filter(r => r.json.lives == 1).length == 2,
 	)
-	let expired = await _ledger(userTag, 'Email.', 'Expired.') // the fourth wrong guess closed the challenge; the fifth try found nothing live and wrote nothing
+	let expired = await _ledger(userTag, 'Email.', 'Expired.') // The fourth wrong guess closed the challenge; the fifth try found nothing live and wrote nothing.
 	ok(expired.length == 1 && expired[0].tag_text == m4.tag)
 	ok((await _ledger(userTag, 'Email.', 'Proven.')).length == 1) // the code that was right
 })
-grid(async () => { // otp: replacement code kills previous code to same address
+grid(async () => { // OTP: replacement code kills previous code to same address
 	let userTag = Tag()
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 
@@ -228,7 +228,7 @@ grid(async () => { // otp: replacement code kills previous code to same address
 	ok((await credentialOtpEnter({tag: m1.tag, guess: m1.answer, userTag})).outcome == 'Expired.') // correct but invalidated
 	ok((await credentialOtpEnter({tag: m2.tag, guess: m2.answer, userTag})).success) // second code works
 })
-grid(async () => { // otp: a correct guess closes the challenge, so the same right answer a second time finds nothing
+grid(async () => { // OTP: a correct guess closes the challenge, so the same right answer a second time finds nothing
 	let userTag = Tag()
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 
@@ -237,7 +237,7 @@ grid(async () => { // otp: a correct guess closes the challenge, so the same rig
 	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag})).success) // correct
 	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag})).outcome == 'Expired.') // the same right answer again: the challenge is gone, so there's nothing to answer
 })
-grid(async () => { // otp: hard limit of 24 codes per address per day
+grid(async () => { // OTP: hard limit of 24 codes per address per day
 	let v = validateEmailOrPhone(Tag() + '@example.com') // attacker targets a single address
 	const send = async () => await credentialOtpSend({v, provider: 'Amazon.', userTag: Tag()}) // each send from a different user; the limits are per address, not per user
 	for (let i = 0; i < 24; i++) { // send 24 messages, 5 minutes apart
@@ -260,14 +260,14 @@ grid(async () => { // otp: hard limit of 24 codes per address per day
 
 	let mentions = (await queryGet('ledger_table', {action_text: 'Email.', event_text: 'Mentioned.'})).filter(r =>
 		r.json.address.f0 == v.f0
-	) // by the address in json, since every send came from a different user
+	) // by the address in JSON, since every send came from a different user
 	ok(
 		mentions.length == 27 && mentions.filter(r => r.json.outcome == 'CoolHard.').length == 2 &&
 			mentions.filter(r => !r.json.outcome).length == 25,
-	) // the two refusals are on the record with why, beside the sends that went out
+	) // The two refusals are on the record with why, beside the sends that went out.
 })
 
-grid(async () => { // otp: soft limit requires 1 minute between codes after first 2 codes in past 5 days
+grid(async () => { // OTP: soft limit requires 1 minute between codes after first 2 codes in past 5 days
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 	const send = async () => await credentialOtpSend({v, provider: 'Amazon.', userTag: Tag()}) // each send from a different user; the limits are per address, not per user
 
@@ -287,7 +287,7 @@ grid(async () => { // otp: soft limit requires 1 minute between codes after firs
 	)
 	ok(mentions.length == 7 && mentions.filter(r => r.json.outcome == 'CoolSoft.').length == 3) // every refusal on the record, the same way as the hard limit's
 })
-grid(async () => { // otp: first code to an address in 5d window is short (4 digits), then standard (6), then short again
+grid(async () => { // OTP: first code to an address in 5d window is short (4 digits), then standard (6), then short again
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 	const send = async () => await credentialOtpSend({v, provider: 'Amazon.', userTag: Tag()}) // each send from a different user; code length follows the address's history alone
 
@@ -319,7 +319,7 @@ grid(async () => { // password: set, change, verify single active, remove
 	await credentialPasswordRemove({userTag})
 	ok((await credentialPasswordGet({userTag})) == false) // now gone
 	ok(await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag}) == 0) // no row remains
-	await credentialPasswordRemove({userTag}) // a stale tab removes again: nothing to delete, and harmless
+	await credentialPasswordRemove({userTag}) // A stale tab removes again: nothing to delete, and harmless.
 	ok((await credentialPasswordGet({userTag})) == false)
 
 	let ledger = await _ledger(userTag, 'Password.') // four rows: the first set, the change, and both removes, since each records what was asked; the cycles ride and the hash never does
@@ -348,14 +348,14 @@ grid(async () => { // password: sign-in verifies a name and a hash, and every mi
 		misses.length == 2 && misses.find(r => r.json.outcome == 'UnknownName.').json.name.f0 == 'nobody-here' &&
 			misses.find(r => r.json.outcome == 'WrongPassword.').json.name.f0 == 'verify-me',
 	) // two rows, each with the name tried and why; the invalid name wrote nothing
-	ok(misses.every(r => r.user_tag_text == '' && r.browser_hash == gridDoor.browserHash)) // nobody is signed in at a browser that is trying to sign in, so the user is blank and the browser is the door's
+	ok(misses.every(r => r.user_tag_text == '' && r.browser_hash == gridDoor.browserHash)) // Nobody is signed in at a browser that is trying to sign in, so the user is blank and the browser is the door's.
 	ok((await _ledger(userTag, 'Password.', 'Refused.')).length == 0) // and the miss against her name is not filed under her, since she didn't make it
 })
-grid(async () => { // totp: set, re-enroll, verify single active, remove
+grid(async () => { // TOTP: set, re-enroll, verify single active, remove
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
-	ok((await credentialTotpGet({userTag})).secret == '') // no totp yet
+	ok((await credentialTotpGet({userTag})).secret == '') // no TOTP yet
 	await credentialTotpSet({userTag, secret: 'SECRETAAAAAAAAA1'}) // enroll
 	ok((await credentialTotpGet({userTag})).secret == 'SECRETAAAAAAAAA1') // verify enrolled
 	let first = (await credentialRows({user_tag: userTag, type_text: 'Totp.'}))[0] // her one row
@@ -375,7 +375,7 @@ grid(async () => { // totp: set, re-enroll, verify single active, remove
 	)
 	ok(ledger.every(r => makeText(r.json) == '{}'))
 })
-grid(async () => { // totp verify: a right code proves the app again, a wrong one is refused, and the guard trips after too many wrong ones in a day, each on the record with the browser that tried
+grid(async () => { // TOTP verify: a right code proves the app again, a wrong one is refused, and the guard trips after too many wrong ones in a day, each on the record with the browser that tried
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -384,7 +384,7 @@ grid(async () => { // totp verify: a right code proves the app again, a wrong on
 	let code = await totpGenerate({secret: Data({base32: secret}), now: Now()})
 	ok((await credentialTotpEnroll2({userTag, code})).ok)
 
-	ok((await credentialTotpVerify({userTag, code})).ok) // asked for a code a moment after enrolling, her app still shows the one she enrolled with, and it works
+	ok((await credentialTotpVerify({userTag, code})).ok) // Asked for a code a moment after enrolling, her app still shows the one she enrolled with, and it works.
 	let wrong = await credentialTotpVerify({userTag, code: code == '000000' ? '000001' : '000000'})
 	ok(!wrong.ok && wrong.outcome == 'Wrong.')
 	for (let i = 1; i < totp_guard_wrong_guesses; i++) {
@@ -405,9 +405,9 @@ grid(async () => { // totp verify: a right code proves the app again, a wrong on
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // a user who isn't enrolled can't be here; the page ghosts the control
+	ok(tossed) // A user who isn't enrolled can't be here; the page ghosts the control.
 })
-grid(async () => { // totp verify: a right code works once; sent again it is refused as used, two sent together can't both pass, and her app's next code works as usual
+grid(async () => { // TOTP verify: a right code works once; sent again it is refused as used, two sent together can't both pass, and her app's next code works as usual
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -417,10 +417,10 @@ grid(async () => { // totp verify: a right code works once; sent again it is ref
 		(await credentialTotpEnroll2({userTag, code: await totpGenerate({secret: Data({base32: secret}), now: Now()})})).ok,
 	)
 
-	ageNow(2 * Time.minute) // her app has moved on from the code she enrolled with
+	ageNow(2 * Time.minute) // Her app has moved on from the code she enrolled with.
 	let code = await totpGenerate({secret: Data({base32: secret}), now: Now()})
 	ok((await credentialTotpVerify({userTag, code})).ok) // the first time
-	let again = await credentialTotpVerify({userTag, code}) // somebody who watched her type it sends the same code
+	let again = await credentialTotpVerify({userTag, code}) // Somebody who watched her type it sends the same code.
 	ok(!again.ok && again.outcome == 'Used.')
 	ageNow(30 * Time.second) // the next period, where the code still falls inside the window
 	ok((await credentialTotpVerify({userTag, code})).outcome == 'Used.')
@@ -429,21 +429,21 @@ grid(async () => { // totp verify: a right code works once; sent again it is ref
 	ok((await _ledger(userTag, 'Totp.', 'Proven.')).length == 2) // the enrollment and the one time the code worked
 
 	ageNow(2 * Time.minute) // and moved on again
-	ok((await credentialTotpVerify({userTag, code})).outcome == 'Wrong.') // the old code is out of its window, and wrong like any other
+	ok((await credentialTotpVerify({userTag, code})).outcome == 'Wrong.') // The old code is out of its window, and wrong like any other.
 	let next = await totpGenerate({secret: Data({base32: secret}), now: Now()})
 	let [r1, r2] = await Promise.all([
 		credentialTotpVerify({userTag, code: next}),
 		credentialTotpVerify({userTag, code: next}),
-	]) // two requests carry her new code at the same moment
+	]) // Two requests carry her new code at the same moment.
 	ok(!(r1.ok && r2.ok)) // never both
 
 	ageNow(2 * Time.minute)
 	ok((await credentialTotpVerify({userTag, code: await totpGenerate({secret: Data({base32: secret}), now: Now()})})).ok) // and a fresh code is as good as ever
 })
-async function _totpChallengeRows(userTag) { // a user's Challenged. rows, her enrollment in flight, newest first, at most one; the enroll tests read the secret from the row the way her authenticator app holds it from the qr code
+async function _totpChallengeRows(userTag) { // a user's Challenged. rows, her enrollment in flight, newest first, at most one; the enroll tests read the secret from the row the way her authenticator app holds it from the QR code
 	return await credentialRows({user_tag: userTag, type_text: 'Totp.', event_text: 'Challenged.'})
 }
-grid(async () => { // totp enroll: the whole flow, secret to saved enrollment, with a code the secret really makes
+grid(async () => { // TOTP enroll: the whole flow, secret to saved enrollment, with a code the secret really makes
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -451,11 +451,11 @@ grid(async () => { // totp enroll: the whole flow, secret to saved enrollment, w
 	let enrollment = await credentialTotpEnroll1({userTag}) // step 1: she asks to enroll and gets a secret to scan
 	ok(isText(enrollment.uri))
 	let rows = await _totpChallengeRows(userTag)
-	ok(rows.length == 1 && rows[0].hash_text == '') // the start is a challenged row of hers, bound to no browser
-	let secret = rows[0].json.secret // the secret rides in the row, which only the server reads
+	ok(rows.length == 1 && rows[0].hash_text == '') // The start is a challenged row of hers, bound to no browser.
+	let secret = rows[0].json.secret // The secret rides in the row, which only the server reads.
 	ok(isText(secret))
 	let snapshot = await credentialTotpGet({userTag})
-	ok(snapshot.secret == '' && snapshot.enrollment.uri == enrollment.uri) // nothing proven yet, and the snapshot rebuilds the same qr code from the row, so a refresh shows what she already scanned
+	ok(snapshot.secret == '' && snapshot.enrollment.uri == enrollment.uri) // Nothing proven yet, and the snapshot rebuilds the same QR code from the row, so a refresh shows what she already scanned.
 
 	let code = await totpGenerate({secret: Data({base32: secret}), now: Now()}) // her authenticator app, which now has the secret
 	ok((await credentialTotpEnroll2({userTag, code})).ok)
@@ -472,7 +472,7 @@ grid(async () => { // totp enroll: the whole flow, secret to saved enrollment, w
 			ledger.some(r => r.event_text == 'Proven.') && ledger.every(r => !('secret' in r.json)),
 	)
 })
-grid(async () => { // totp enroll: cancel deletes the start, a wrong code is refused, a restart leaves one start, and enrolling twice is a mistake by the page above us
+grid(async () => { // TOTP enroll: cancel deletes the start, a wrong code is refused, a restart leaves one start, and enrolling twice is a mistake by the page above us
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -484,33 +484,33 @@ grid(async () => { // totp enroll: cancel deletes the start, a wrong code is ref
 	ok(rows.length == 1 && rows[0].json.secret != abandoned) // and the restart deleted the abandoned start--one enrollment in flight per user
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1) // the other row is gone
 	let stale = await totpGenerate({secret: Data({base32: abandoned}), now: Now()})
-	ok((await credentialTotpEnroll2({userTag, code: stale})).outcome == 'BadCode.') // a code from the first qr code checks against the secret that replaced it
+	ok((await credentialTotpEnroll2({userTag, code: stale})).outcome == 'BadCode.') // A code from the first QR code checks against the secret that replaced it.
 
 	await credentialTotpClear({userTag}) // then backs out
 	ok((await _totpChallengeRows(userTag)).length == 0) // the abandoned start is deleted
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 0)
 	ok((await credentialTotpGet({userTag})).enrollment == false) // and the snapshot offers nothing to resume
-	await credentialTotpClear({userTag}) // a stale tab cancels what's already gone, harmlessly
+	await credentialTotpClear({userTag}) // A stale tab cancels what's already gone, harmlessly.
 	ok((await _totpChallengeRows(userTag)).length == 0)
 
-	await credentialTotpEnroll1({userTag}) // she starts again and gets a fresh secret
+	await credentialTotpEnroll1({userTag}) // She starts again and gets a fresh secret.
 	let secret = (await _totpChallengeRows(userTag))[0].json.secret
 
 	let wrong = await credentialTotpEnroll2({userTag, code: '000000'})
 	ok(!wrong.ok && wrong.outcome == 'BadCode.') // six digits that aren't the six digits her app shows
 	ok((await credentialTotpGet({userTag})).secret == '') // and nothing saved
-	ok((await _totpChallengeRows(userTag)).length == 1) // the start stands, so she can try again with the code in front of her
+	ok((await _totpChallengeRows(userTag)).length == 1) // The start stands, so she can try again with the code in front of her.
 
 	let code = await totpGenerate({secret: Data({base32: secret}), now: Now()})
 	ok((await credentialTotpEnroll2({userTag, code})).ok)
-	await credentialTotpClear({userTag}) // a stale tab cancels after she already finished
+	await credentialTotpClear({userTag}) // A stale tab cancels after she already finished.
 	ok((await credentialTotpGet({userTag})).secret == secret) // and the enrollment stands, since clear deletes starts only
 
 	ok((await _ledger(userTag, 'Totp.', 'Cancelled.')).length == 3) // every cancel, the stale tabs' too, since each records what was asked
-	ok((await _ledger(userTag, 'Totp.', 'Refused.')).length == 0) // a wrong first code during enrollment writes nothing: nobody else is involved
+	ok((await _ledger(userTag, 'Totp.', 'Refused.')).length == 0) // A wrong first code during enrollment writes nothing: nobody else is involved.
 	ok((await _ledger(userTag, 'Totp.', 'Challenged.')).length == 3) // three starts
 
-	// now enrolled, both steps refuse to start over; the page ghosts these controls, so reaching here means it was wrong about the state
+	// Now enrolled, both steps refuse to start over; the page ghosts these controls, so reaching here means it was wrong about the state.
 	let tossed
 	tossed = false
 	try {
@@ -527,25 +527,25 @@ grid(async () => { // totp enroll: cancel deletes the start, a wrong code is ref
 	}
 	ok(tossed)
 })
-grid(async () => { // totp enroll: a start belongs to the user who made it, not to a browser; a housemate at her computer hears Expired., and she herself finishes from her phone
+grid(async () => { // TOTP enroll: a start belongs to the user who made it, not to a browser; a housemate at her computer hears Expired., and she herself finishes from her phone
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let alice = Tag(), bob = Tag()
-	await credentialTotpEnroll1({userTag: alice}) // alice starts at the kitchen computer and steps away
+	await credentialTotpEnroll1({userTag: alice}) // Alice starts at the kitchen computer and steps away.
 	let secret = (await _totpChallengeRows(alice))[0].json.secret
 	let code = await totpGenerate({secret: Data({base32: secret}), now: Now()})
 
-	let his = await credentialTotpEnroll2({userTag: bob, code}) // bob, signed in at the browser alice left, tries to finish her enrollment as his own
+	let his = await credentialTotpEnroll2({userTag: bob, code}) // Bob, signed in at the browser Alice left, tries to finish her enrollment as his own.
 	ok(!his.ok && his.outcome == 'Expired.') // no start of his, so the graceful answer: nothing in flight, start over
 	let bobs = await credentialTotpGet({userTag: bob})
-	ok(bobs.secret == '' && bobs.enrollment == false) // nothing written for him, and his snapshot shows an ordinary panel, not her qr code
+	ok(bobs.secret == '' && bobs.enrollment == false) // Nothing written for him, and his snapshot shows an ordinary panel, not her QR code.
 	ok((await _totpChallengeRows(alice)).length == 1) // and her start rides on, untouched
 
-	ok(isText((await credentialTotpGet({userTag: alice})).enrollment.uri)) // alice, signed in at her phone, sees the same qr code there
+	ok(isText((await credentialTotpGet({userTag: alice})).enrollment.uri)) // Alice, signed in at her phone, sees the same QR code there
 	ok((await credentialTotpEnroll2({userTag: alice, code})).ok) // and finishes there, with the code from the kitchen computer's screen; nothing ties a start to a browser
 	ok((await credentialTotpGet({userTag: alice})).secret == secret)
 })
-grid(async () => { // totp enroll: finishing turns the start into the enrollment, so a removed enrollment can't come back as a qr code; and a start left past twenty minutes resumes for nobody
+grid(async () => { // TOTP enroll: finishing turns the start into the enrollment, so a removed enrollment can't come back as a QR code; and a start left past twenty minutes resumes for nobody
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -556,8 +556,8 @@ grid(async () => { // totp enroll: finishing turns the start into the enrollment
 	ok((await credentialTotpEnroll2({userTag, code})).ok) // she enrolls
 	await credentialTotpRemove({userTag}) // and minutes later removes the enrollment, well inside the start's twenty minutes
 	let snapshot = await credentialTotpGet({userTag})
-	ok(snapshot.secret == '' && snapshot.enrollment == false) // not enrolled, and not offered the qr code of the enrollment she just discarded, because the start became the enrollment and remove deleted it
-	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 0) // nothing left in the table; the ledger is the evidence
+	ok(snapshot.secret == '' && snapshot.enrollment == false) // not enrolled, and not offered the QR code of the enrollment she just discarded, because the start became the enrollment and remove deleted it
+	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 0) // Nothing left in the table; the ledger is the evidence.
 
 	await credentialTotpEnroll1({userTag}) // she starts once more, and this time walks away
 	secret = (await _totpChallengeRows(userTag))[0].json.secret
@@ -565,8 +565,8 @@ grid(async () => { // totp enroll: finishing turns the start into the enrollment
 	ageNow(Limit.expirationUser + Time.minute) // and comes back tomorrow
 	let late = await credentialTotpEnroll2({userTag, code})
 	ok(!late.ok && late.outcome == 'Expired.') // answered gracefully, so the page can start her over
-	ok((await credentialTotpGet({userTag})).enrollment == false) // and her snapshot no longer offers the stale qr code
-	ok((await _totpChallengeRows(userTag)).length == 1) // the stale start is still visible in the table; nothing sweeps it, and nothing honors it
+	ok((await credentialTotpGet({userTag})).enrollment == false) // and her snapshot no longer offers the stale QR code
+	ok((await _totpChallengeRows(userTag)).length == 1) // The stale start is still visible in the table; nothing sweeps it, and nothing honors it.
 })
 grid(async () => { // wallet: a user proves two addresses, and the third is refused until they remove one
 	let {clear} = await getDatabase()
@@ -579,21 +579,21 @@ grid(async () => { // wallet: a user proves two addresses, and the third is refu
 	ok((await credentialWalletGet({userTag})).length == 0) // no wallets yet
 	ok((await credentialWalletSet({userTag, address: wallet1})).ok) // she proves her first wallet
 	ok((await credentialWalletSet({userTag, address: wallet2})).ok) // and a second beside it, which is what makes a safe rotation possible
-	ok((await credentialWalletGet({userTag})).length == 2) // both stand as peers; the second didn't replace the first
+	ok((await credentialWalletGet({userTag})).length == 2) // Both stand as peers; the second didn't replace the first.
 
-	let full = await credentialWalletSet({userTag, address: wallet3}) // a third is one too many
+	let full = await credentialWalletSet({userTag, address: wallet3}) // A third is one too many.
 	ok(!full.ok && full.outcome == 'WalletFull.')
 	ok((await credentialWalletGet({userTag})).length == 2) // and nothing was written or quietly replaced to make room
-	ok((await credentialWalletRefusal({userTag, address: wallet3})) == 'WalletFull.') // the endpoint asks this before step 1, so the wallet is never asked to sign for a proof we'd decline
-	ok((await credentialWalletRefusal({userTag, address: wallet1})) == 'WalletAlreadyProven.') // re-proving one she already holds gets its own outcome, because the remedy is different
+	ok((await credentialWalletRefusal({userTag, address: wallet3})) == 'WalletFull.') // The endpoint asks this before step 1, so the wallet is never asked to sign for a proof we'd decline.
+	ok((await credentialWalletRefusal({userTag, address: wallet1})) == 'WalletAlreadyProven.') // Re-proving one she already holds gets its own outcome, because the remedy is different.
 
 	await credentialWalletRemove({userTag, f0: wallet1}) // she retires the old wallet
 	let mine = await credentialWalletGet({userTag})
-	ok(mine.length == 1 && mine[0] == wallet2) // removal takes only the address named, leaving the other proof alone
+	ok(mine.length == 1 && mine[0] == wallet2) // Removal takes only the address named, leaving the other proof alone.
 	ok((await credentialWalletSet({userTag, address: wallet3})).ok) // and the freed slot accepts the new wallet
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 2) // two rows: the retired wallet's is gone
 
-	let ledger = await _ledger(userTag, 'Ethereum.') // three proofs, one refusal, one remove, every row carrying its address in json and no hash
+	let ledger = await _ledger(userTag, 'Ethereum.') // three proofs, one refusal, one remove, every row carrying its address in JSON and no hash
 	ok(
 		ledger.length == 5 && ledger.filter(r => r.event_text == 'Proven.').length == 3 &&
 			ledger.filter(r => r.event_text == 'Removed.').length == 1,
@@ -605,23 +605,23 @@ grid(async () => { // wallet: a user proves two addresses, and the third is refu
 	) // the user's own refusal, from the same line that writes the contested one
 	ok(ledger.find(r => r.event_text == 'Removed.').json.address.f0 == wallet1.toLowerCase())
 })
-grid(async () => { // wallet: one address, one holder — alice and bob are married and share a wallet, but hold separate accounts here
+grid(async () => { // wallet: one address, one holder — Alice and Bob are married and share a wallet, but hold separate accounts here
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let alice = Tag(), bob = Tag()
 	let shared = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' // the household wallet they both use, and both consider theirs
 
-	ok((await credentialWalletSet({userTag: alice, address: shared})).ok) // alice proves it first
+	ok((await credentialWalletSet({userTag: alice, address: shared})).ok) // Alice proves it first
 	ok((await credentialWalletHolder({f0: shared})).userTag == alice)
 
-	// bob connects the same wallet at his own account; we refuse before the flow starts, so he is never asked to sign
+	// Bob connects the same wallet at his own account; we refuse before the flow starts, so he is never asked to sign.
 	ok((await credentialWalletRefusal({userTag: bob, address: shared})) == 'WalletClaimedElsewhere.')
 	let blocked = await credentialWalletSet({userTag: bob, address: shared})
 	ok(!blocked.ok && blocked.outcome == 'WalletClaimedElsewhere.') // and the write refuses too, for anything that reaches it another way
-	ok((await credentialWalletGet({userTag: bob})).length == 0) // nothing written for bob
-	ok((await credentialWalletHolder({f0: shared})).userTag == alice) // alice's proof stands untouched
+	ok((await credentialWalletGet({userTag: bob})).length == 0) // nothing written for Bob
+	ok((await credentialWalletHolder({f0: shared})).userTag == alice) // Alice's proof stands untouched
 
-	// alice takes it off her account, and only then can bob put it on his
+	// Alice takes it off her account, and only then can Bob put it on his.
 	await credentialWalletRemove({userTag: alice, f0: shared})
 	ok((await credentialWalletHolder({f0: shared})) == false) // released, held by nobody
 	ok((await credentialWalletSet({userTag: bob, address: shared})).ok)
@@ -638,12 +638,12 @@ grid(async () => { // wallet: a remove reaches only this user's own rows, and on
 	ok((await credentialWalletSet({userTag: alice, address: aliceWallet})).ok)
 	ok((await credentialWalletSet({userTag: bob, address: bobWallet})).ok)
 
-	// bob names alice's address on a remove of his own; the query is scoped to his rows, so it finds nothing to delete
+	// Bob names Alice's address on a remove of his own; the query is scoped to his rows, so it finds nothing to delete.
 	await credentialWalletRemove({userTag: bob, f0: aliceWallet})
-	ok((await credentialWalletHolder({f0: aliceWallet})).userTag == alice) // alice's proof stands
-	ok((await credentialWalletGet({userTag: bob}))[0] == bobWallet) // and bob's own is untouched
+	ok((await credentialWalletHolder({f0: aliceWallet})).userTag == alice) // Alice's proof stands
+	ok((await credentialWalletGet({userTag: bob}))[0] == bobWallet) // and Bob's own is untouched
 
-	await credentialWalletRemove({userTag: bob, f0: strangerWallet}) // naming an address nobody here has proven is the same nothing
+	await credentialWalletRemove({userTag: bob, f0: strangerWallet}) // Naming an address nobody here has proven is the same nothing.
 	ok((await credentialWalletGet({userTag: bob})).length == 1)
 })
 grid(async () => { // wallet: retired proofs hold neither a slot nor the address, however many pile up
@@ -665,10 +665,9 @@ grid(async () => { // wallet: retired proofs hold neither a slot nor the address
 	ok((await credentialWalletGet({userTag})).length == 2) // and the limit counts only what's live
 })
 
-// the two helpers below let the grid tests that follow stand in for a real wallet: a generated key signs the very message
-// WalletPanel builds, and viem verifies an ordinary wallet's signature locally, so the whole prove flow runs offline
-async function _walletTestAccount(key) { // the keys passed in are the well known public test keys everyone in ethereum development uses; they guard nothing
-	const {privateKeyToAccount} = await import(/* @vite-ignore */ 'viem/accounts') // vite ignores this so signing machinery only a test needs stays out of every bundle
+// The two helpers below let the grid tests that follow stand in for a real wallet: a generated key signs the very message WalletPanel builds, and viem verifies an ordinary wallet's signature locally, so the whole prove flow runs offline.
+async function _walletTestAccount(key) { // The keys passed in are the well known public test keys everyone in Ethereum development uses; they guard nothing.
+	const {privateKeyToAccount} = await import(/* @vite-ignore */ 'viem/accounts') // Vite ignores this so signing machinery only a test needs stays out of every bundle.
 	return privateKeyToAccount(key)
 }
 async function _walletTestSign({account, nonce}) { // build and sign the same SIWE message the page builds around a nonce from step 1
@@ -698,19 +697,19 @@ grid(async () => { // wallet prove: the whole flow, nonce to saved proof, with a
 
 	let prove = await credentialWalletProve1({userTag, address: account.address, connector: 'Injected.'}) // step 1: the page asks for a nonce
 	ok(!prove.outcome && isText(prove.nonce))
-	ok((await credentialWalletGet({userTag})).length == 0) // nothing proven yet; step 1 wrote the challenge, and the mention went to the ledger only
+	ok((await credentialWalletGet({userTag})).length == 0) // Nothing proven yet; step 1 wrote the challenge, and the mention went to the ledger only.
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1) // one row, the challenge
 	let rows = await challenges()
 	ok(
 		rows.length == 1 && rows[0].json.nonce == prove.nonce && rows[0].json.connector == 'Injected.' &&
 			rows[0].hash_text == '',
-	) // the challenge carries the nonce and how she connected, and belongs to the user, not to a browser
+	) // The challenge carries the nonce and how she connected, and belongs to the user, not to a browser.
 
-	let signed = await _walletTestSign({account, nonce: prove.nonce}) // the wallet signs what the page built
+	let signed = await _walletTestSign({account, nonce: prove.nonce}) // The wallet signs what the page built.
 	ok((await credentialWalletProve2({userTag, address: account.address, ...signed})).ok)
 	ok((await credentialWalletGet({userTag}))[0] == account.address) // step 2 checked the signature and saved the proof
 	let proof = (await credentialRows({user_tag: userTag, type_text: 'Ethereum.', event_text: 'Proven.'}))[0]
-	ok(proof.row_tag == rows[0].row_tag && proof.json.nonce == prove.nonce && proof.json.connector == 'Injected.') // the proof is the challenge's own row, edited to Proven. with its json intact
+	ok(proof.row_tag == rows[0].row_tag && proof.json.nonce == prove.nonce && proof.json.connector == 'Injected.') // The proof is the challenge's own row, edited to Proven. with its JSON intact.
 	ok(
 		(await challenges()).length == 0 &&
 			(await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1,
@@ -727,8 +726,8 @@ grid(async () => { // wallet prove: the whole flow, nonce to saved proof, with a
 	ok(
 		mentioned.json.connector == 'Injected.' && challenged.tag_text == prove.nonce &&
 			challenged.json.connector == 'Injected.' && proven.tag_text == prove.nonce,
-	) // the nonce is this flow's challenge tag, so it rides the margin and gathers the challenge with the proof that answered it
-	ok(!ledger.some(r => r.event_text == 'Asked.')) // an ordinary wallet proves itself offline, so the chain was never asked
+	) // The nonce is this flow's challenge tag, so it rides the margin and gathers the challenge with the proof that answered it.
+	ok(!ledger.some(r => r.event_text == 'Asked.')) // An ordinary wallet proves itself offline, so the chain was never asked.
 })
 grid(async () => { // wallet prove: the challenge belongs to the user and the address step 1 was for, and lives twenty minutes
 	let {clear} = await getDatabase()
@@ -744,11 +743,11 @@ grid(async () => { // wallet prove: the challenge belongs to the user and the ad
 			{userTag, address: account.address, ...signed, ...o},
 		)
 
-	ok((await submit({address: other.address})).outcome == 'Expired.') // a challenge for one address can't be spent on another: the lookup by address finds nothing
-	ok((await submit({userTag: carol})).outcome == 'Expired.') // alice signed out and carol signed in at the same browser: the lookup by user finds nothing of hers
+	ok((await submit({address: other.address})).outcome == 'Expired.') // A challenge for one address can't be spent on another: the lookup by address finds nothing.
+	ok((await submit({userTag: carol})).outcome == 'Expired.') // Alice signed out and Carol signed in at the same browser: the lookup by user finds nothing of hers.
 	ok((await credentialWalletGet({userTag})).length == 0 && (await credentialWalletGet({userTag: carol})).length == 0) // neither attempt wrote anything
 
-	ageNow(Limit.expirationUser + Time.minute) // the user walked away mid-flow and came back tomorrow
+	ageNow(Limit.expirationUser + Time.minute) // The user walked away mid-flow and came back tomorrow.
 	ok((await submit({})).outcome == 'Expired.') // answered gracefully, because a slow user is not an attacker
 })
 grid(async () => { // wallet prove: only the connected wallet's own signature, over a nonce we issued and haven't spent, proves anything
@@ -760,22 +759,22 @@ grid(async () => { // wallet prove: only the connected wallet's own signature, o
 	let prove = await credentialWalletProve1({userTag, address: account.address, connector: 'Injected.'})
 	const submit = async signed => await credentialWalletProve2({userTag, address: account.address, ...signed})
 
-	let forged = await _walletTestSign({account: other, nonce: prove.nonce}) // somebody else signs the message this user was to sign
+	let forged = await _walletTestSign({account: other, nonce: prove.nonce}) // Somebody else signs the message this user was to sign.
 	ok((await submit(forged)).outcome == 'BadSignature.')
 
-	let stale = await _walletTestSign({account, nonce: Tag()}) // the right wallet signs, but over a nonce we never issued
-	ok((await submit(stale)).outcome == 'Expired.') // well-formed, but no challenge carries it, so the lookup finds nothing
-	ok((await submit({message: 'hello world', signature: stale.signature})).outcome == 'BadSignature.') // text that isn't a SIWE message parses to no nonce at all
+	let stale = await _walletTestSign({account, nonce: Tag()}) // The right wallet signs, but over a nonce we never issued.
+	ok((await submit(stale)).outcome == 'Expired.') // Well-formed, but no challenge carries it, so the lookup finds nothing.
+	ok((await submit({message: 'hello world', signature: stale.signature})).outcome == 'BadSignature.') // Text that isn't a SIWE message parses to no nonce at all.
 	ok((await credentialWalletGet({userTag})).length == 0) // still nothing proven
 
 	let signed = await _walletTestSign({account, nonce: prove.nonce})
 	ok((await submit(signed)).ok) // the real thing works
 	ok((await submit(signed)).outcome == 'Expired.') // and the same signature spent a second time finds its nonce gone
-	await credentialWalletRemove({userTag, f0: account.address}) // she removes the wallet a minute later
+	await credentialWalletRemove({userTag, f0: account.address}) // She removes the wallet a minute later.
 	ok((await submit(signed)).outcome == 'Expired.') // and the captured signature can't bring it back; the nonce was spent at the first proof
 	ok((await credentialWalletGet({userTag})).length == 0)
 
-	let refused = await _ledger(userTag, 'Ethereum.', 'Refused.') // every push on the flow is on the record: a forged signature, a nonce we never issued, text that isn't a message, and the spent nonce twice
+	let refused = await _ledger(userTag, 'Ethereum.', 'Refused.') // Every push on the flow is on the record: a forged signature, a nonce we never issued, text that isn't a message, and the spent nonce twice.
 	ok(
 		refused.length == 5 && refused.filter(r => r.json.outcome == 'BadSignature.').length == 2 &&
 			refused.filter(r => r.json.outcome == 'Expired.').length == 3,
@@ -796,7 +795,7 @@ grid(async () => { // wallet prove: two tabs proving the same address: the newer
 
 	let signed1 = await _walletTestSign({account, nonce: tab1.nonce})
 	let late = await credentialWalletProve2({userTag, address: account.address, ...signed1})
-	ok(!late.ok && late.outcome == 'Expired.') // the first tab signed a nonce that no longer exists, so it starts over
+	ok(!late.ok && late.outcome == 'Expired.') // The first tab signed a nonce that no longer exists, so it starts over.
 	let signed2 = await _walletTestSign({account, nonce: tab2.nonce})
 	ok((await credentialWalletProve2({userTag, address: account.address, ...signed2})).ok) // the second tab finishes
 	ok((await challenges()).length == 0 && (await credentialWalletGet({userTag})).length == 1) // nothing in flight, one proof
@@ -810,7 +809,7 @@ grid(async () => { // wallet prove: a refused flow never mints a nonce, so the w
 	let wallet2 = '0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B'
 	let wallet3 = '0x00000000219ab540356cBB839Cbe05303d7705Fa'
 	await credentialWalletSet({userTag, address: wallet1})
-	await credentialWalletSet({userTag, address: wallet2}) // this user is at the limit
+	await credentialWalletSet({userTag, address: wallet2}) // This user is at the limit.
 
 	let prove = await credentialWalletProve1({userTag, address: wallet3, connector: 'WalletConnect.'})
 	ok(prove.outcome == 'WalletFull.')
@@ -828,14 +827,14 @@ grid(async () => { // wallet prove: a refused flow never mints a nonce, so the w
 	ok((await _ledger(userTag, 'Ethereum.', 'Challenged.')).length == 0) // no challenge, because no nonce was minted
 })
 
-grid(async () => { // oauth: link multiple providers, re-link single active per provider, remove
+grid(async () => { // OAuth: link multiple providers, re-link single active per provider, remove
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
 
 	ok((await credentialOauthGet({userTag})).length == 0) // nothing linked yet
 
-	// challenge row written by the oauth endpoint on the signin action; audit trail
+	// challenge row written by the OAuth endpoint on the signin action; audit trail
 	await credentialOauthChallenge({userTag, provider: 'Discord.'})
 	let challenged = await credentialRows({
 		user_tag: userTag,
@@ -870,9 +869,9 @@ grid(async () => { // oauth: link multiple providers, re-link single active per 
 	ok(
 		discordRow.row_tag == started &&
 			(await credentialRows({user_tag: userTag, type_text: 'Oauth.', event_text: 'Challenged.'})).length == 0,
-	) // the proof is the challenge's own row, edited, and nothing is left in flight
+	) // The proof is the challenge's own row, edited, and nothing is left in flight.
 	ok(discordRow.f0_text == 'alice@example.com' && discordRow.f2_text == 'alice@example.com') // validated email filled into f0/1/2
-	ok(discordRow.json.proof.account.a == 1) // the note preserves the auth.js slice as real nested json
+	ok(discordRow.json.proof.account.a == 1) // The note preserves the Auth.js slice as real nested JSON.
 	let ledger = await _ledger(userTag, 'Oauth.', 'Proven.') // the ledger row beside the credential row, from the same values
 	ok(ledger.length == 1 && ledger[0].provider_text == 'Discord.' && ledger[0].browser_hash == gridDoor.browserHash)
 	ok(
@@ -898,10 +897,10 @@ grid(async () => { // oauth: link multiple providers, re-link single active per 
 	)
 	let stillOriginal = (await credentialOauthGet({userTag})).find(o => o.provider == 'Discord.')
 	ok(stillOriginal.identifier == 'd123' && stillOriginal.handle == 'alice_d') // unchanged — not overwritten by the blocked Set
-	let refused = await queryGet('ledger_table', {user_tag_text: userTag, action_text: 'Oauth.', event_text: 'Refused.'}) // the refusal touched no table and left its row, with what was tried
+	let refused = await queryGet('ledger_table', {user_tag_text: userTag, action_text: 'Oauth.', event_text: 'Refused.'}) // The refusal touched no table and left its row, with what was tried.
 	ok(refused.length == 1 && refused[0].json.outcome == 'OauthAlreadyLinked.' && refused[0].json.identifier == 'd789')
 
-	// to switch accounts the user must Remove first, then Set succeeds and points at the new account
+	// To switch accounts the user must Remove first, then Set succeeds and points at the new account.
 	await credentialOauthRemove({userTag, provider: 'Discord.'})
 	ok(
 		(await _oauthLink({userTag, provider: 'Discord.', identifier: 'd789', handle: 'alice_new', email: aliceEmailObj}))
@@ -920,7 +919,7 @@ grid(async () => { // oauth: link multiple providers, re-link single active per 
 	await credentialOauthRemove({userTag, provider: 'Discord.'})
 	let afterRemove = await credentialOauthGet({userTag})
 	ok(afterRemove.length == 1 && afterRemove.find(o => o.provider == 'Discord.') === undefined)
-	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1) // google's row alone: the discord rows are gone
+	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1) // Google's row alone: the Discord rows are gone
 
 	// whitelist filter: Twitch. isn't in oauthProviders(), so even if a row exists it's not returned by get
 	await _oauthLink({userTag, provider: 'Twitch.', identifier: 't999', handle: 'alice_t'})
@@ -937,7 +936,7 @@ grid(async () => { // oauth: link multiple providers, re-link single active per 
 	}))[0]
 	ok(bobRow.f0_text == '' && bobRow.f1_text == '' && bobRow.f2_text == '') // no email passed → f columns blank
 })
-grid(async () => { // oauth flow: one challenge per provider, the proof is the challenge's row, a refusal and a cancel delete it, a cancel after the proof leaves it standing, a signed-out start is a ledger row only, a callback with no start of hers is refused, and a stale start is no start
+grid(async () => { // OAuth flow: one challenge per provider, the proof is the challenge's row, a refusal and a cancel delete it, a cancel after the proof leaves it standing, a signed-out start is a ledger row only, a callback with no start of hers is refused, and a stale start is no start
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -958,11 +957,11 @@ grid(async () => { // oauth flow: one challenge per provider, the proof is the c
 	let started = (await challenges())[0].row_tag
 	ok((await credentialOauthSet({userTag, provider: 'Discord.', identifier: 'd1', handle: 'alice'})).ok) // and the provider answers
 	let proof = (await credentialRows({user_tag: userTag, type_text: 'Oauth.', event_text: 'Proven.'}))[0]
-	ok(proof.row_tag == started && proof.json.identifier == 'd1' && (await count()) == 1) // the proof is the challenge's own row, edited
+	ok(proof.row_tag == started && proof.json.identifier == 'd1' && (await count()) == 1) // The proof is the challenge's own row, edited.
 	await credentialOauthCancel({userTag, provider: 'Discord.', json: {}}) // a cancel from a stale tab after the proof landed
 	ok((await credentialOauthGet({userTag})).length == 1 && (await count()) == 1) // deletes nothing: the proof stands
 
-	await credentialOauthChallenge({userTag, provider: 'Discord.'}) // she sets off once more, though she is already linked
+	await credentialOauthChallenge({userTag, provider: 'Discord.'}) // She sets off once more, though she is already linked.
 	ok(
 		(await credentialOauthSet({userTag, provider: 'Discord.', identifier: 'd2', handle: 'alice2'})).outcome ==
 			'OauthAlreadyLinked.',
@@ -974,7 +973,7 @@ grid(async () => { // oauth flow: one challenge per provider, the proof is the c
 		(await queryGet('ledger_table', {action_text: 'Oauth.', event_text: 'Challenged.', provider_text: 'Twitter.'}))
 			.length == 1,
 	) // a ledger row only, with no user, so the start is on the record
-	let hijack = await credentialOauthSet({userTag, provider: 'Twitter.', identifier: 't1', handle: 'stranger'}) // she signs in at that browser, and the provider answers a flow she never started
+	let hijack = await credentialOauthSet({userTag, provider: 'Twitter.', identifier: 't1', handle: 'stranger'}) // She signs in at that browser, and the provider answers a flow she never started.
 	ok(!hijack.ok && hijack.outcome == 'Expired.' && (await credentialOauthGet({userTag})).length == 1) // refused: a proof lands only on the account that set off, so a stranger's start at a shared computer can't link their account to hers
 	ok(
 		(await _ledger(userTag, 'Oauth.', 'Refused.')).some(r => r.json.outcome == 'Expired.' && r.json.identifier == 't1'),
@@ -985,37 +984,37 @@ grid(async () => { // oauth flow: one challenge per provider, the proof is the c
 			.length == 1,
 	)
 
-	await credentialOauthChallenge({userTag, provider: 'Google.'}) // she sets off and walks away
+	await credentialOauthChallenge({userTag, provider: 'Google.'}) // She sets off and walks away.
 	ageNow(Limit.expirationUser + Time.minute) // and the provider answers the next day
 	ok(
 		(await credentialOauthSet({userTag, provider: 'Google.', identifier: 'g1', handle: 'alice'})).outcome == 'Expired.',
-	) // a start from too long ago is no start, the same twenty minutes every challenge lives
+	) // A start from too long ago is no start, the same twenty minutes every challenge lives.
 	ok((await challenges()).length == 0) // and the stale start went with the refusal
 })
-grid(async () => { // oauth: cross-user providerId uniqueness — one provider identity, one cold3 account; released claim is reclaimable
+grid(async () => { // OAuth: cross-user providerId uniqueness — one provider identity, one cold3 account; released claim is reclaimable
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let aliceTag = Tag(), bobTag = Tag()
 
-	// alice claims Discord with shared_id
+	// Alice claims Discord with shared_id.
 	ok((await _oauthLink({userTag: aliceTag, provider: 'Discord.', identifier: 'shared_id', handle: 'alice'})).ok)
 	ok((await credentialOauthGet({userTag: aliceTag})).find(o => o.provider == 'Discord.').identifier == 'shared_id')
 
-	// bob tries to claim the same providerId: blocked with OauthClaimedElsewhere., alice's row preserved
+	// Bob tries to claim the same providerId: blocked with OauthClaimedElsewhere., Alice's row preserved.
 	let blocked = await _oauthLink({userTag: bobTag, provider: 'Discord.', identifier: 'shared_id', handle: 'bob_tries'})
 	ok(!blocked.ok && blocked.outcome == 'OauthClaimedElsewhere.')
-	ok((await credentialOauthGet({userTag: aliceTag})).find(o => o.provider == 'Discord.').handle == 'alice') // alice unchanged
-	ok((await credentialOauthGet({userTag: bobTag})).length == 0) // bob has nothing written
-	ok((await _ledger(bobTag, 'Oauth.', 'Refused.'))[0].json.outcome == 'OauthClaimedElsewhere.') // but his try is in the ledger, with the identifier alice holds; the third kind of record, an identity contested between users
+	ok((await credentialOauthGet({userTag: aliceTag})).find(o => o.provider == 'Discord.').handle == 'alice') // Alice unchanged
+	ok((await credentialOauthGet({userTag: bobTag})).length == 0) // Bob has nothing written
+	ok((await _ledger(bobTag, 'Oauth.', 'Refused.'))[0].json.outcome == 'OauthClaimedElsewhere.') // but his try is in the ledger, with the identifier Alice holds; the third kind of record, an identity contested between users
 
-	// alice releases the claim: her row is deleted, so the providerId becomes available again
+	// Alice releases the claim: her row is deleted, so the providerId becomes available again.
 	await credentialOauthRemove({userTag: aliceTag, provider: 'Discord.'})
 
-	// bob can now claim the released providerId
+	// Bob can now claim the released providerId.
 	ok((await _oauthLink({userTag: bobTag, provider: 'Discord.', identifier: 'shared_id', handle: 'bob_now'})).ok)
 	ok((await credentialOauthGet({userTag: bobTag})).find(o => o.provider == 'Discord.').handle == 'bob_now')
 
-	// alice can't reclaim what bob now holds
+	// Alice can't reclaim what Bob now holds.
 	let blocked2 = await _oauthLink({
 		userTag: aliceTag,
 		provider: 'Discord.',
@@ -1024,7 +1023,7 @@ grid(async () => { // oauth: cross-user providerId uniqueness — one provider i
 	})
 	ok(!blocked2.ok && blocked2.outcome == 'OauthClaimedElsewhere.')
 
-	// alice can claim Discord with a DIFFERENT providerId — uniqueness is per (provider, identifier), not per provider
+	// Alice can claim Discord with a DIFFERENT providerId — uniqueness is per (provider, identifier), not per provider.
 	ok(
 		(await _oauthLink({userTag: aliceTag, provider: 'Discord.', identifier: 'alice_own_id', handle: 'alice_other'})).ok,
 	)
@@ -1063,7 +1062,7 @@ grid(async () => { // browser: sign out removes all sessions for one user
 	let ledger = await _ledger(userTag, 'Browser.') // the two sign-ins and the two sign-outs
 	let removed = ledger.filter(r => r.event_text == 'Removed.'), proven = ledger.filter(r => r.event_text == 'Proven.')
 	ok(ledger.length == 4 && removed.length == 2 && removed.every(r => r.hash_text == '')) // one row per sign-out asked for, the stale tab's included, with no hash, since every session ends at once; the sessions ended are the sign-ins beside it
-	ok(proven.length == 2 && proven.some(r => r.hash_text == browser1) && proven.some(r => r.hash_text == browser2)) // each sign-in names the browser signed in, so a session is found by browser as well as by user
+	ok(proven.length == 2 && proven.some(r => r.hash_text == browser1) && proven.some(r => r.hash_text == browser2)) // Each sign-in names the browser signed in, so a session is found by browser as well as by user.
 	ok(ledger.every(r => r.browser_hash == gridDoor.browserHash)) // and the browser that asked is the door's, on every row
 })
 grid(async () => { // browser: multi-user flow, sign out doesn't affect other users
@@ -1092,7 +1091,7 @@ grid(async () => { // browser: multi-user flow, sign out doesn't affect other us
 	ok(
 		(await _ledger(user1, 'Browser.', 'Proven.')).length == 3 &&
 			(await _ledger(user1, 'Browser.', 'Removed.')).length == 2,
-	) // every sign-in and every sign-out of user1's is on the record
+	) // Every sign-in and every sign-out of user1's is on the record.
 })
 grid(async () => { // per-type writes fill hash_text and the note per the k-to-note map
 	let {clear} = await getDatabase()
@@ -1109,7 +1108,7 @@ grid(async () => { // per-type writes fill hash_text and the note per the k-to-n
 	let secret = 'X7C25WC6CUCF77BO7BOCVUHAZ553UKYA'
 	await credentialTotpSet({userTag, secret})
 	row = (await credentialRows({user_tag: userTag, type_text: 'Totp.'}))[0]
-	ok(row.json.secret == secret && row.hash_text == '') // a secret is a key, not a hash, so it rides in the note
+	ok(row.json.secret == secret && row.hash_text == '') // A secret is a key, not a hash, so it rides in the note.
 	ok((await credentialTotpGet({userTag})).secret == secret)
 
 	let browserHash = random32()
@@ -1117,11 +1116,11 @@ grid(async () => { // per-type writes fill hash_text and the note per the k-to-n
 	row = (await credentialRows({user_tag: userTag, type_text: 'Browser.'}))[0]
 	ok(row.hash_text == browserHash)
 	ok(makeText(row.json) == '{}') // browser rows carry no note
-	ok((await credentialBrowserGet({browserHash})).userTag == userTag) // the hottest lookup answers from hash_text
+	ok((await credentialBrowserGet({browserHash})).userTag == userTag) // The hottest lookup answers from hash_text.
 
 	await credentialOauthChallenge({userTag, provider: 'Discord.'})
 	row = (await credentialRows({user_tag: userTag, type_text: 'Oauth.', event_text: 'Challenged.'}))[0]
-	ok(row.json.provider == 'Discord.') // a challenge row's note carries only the provider
+	ok(row.json.provider == 'Discord.') // A challenge row's note carries only the provider.
 
 	let v = validateEmailOrPhone('alice@example.com')
 	await credentialOtpChallenged({userTag, type: v.type, v, provider: 'Amazon.'}) // the email and phone challenged row, the map's other {provider} note
@@ -1129,7 +1128,7 @@ grid(async () => { // per-type writes fill hash_text and the note per the k-to-n
 	ok(row.json.provider == 'Amazon.')
 	ok(row.event_text == 'Challenged.') // the word column, which every read now takes
 })
-grid(async () => { // oauth notes: the named account rides the note, and null from the provider becomes an absent key
+grid(async () => { // OAuth notes: the named account rides the note, and null from the provider becomes an absent key
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -1140,14 +1139,14 @@ grid(async () => { // oauth notes: the named account rides the note, and null fr
 		handle: 'alex_dev_42',
 		name: null,
 		proof: {account: {providerAccountId: 'd1'}, profile: {global_name: null}, user: {}},
-	}) // discord with no display name set hands over null
+	}) // Discord with no display name set hands over null.
 	let row = (await credentialRows({user_tag: userTag, type_text: 'Oauth.', event_text: 'Proven.'}))[0]
 	ok(row.json.provider == 'Discord.' && row.json.identifier == 'd1' && row.json.handle == 'alex_dev_42')
 	ok(row.event_text == 'Proven.') // as above
 	ok(!('name' in row.json)) // null became absence, the blank of a property
-	ok(row.json.proof.profile.global_name === null) // inside the proof, null is data and rides verbatim
+	ok(row.json.proof.profile.global_name === null) // Inside the proof, null is data and rides verbatim.
 	let got = (await credentialOauthGet({userTag}))[0]
-	ok(got.handle == 'alex_dev_42' && got.name == '') // the read answers from the note, feeding '' where a key is absent, so callers see the blank they always have
+	ok(got.handle == 'alex_dev_42' && got.name == '') // The read answers from the note, feeding '' where a key is absent, so callers see the blank they always have.
 })
 grid(async () => { // wallet: writes store the triad, and the lookups normalize any spelling to the matching form
 	let {clear} = await getDatabase()
@@ -1158,30 +1157,30 @@ grid(async () => { // wallet: writes store the triad, and the lookups normalize 
 
 	let v = await validateWallet(lower) // validate accepts any casing
 	ok(v.ok && v.f0 == lower && v.f1 == checksummed && v.f2 == checksummed) // and mints the triad: lowercase to match, checksummed to face
-	ok(!(await validateWallet('0xnothexatall')).ok) // text that isn't an address doesn't validate
+	ok(!(await validateWallet('0xnothexatall')).ok) // Text that isn't an address doesn't validate.
 
 	ok((await credentialWalletSet({userTag: alice, address: checksummed})).ok)
 	let row = (await credentialRows({user_tag: alice, type_text: 'Ethereum.', event_text: 'Proven.'}))[0]
 	ok(row.f0_text == lower && row.f1_text == checksummed && row.f2_text == checksummed) // the stored triad
-	ok((await credentialWalletGet({userTag: alice}))[0] == checksummed) // callers see the checksummed face from f2
-	ok((await credentialWalletRefusal({userTag: alice, address: lower})) == 'WalletAlreadyProven.') // her own address in the other spelling is still her own address
+	ok((await credentialWalletGet({userTag: alice}))[0] == checksummed) // Callers see the checksummed face from f2.
+	ok((await credentialWalletRefusal({userTag: alice, address: lower})) == 'WalletAlreadyProven.') // Her own address in the other spelling is still her own address.
 
 	let addr2 = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 	ok((await credentialWalletSet({userTag: bob, address: addr2})).ok)
 	ok((await credentialWalletHolder({f0: addr2.toLowerCase()})).userTag == bob) // lowercase input finds it
 	ok((await credentialWalletHolder({f0: addr2})).userTag == bob) // as does checksummed, because the lookup validates to the matching form
-	ok((await credentialWalletRefusal({userTag: alice, address: addr2.toLowerCase()})) == 'WalletClaimedElsewhere.') // the claim guard sees through spelling
+	ok((await credentialWalletRefusal({userTag: alice, address: addr2.toLowerCase()})) == 'WalletClaimedElsewhere.') // The claim guard sees through spelling.
 	await credentialWalletRemove({userTag: bob, f0: addr2.toLowerCase()})
 	ok((await credentialWalletHolder({f0: addr2})) == false) // released
 })
-grid(async () => { // the oauth claim's expression index: the filter's spelling matches the index, proven by the planner choosing it
+grid(async () => { // the OAuth claim's expression index: the filter's spelling matches the index, proven by the planner choosing it
 	let {pglite} = await getDatabase()
-	await pglite.query('SET enable_seqscan = off') // a handful of rows would always seq scan, so forcing index consideration is what proves the spelling agreement; the live read-only EXPLAIN after deploy proves the real planner's own choice
+	await pglite.query('SET enable_seqscan = off') // A handful of rows would always seq scan, so forcing index consideration is what proves the spelling agreement; the live read-only EXPLAIN after deploy proves the real planner's own choice.
 	let plan = (await pglite.query(
 		`EXPLAIN SELECT * FROM credential_table WHERE type_text = 'Oauth.' AND json->>'identifier' = 'd123'`,
 	)).rows.map(r => Object.values(r)[0]).join('\n')
 	await pglite.query('SET enable_seqscan = on')
-	ok(plan.includes('credential20')) // the index built from the SQL() block's DDL serves the exact expression level2's filter generates
+	ok(plan.includes('credential20')) // The index built from the SQL() block's DDL serves the exact expression level2's filter generates.
 })
 grid(async () => { // the unique indexes: what the code keeps one of, the table refuses a second of, closing the race a read-then-check leaves open
 	let {clear} = await getDatabase()
@@ -1218,7 +1217,7 @@ grid(async () => { // the unique indexes: what the code keeps one of, the table 
 		),
 	) // one password per user
 	await credentialSet({userTag, type: 'Totp.', event: 'Challenged.', json: {secret: 'S1'}})
-	ok(await refused(() => credentialSet({userTag, type: 'Totp.', event: 'Proven.', json: {secret: 'S2'}}))) // one totp per user, in either stage
+	ok(await refused(() => credentialSet({userTag, type: 'Totp.', event: 'Proven.', json: {secret: 'S2'}}))) // one TOTP per user, in either stage
 
 	let address = {f0: 'a@example.com', f1: 'a@example.com', f2: 'a@example.com'}
 	await credentialSet({userTag, type: 'Email.', event: 'Proven.', ...address})
@@ -1230,8 +1229,8 @@ grid(async () => { // the unique indexes: what the code keeps one of, the table 
 		await refused(() =>
 			credentialSet({userTag: other, type: 'Oauth.', event: 'Proven.', json: {provider: 'Discord.', identifier: 'd1'}})
 		),
-	) // one account per oauth identity
-	await credentialSet({userTag: other, type: 'Oauth.', event: 'Proven.', json: {provider: 'Github.', identifier: 'd1'}}) // the same identifier at another provider is another identity
+	) // one account per OAuth identity
+	await credentialSet({userTag: other, type: 'Oauth.', event: 'Proven.', json: {provider: 'Github.', identifier: 'd1'}}) // The same identifier at another provider is another identity.
 })
 grid(async () => { // name: get by userTag, get by raw1, check collisions
 	let {clear} = await getDatabase()
@@ -1262,7 +1261,7 @@ grid(async () => { // name: remove frees name for another user
 	await credentialNameRemove({userTag: user1}) // user1 removes
 	ok((await credentialNameGet({userTag: user1})) == false) // user1 has no name
 	ok(await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: user1}) == 0) // no row remains
-	await credentialNameRemove({userTag: user1}) // a stale tab removes again: nothing to delete, and harmless
+	await credentialNameRemove({userTag: user1}) // A stale tab removes again: nothing to delete, and harmless.
 	ok((await _ledger(user1, 'Name.', 'Removed.')).length == 2) // both removes on the record, since each records what was asked
 	let v = await credentialNameSet({userTag: user2, raw1: 'taken', raw2: 'Taken'}) // user2 can take it
 	ok(v.ok && v.f0 == 'taken')
@@ -1333,7 +1332,7 @@ grid(async () => { // close account: user signs up, closes account, can't sign b
 	await credentialNameSet({userTag, raw1: 'Closing-User', raw2: 'Closing User'})
 	await credentialPasswordSet({userTag, hash: random32(), cycles: 50})
 	await credentialBrowserSet({userTag, browserHash})
-	await credentialTotpEnroll1({userTag}) // and a totp enrollment she never finishes, a flow in flight when she closes
+	await credentialTotpEnroll1({userTag}) // and a TOTP enrollment she never finishes, a flow in flight when she closes
 
 	// verify the three credentials and the enrollment exist
 	ok((await credentialNameGet({userTag})).name.f0 == 'closing-user')
@@ -1349,12 +1348,12 @@ grid(async () => { // close account: user signs up, closes account, can't sign b
 	ok((await credentialNameGet({userTag})) == false) // name gone
 	ok((await credentialPasswordGet({userTag})) == false) // password gone
 	ok((await credentialBrowserGet({browserHash})) == false) // signed out
-	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 0) // nothing remains, the enrollment in flight included: a closed account holds nothing, and the ledger is its record
+	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 0) // Nothing remains, the enrollment in flight included: a closed account holds nothing, and the ledger is its record.
 	let closed = await _ledger(userTag, 'Account.') // one row for the closure; what the account held is the rows above it
 	ok(closed.length == 1 && closed[0].event_text == 'Closed.')
 	ok((await queryGet('ledger_table', {user_tag_text: userTag, event_text: 'Removed.'})).length == 0) // and no Removed. row per credential
 
-	// name is now available for another user
+	// Name is now available for another user.
 	let user2 = Tag()
 	let v = await credentialNameSet({userTag: user2, raw1: 'Closing-User', raw2: 'Closing User'})
 	ok(v.ok && v.f0 == 'closing-user') // user2 can take the freed name
@@ -1369,7 +1368,7 @@ grid(async () => { // email and phone: an address is a proof she holds or a chal
 
 	let v = validateEmailOrPhone('alice@example.com')
 	await credentialOtpMentioned({userTag, type: v.type, v})
-	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses.length == 0 && (await count()) == 0) // a mention is a ledger row only, and the list doesn't show it
+	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses.length == 0 && (await count()) == 0) // A mention is a ledger row only, and the list doesn't show it.
 	ok((await _ledger(userTag, 'Email.', 'Mentioned.')).length == 1)
 
 	await credentialOtpChallenged({userTag, type: v.type, v, provider: 'Amazon.', tag: Tag()})
@@ -1381,18 +1380,18 @@ grid(async () => { // email and phone: an address is a proof she holds or a chal
 	list = (await credentialOtpGet({userTag, type: 'Email.'})).addresses
 	ok(list.length == 1 && list[0].event == 'Proven.' && list[0].f0 == v.f0) // proven
 	let proof = (await credentialRows({user_tag: userTag, event_text: 'Proven.'}))[0]
-	ok(proof.row_tag == started && (await count()) == 1) // the challenge became the proof: the same row, edited
+	ok(proof.row_tag == started && (await count()) == 1) // The challenge became the proof: the same row, edited.
 
 	await credentialOtpChallenged({userTag, type: v.type, v, provider: 'Amazon.'}) // a later re-challenge she ignores, like an abandoned sudo check
 	let got = await credentialOtpGet({userTag, type: 'Email.'})
-	ok(got.addresses.length == 1 && got.addresses[0].event == 'Proven.' && (await count()) == 2) // the proof stands as the address, with the challenge beside it in the table
-	ok(got.challenges.length == 0) // and a challenged row without a tag in its json, like this fixture and every row from before tags rode json, never reads as a live challenge
+	ok(got.addresses.length == 1 && got.addresses[0].event == 'Proven.' && (await count()) == 2) // The proof stands as the address, with the challenge beside it in the table.
+	ok(got.challenges.length == 0) // and a challenged row without a tag in its JSON, like this fixture and every row from before tags rode JSON, never reads as a live challenge
 
-	// she proves the address again, typed differently--a variant raw form that normalizes to the same f0, like a dotted gmail
-	let v2 = {f0: v.f0, f1: 'Alice@Example.com', f2: 'Alice@Example.com'} // hand-built forms stand in for whatever a variant raw would validate to
-	ok(await credentialOtpProven({userTag, type: v.type, v: v2})) // she completes the re-proof with the variant form
+	// She proves the address again, typed differently--a variant raw form that normalizes to the same f0, like a dotted Gmail.
+	let v2 = {f0: v.f0, f1: 'Alice@Example.com', f2: 'Alice@Example.com'} // Hand-built forms stand in for whatever a variant raw would validate to.
+	ok(await credentialOtpProven({userTag, type: v.type, v: v2})) // She completes the re-proof with the variant form.
 	list = (await credentialOtpGet({userTag, type: 'Email.'})).addresses
-	ok(list.length == 1 && list[0].event == 'Proven.' && list[0].f2 == v2.f2) // her standing proof took the new face, and the challenge is done
+	ok(list.length == 1 && list[0].event == 'Proven.' && list[0].f2 == v2.f2) // Her standing proof took the new face, and the challenge is done.
 	ok(
 		(await credentialRows({user_tag: userTag, event_text: 'Proven.'}))[0].row_tag == proof.row_tag &&
 			(await count()) == 1,
@@ -1406,7 +1405,7 @@ grid(async () => { // email and phone: any number of peer addresses; remove dele
 	let p = validateEmailOrPhone('(330) 555-1234')
 	let b = validateEmailOrPhone('alice@gmail.com')
 
-	// alice proves email a and phone p
+	// Alice proves email a and phone p.
 	await credentialOtpMentioned({userTag, type: a.type, v: a})
 	await credentialOtpChallenged({userTag, type: a.type, v: a, provider: 'Amazon.'})
 	ok(await credentialOtpProven({userTag, type: a.type, v: a}))
@@ -1414,11 +1413,11 @@ grid(async () => { // email and phone: any number of peer addresses; remove dele
 	await credentialOtpChallenged({userTag, type: p.type, v: p, provider: 'Twilio.'})
 	ok(await credentialOtpProven({userTag, type: p.type, v: p}))
 	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses.length == 1)
-	ok((await credentialOtpGet({userTag, type: 'Phone.'})).addresses.length == 1) // each type keeps its own list
+	ok((await credentialOtpGet({userTag, type: 'Phone.'})).addresses.length == 1) // Each type keeps its own list.
 
-	// she removes a and proves b instead; the phone is undisturbed throughout
+	// She removes a and proves b instead; the phone is undisturbed throughout.
 	await credentialOtpRemove({userTag, type: 'Email.', f0: a.f0})
-	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses.length == 0) // a removed address doesn't linger looking pending
+	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses.length == 0) // A removed address doesn't linger looking pending.
 	ok((await credentialOtpGet({userTag, type: 'Phone.'})).addresses[0].event == 'Proven.')
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1) // the phone's row alone
 	await credentialOtpMentioned({userTag, type: b.type, v: b})
@@ -1427,7 +1426,7 @@ grid(async () => { // email and phone: any number of peer addresses; remove dele
 	let list = (await credentialOtpGet({userTag, type: 'Email.'})).addresses
 	ok(list.length == 1 && list[0].f0 == b.f0)
 
-	// she mentions a again; nothing about it comes back from before, and a mention alone shows nothing
+	// She mentions a again; nothing about it comes back from before, and a mention alone shows nothing.
 	await credentialOtpMentioned({userTag, type: a.type, v: a})
 	list = (await credentialOtpGet({userTag, type: 'Email.'})).addresses
 	ok(list.length == 1 && list[0].f0 == b.f0 && list[0].event == 'Proven.')
@@ -1439,63 +1438,63 @@ grid(async () => { // email and phone: an unproven mention reserves nothing; com
 	let alice = Tag(), alfred = Tag()
 	let v = validateEmailOrPhone('al@gmail.com')
 
-	// alice mentions and gets challenged, but never proves; the address stays unclaimed
+	// Alice mentions and gets challenged, but never proves; the address stays unclaimed.
 	await credentialOtpMentioned({userTag: alice, type: v.type, v})
 	await credentialOtpChallenged({userTag: alice, type: v.type, v, provider: 'Amazon.', tag: Tag()})
 	ok((await credentialOtpHolder({type: v.type, f0: v.f0})) == false)
 
-	// alfred proves it--the address was his all along, alice typed hers wrong
+	// Alfred proves it--the address was his all along, Alice typed hers wrong.
 	await credentialOtpMentioned({userTag: alfred, type: v.type, v})
 	await credentialOtpChallenged({userTag: alfred, type: v.type, v, provider: 'Amazon.'})
 	ok(await credentialOtpProven({userTag: alfred, type: v.type, v}))
 	ok((await credentialOtpHolder({type: v.type, f0: v.f0})).userTag == alfred)
 
-	// alice's still-live challenge can no longer complete; an address never has two holders
+	// Alice's still-live challenge can no longer complete; an address never has two holders.
 	ok((await credentialOtpProven({userTag: alice, type: v.type, v})) == false)
-	ok((await credentialOtpGet({userTag: alice, type: 'Email.'})).addresses[0].event == 'Challenged.') // her list shows it never got past challenged
-	ok((await credentialOtpHolder({type: v.type, f0: v.f0})).userTag == alfred) // alfred's claim is undisturbed
+	ok((await credentialOtpGet({userTag: alice, type: 'Email.'})).addresses[0].event == 'Challenged.') // Her list shows it never got past challenged.
+	ok((await credentialOtpHolder({type: v.type, f0: v.f0})).userTag == alfred) // Alfred's claim is undisturbed
 })
 
-grid(async () => { // otp into credential: the full flow writes lifecycle rows for the signed-in user
+grid(async () => { // OTP into credential: the full flow writes lifecycle rows for the signed-in user
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
-	let v = validateEmailOrPhone(Tag() + '@example.com') // random address keeps trail rate limits from earlier test runs out of this test
+	let v = validateEmailOrPhone(Tag() + '@example.com') // Random address keeps trail rate limits from earlier test runs out of this test.
 
 	ok((await credentialOtpSend({v, provider: 'Amazon.', userTag})).success)
 	let got = await credentialOtpGet({userTag, type: 'Email.'})
-	ok(got.addresses.length == 1 && got.addresses[0].event == 'Challenged.') // the send wrote the challenge, and the mention went to the ledger
+	ok(got.addresses.length == 1 && got.addresses[0].event == 'Challenged.') // The send wrote the challenge, and the mention went to the ledger.
 	let started = (await credentialRows({user_tag: userTag, event_text: 'Challenged.'}))[0].row_tag
 	ok(got.challenges.length == 1 && got.challenges[0].tag == (await _otpCode(v.f0)).tag) // and the challenge is live in the snapshot
 
 	let m = await _otpCode(v.f0)
 	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag})).success)
 	got = await credentialOtpGet({userTag, type: 'Email.'})
-	ok(got.addresses[0].event == 'Proven.' && got.challenges.length == 0) // the correct code promoted the address to proven, and nothing is in flight
+	ok(got.addresses[0].event == 'Proven.' && got.challenges.length == 0) // The correct code promoted the address to proven, and nothing is in flight.
 	ok(
 		(await credentialRows({user_tag: userTag, event_text: 'Proven.'}))[0].row_tag == started &&
 			(await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 1,
-	) // the challenge became the proof, one row in all
+	) // The challenge became the proof, one row in all.
 
 	let ledger = await _ledger(userTag, 'Email.') // the three rows the flow leaves: the mention, the challenge, and the proof
 	let mentioned = ledger.find(r => r.event_text == 'Mentioned.'),
 		challenged = ledger.find(r => r.event_text == 'Challenged.'),
 		proven = ledger.find(r => r.event_text == 'Proven.')
-	ok(ledger.every(r => r.json.address.f0 == v.f0 && r.hash_text == '')) // the address rides every row in json, and the hash margin stays blank, since an address is not a hash
+	ok(ledger.every(r => r.json.address.f0 == v.f0 && r.hash_text == '')) // The address rides every row in JSON, and the hash margin stays blank, since an address is not a hash.
 	ok(ledger.length == 3 && mentioned && challenged && proven)
 	ok(
 		!('outcome' in mentioned.json) && challenged.tag_text == m.tag && challenged.provider_text == 'Amazon.' &&
 			proven.tag_text == m.tag,
-	) // a code went out, so the mention names no outcome; the challenge names the provider that carried it in its own column
-	ok(mentioned.tag_text == '') // the mention comes before any challenge exists, so it names none
+	) // A code went out, so the mention names no outcome; the challenge names the provider that carried it in its own column.
+	ok(mentioned.tag_text == '') // The mention comes before any challenge exists, so it names none.
 	ok((await queryGet('ledger_table', {tag_text: m.tag})).length == 2) // and the challenge gathers its own rows across the two clicks that made them, which is what the margin is for
 	ok(
 		(await _ledger(userTag, 'Email.', 'Asked.')).length == 0 &&
 			(await _ledger(userTag, 'Email.', 'Answered.')).length == 0,
-	) // in simulation no message goes to the lambda, so there is no dealing with a provider to open or close
+	) // In simulation no message goes to the lambda, so there is no dealing with a provider to open or close.
 })
 
-grid(async () => { // otp into credential: a challenge belongs to the user who started it
+grid(async () => { // OTP into credential: a challenge belongs to the user who started it
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
@@ -1503,10 +1502,10 @@ grid(async () => { // otp into credential: a challenge belongs to the user who s
 	ok((await credentialOtpSend({v, provider: 'Amazon.', userTag})).success)
 	let m = await _otpCode(v.f0)
 
-	// a different user holding the correct code finds no challenge of theirs, and the challenge stays live for its owner
+	// A different user holding the correct code finds no challenge of theirs, and the challenge stays live for its owner.
 	let userTag2 = Tag()
 	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag: userTag2})).outcome == 'Expired.') // correct code, wrong person: the lookup starts from his userTag and finds nothing
-	ok((await _otpLive(userTag, 'Email.')).length == 1) // the challenge stays live for its owner
+	ok((await _otpLive(userTag, 'Email.')).length == 1) // The challenge stays live for its owner.
 	ok((await credentialOtpGet({userTag: userTag2, type: 'Email.'})).addresses.length == 0) // nothing recorded for the wrong person
 
 	// the owner finishes the flow
@@ -1514,19 +1513,19 @@ grid(async () => { // otp into credential: a challenge belongs to the user who s
 	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses[0].event == 'Proven.')
 })
 
-grid(async () => { // otp into credential: a held address can't be challenged or claimed by anyone else
+grid(async () => { // OTP into credential: a held address can't be challenged or claimed by anyone else
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 
-	// alice proves the address
+	// Alice proves the address
 	let alice = Tag()
 	await credentialOtpSend({v, provider: 'Amazon.', userTag: alice})
 	let m = await _otpCode(v.f0)
 	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag: alice})).success)
 	ok((await credentialOtpHolder({type: v.type, f0: v.f0})).userTag == alice)
 
-	// alfred asks for a code to alice's address; his mention is recorded but no code goes out
+	// Alfred asks for a code to Alice's address; his mention is recorded but no code goes out.
 	let alfred = Tag()
 	let r = await credentialOtpSend({v, provider: 'Amazon.', userTag: alfred})
 	ok(!r.success && r.outcome == 'Held.')
@@ -1536,23 +1535,23 @@ grid(async () => { // otp into credential: a held address can't be challenged or
 	let mention = (await _ledger(alfred, 'Email.'))[0] // and so is why nothing went out: the third kind of record, an address one user holds and another keeps typing
 	ok(mention.event_text == 'Mentioned.' && mention.json.outcome == 'Held.' && mention.json.address.f0 == v.f0)
 
-	// alice herself can still request another code to her own address, for a future sudo check or new device
+	// Alice herself can still request another code to her own address, for a future sudo check or new device.
 	ok((await credentialOtpSend({v, provider: 'Amazon.', userTag: alice})).success)
 	ok((await _otpLive(alice, 'Email.')).length == 1) // and it's live beside her proof
 	ok((await credentialOtpGet({userTag: alice, type: 'Email.'})).addresses.length == 1) // which shows as one address, hers, with the new code's enter box beside it
 	let proof = (await credentialRows({user_tag: alice, type_text: 'Email.', event_text: 'Proven.'}))[0]
 	let m2 = await _otpCode(v.f0) // the second code
-	ok((await credentialOtpEnter({tag: m2.tag, guess: m2.answer, userTag: alice})).success) // she enters it: the re-proof, the flow a "still your address?" prompt will run
+	ok((await credentialOtpEnter({tag: m2.tag, guess: m2.answer, userTag: alice})).success) // She enters it: the re-proof, the flow a "still your address?" prompt will run.
 	let after = (await credentialRows({user_tag: alice, type_text: 'Email.', event_text: 'Proven.'}))[0]
-	ok(after.row_tag == proof.row_tag && after.json.tag == m2.tag) // her standing proof is the same row, now naming the challenge that proved it again
+	ok(after.row_tag == proof.row_tag && after.json.tag == m2.tag) // Her standing proof is the same row, now naming the challenge that proved it again.
 	ok(
 		(await _otpLive(alice, 'Email.')).length == 0 &&
 			(await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: alice})) == 1,
-	) // the challenge is done and gone, and one row stands
+	) // The challenge is done and gone, and one row stands.
 	ok((await _ledger(alice, 'Email.', 'Proven.')).length == 2) // two proofs on the record, a year apart in the story this test stands for
 })
 
-grid(async () => { // otp into credential: two users' challenges to one address coexist, and the enter-time claim check closes the race
+grid(async () => { // OTP into credential: two users' challenges to one address coexist, and the enter-time claim check closes the race
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let alice = Tag(), bob = Tag()
@@ -1560,32 +1559,32 @@ grid(async () => { // otp into credential: two users' challenges to one address 
 
 	await credentialOtpSend({v, provider: 'Amazon.', userTag: alice})
 	let ma = await _otpCode(v.f0)
-	await credentialOtpSend({v, provider: 'Amazon.', userTag: bob}) // nobody has proven the address yet, so bob can be challenged at it too
+	await credentialOtpSend({v, provider: 'Amazon.', userTag: bob}) // Nobody has proven the address yet, so Bob can be challenged at it too.
 	let mb = await _otpCode(v.f0)
-	ok((await _otpLive(alice, 'Email.')).length == 1 && (await _otpLive(bob, 'Email.')).length == 1) // replacement is scoped by owner: his send would replace his own earlier challenge, never hers
+	ok((await _otpLive(alice, 'Email.')).length == 1 && (await _otpLive(bob, 'Email.')).length == 1) // Replacement is scoped by owner: his send would replace his own earlier challenge, never hers.
 
-	ok((await credentialOtpEnter({tag: ma.tag, guess: ma.answer, userTag: alice})).success) // alice proves the address first
-	let late = await credentialOtpEnter({tag: mb.tag, guess: mb.answer, userTag: bob}) // bob's code is still live, and correct
+	ok((await credentialOtpEnter({tag: ma.tag, guess: ma.answer, userTag: alice})).success) // Alice proves the address first
+	let late = await credentialOtpEnter({tag: mb.tag, guess: mb.answer, userTag: bob}) // Bob's code is still live, and correct.
 	ok(!late.success && late.outcome == 'Held.') // but the address found its holder while his code was in flight; the enter-time check closes the race the send-time check can't see
 	ok(
 		(await _otpLive(bob, 'Email.')).length == 0 &&
 			(await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: bob})) == 0,
 	) // and his dead challenge is deleted, leaving him no row
-	let refused = await _ledger(bob, 'Email.', 'Refused.') // the lost race is on the record under bob, with the challenge it closed
+	let refused = await _ledger(bob, 'Email.', 'Refused.') // The lost race is on the record under Bob, with the challenge it closed.
 	ok(refused.length == 1 && refused[0].json.outcome == 'Held.' && refused[0].tag_text == mb.tag)
 })
 
-grid(async () => { // otp into credential: removing an address mid-challenge takes the challenge with it, so a late correct code finds nothing
+grid(async () => { // OTP into credential: removing an address mid-challenge takes the challenge with it, so a late correct code finds nothing
 	let {clear} = await getDatabase()
 	await clear('credential_table')
 	let userTag = Tag()
 	let v = validateEmailOrPhone(Tag() + '@example.com')
 	await credentialOtpSend({v, provider: 'Amazon.', userTag})
-	await credentialOtpRemove({userTag, type: 'Email.', f0: v.f0}) // she removes the address while the challenge is still live; remove deletes every row about the address, the challenge included
+	await credentialOtpRemove({userTag, type: 'Email.', f0: v.f0}) // She removes the address while the challenge is still live; remove deletes every row about the address, the challenge included.
 	ok((await queryCountRows({table: 'credential_table', titleFind: 'user_tag', cellFind: userTag})) == 0)
 	ok((await _ledger(userTag, 'Email.', 'Removed.'))[0].json.address.f0 == v.f0) // one row for the remove, naming the address
 	let m = await _otpCode(v.f0)
-	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag})).outcome == 'Expired.') // the code itself is still correct, but the challenge is gone with the address
+	ok((await credentialOtpEnter({tag: m.tag, guess: m.answer, userTag})).outcome == 'Expired.') // The code itself is still correct, but the challenge is gone with the address.
 	ok((await credentialOtpGet({userTag, type: 'Email.'})).addresses.length == 0) // and no proof was saved; the removed address stays removed
 })
 
@@ -1600,14 +1599,14 @@ grid(async () => { // trail: count, get, and recent all respect horizon
 	ok((await trailCount(message, horizon)) == 1) // find one
 	ok((await trailGet(message, horizon)).length == 1)
 	let row = (await trailGet(message, horizon))[0]
-	ok(row.expiration == 0 && makeText(row.json) == '{}') // without options, the blanks ride in the new cells, written explicitly
+	ok(row.expiration == 0 && makeText(row.json) == '{}') // Without options, the blanks ride in the new cells, written explicitly.
 
-	let extras = {expiration: Now() + Time.day, json: {secret: 'recoverable beside the proof'}} // a caller can grant permission to delete the record after a tick passes, and keep what the one-way hash can't give back
+	let extras = {expiration: Now() + Time.day, json: {secret: 'recoverable beside the proof'}} // A caller can grant permission to delete the record after a tick passes, and keep what the one-way hash can't give back.
 	await trailAdd('began an enrollment', extras)
 	let got = (await trailGet('began an enrollment', horizon))[0]
-	ok(got.expiration == extras.expiration && makeText(got.json) == '{"secret":"recoverable beside the proof"}') // the note comes back as the row's json cell
+	ok(got.expiration == extras.expiration && makeText(got.json) == '{"secret":"recoverable beside the proof"}') // The note comes back as the row's JSON cell.
 
-	await trailAddMany([{message: 'first of two'}, {message: 'second of two', json: {n: 2}}]) // every element is an object with a message; expiration and note ride along when a caller has them
+	await trailAddMany([{message: 'first of two'}, {message: 'second of two', json: {n: 2}}]) // Every element is an object with a message; expiration and note ride along when a caller has them.
 	ok(makeText((await trailGet('first of two', horizon))[0].json) == '{}')
 	ok((await trailGet('second of two', horizon))[0].json.n == 2)
 
@@ -1624,7 +1623,7 @@ grid(async () => { // trail: count, get, and recent all respect horizon
 	ok((await trailRecent(message)) == second) // recent still returns the second add
 })
 grid(async () => {
-	await trailAddMany([{message: '1 of 2'}, {message: '2 of 2'}]) // add two messages at once, they're hashed simultaenously and added in a single query
+	await trailAddMany([{message: '1 of 2'}, {message: '2 of 2'}]) // add two messages at once, they're hashed simultaneously and added in a single query
 	ok((await trailCount('1 of 2', Time.minute)) == 1)
 	ok((await trailCount('2 of 2', Time.minute)) == 1)
 })
@@ -1646,7 +1645,7 @@ grid(async () => {
 	ok((await trailGetAny([m4], horizon)).length == 0) // never added
 })
 
-grid(async () => { // hit: a visit lands as a Hit. row in the ledger, cloudflare's and the page's objects riding in json, and within the hour an unchanged visit is recorded once
+grid(async () => { // hit: a visit lands as a Hit. row in the ledger, Cloudflare's and the page's objects riding in JSON, and within the hour an unchanged visit is recorded once
 	let {clear} = await getDatabase()
 	await clear('ledger_table')
 	let hit = {
@@ -1658,22 +1657,22 @@ grid(async () => { // hit: a visit lands as a Hit. row in the ledger, cloudflare
 
 	let hits = () => queryGet('ledger_table', {action_text: 'Hit.', browser_hash: hit.browserHash})
 	let row = (await hits())[0]
-	ok(row.origin_text == gridDoor.origin && row.ip_text == gridDoor.ip && row.user_tag_text == '') // the origin and ip come from the door above, not from the caller
-	ok(row.client_json.geography.country == 'US' && row.client_json.geography.city == 'Akron') // cloudflare's word, from the door, parsed
+	ok(row.origin_text == gridDoor.origin && row.ip_text == gridDoor.ip && row.user_tag_text == '') // The origin and ip come from the door above, not from the caller.
+	ok(row.client_json.geography.country == 'US' && row.client_json.geography.city == 'Akron') // Cloudflare's word, from the door, parsed
 	ok(row.client_json.browser.agent == 'Mozilla/5.0' && row.client_json.browser.renderer == 'ANGLE (Intel)') // the browser's word from the door, and the page's word from the caller, in one bag
-	ok(makeText(row.json) == '{}') // everything a hit knows has a column
-	ok(row.hash_text.length == 52 && row.event_text == '' && row.provider_text == '') // the dedup hash rides in hash_text, and a hit has no verb and no third party
+	ok(makeText(row.json) == '{}') // Everything a hit knows has a column.
+	ok(row.hash_text.length == 52 && row.event_text == '' && row.provider_text == '') // The dedup hash rides in hash_text, and a hit has no verb and no third party.
 
-	await recordHit(hit) // the same visitor says hello again a moment later
+	await recordHit(hit) // The same visitor says hello again a moment later.
 	ok((await hits()).length == 1) // same hour, same values, so the same hash, and ledger7 refuses the duplicate
 
 	ageNow(Time.hour)
-	await recordHit(hit) // an hour on, the same visit is worth knowing about again
+	await recordHit(hit) // An hour on, the same visit is worth knowing about again.
 	ok((await hits()).length == 2)
 
-	await ledgerAdd({action: 'Example.', browserHash: hit.browserHash, hash: row.hash_text}) // another kind of record about the same hash lands beside the hit
+	await ledgerAdd({action: 'Example.', browserHash: hit.browserHash, hash: row.hash_text}) // Another kind of record about the same hash lands beside the hit.
 	await ledgerAdd({action: 'Example.', browserHash: hit.browserHash, hash: row.hash_text}) // and so does a second, because only Hit. rows are held unique
-	ok((await queryGet('ledger_table', {hash_text: row.hash_text})).length == 3) // the partial predicate keeps ledger7 off every other action
+	ok((await queryGet('ledger_table', {hash_text: row.hash_text})).length == 3) // The partial predicate keeps ledger7 off every other action.
 })
 
 grid(async () => { // ledger: an audit record lands durable in our own database, margins for filtering and a note of details as data
@@ -1686,20 +1685,20 @@ grid(async () => { // ledger: an audit record lands durable in our own database,
 	ok(
 		row.browser_hash == browserHash && row.user_tag_text == '' && row.ip_text == gridDoor.ip &&
 			row.origin_text == gridDoor.origin,
-	) // the request's ip and origin come from the door above
+	) // The request's ip and origin come from the door above.
 	ok(
 		row.client_json.geography.city == 'Akron' && row.client_json.browser.agent == 'Mozilla/5.0' &&
 			!('renderer' in row.client_json.browser),
 	) // and so do its geography and its browser's agent, on every kind of row; only a hit adds the page's graphics
-	ok(row.json.color == 'Green.' && row.json.count == 7) // the note arrives back parsed, an object rather than text
+	ok(row.json.color == 'Green.' && row.json.count == 7) // The note arrives back parsed, an object rather than text.
 
-	await ledgerAdd({action: 'QuickExample.'}) // only the action is required; the browser hash comes from the door, and the rest defaults to blanks
+	await ledgerAdd({action: 'QuickExample.'}) // Only the action is required; the browser hash comes from the door, and the rest defaults to blanks.
 	let quick = (await queryGet('ledger_table', {action_text: 'QuickExample.'}))[0]
 	ok(quick.browser_hash == gridDoor.browserHash) // the door's, the way every row below a worker door gets it; the row above named its own, and that won
 	ok(quick.user_tag_text == '' && quick.hash_text == '' && makeText(quick.json) == '{}')
 	ok(quick.ip_text == gridDoor.ip && quick.origin_text == gridDoor.origin) // never blank below a door, because the door always knows them
-	ok(quick.event_text == '' && quick.provider_text == '') // the verb and the third party are blank when the action says it all
-	ok(quick.wrapper_hash.length == 52) // the version of the software that wrote the row rides along
+	ok(quick.event_text == '' && quick.provider_text == '') // The verb and the third party are blank when the action says it all.
+	ok(quick.wrapper_hash.length == 52) // The version of the software that wrote the row rides along.
 
 	let tossed = false
 	try {
@@ -1707,9 +1706,9 @@ grid(async () => { // ledger: an audit record lands durable in our own database,
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // a ledger write with no door above it is a bug, and blows up rather than writing blanks
+	ok(tossed) // A ledger write with no door above it is a bug, and blows up rather than writing blanks.
 
-	await ledgerAddMany([ // a batch lands in a single query, every element its own complete record
+	await ledgerAddMany([ // A batch lands in a single query, every element its own complete record.
 		{action: 'BatchExample.', browserHash, json: {n: 1}},
 		{action: 'BatchExample.', browserHash, json: {n: 2}},
 	])
@@ -1730,9 +1729,9 @@ grid(async () => { // ledger: the three words say subject, verb, and third party
 	ok((await queryGet('ledger_table', {action_text: 'Email.'})).length == 3) // everything about email, whatever happened to it
 	ok((await queryGet('ledger_table', {event_text: 'Challenged.'})).length == 2) // everything we challenged, whatever kind it was
 	ok((await queryGet('ledger_table', {provider_text: 'Twilio.'})).length == 1) // everything around one third party
-	ok((await queryGet('ledger_table', {action_text: 'Email.', event_text: 'Proven.'}))[0].provider_text == '') // a proof involves no third party, so the column stays blank
+	ok((await queryGet('ledger_table', {action_text: 'Email.', event_text: 'Proven.'}))[0].provider_text == '') // A proof involves no third party, so the column stays blank.
 
-	await pglite.query('SET enable_seqscan = off') // a handful of rows would always seq scan, so forcing index consideration is what proves each partial predicate is provable from its filter
+	await pglite.query('SET enable_seqscan = off') // A handful of rows would always seq scan, so forcing index consideration is what proves each partial predicate is provable from its filter.
 	let plan = async (title, cell) =>
 		(await pglite.query(`EXPLAIN SELECT * FROM ledger_table WHERE ${title} = '${cell}' ORDER BY row_tick DESC`)).rows
 			.map(r => Object.values(r)[0]).join('\n')
@@ -1747,7 +1746,7 @@ grid(async () => { // ledger: the three words say subject, verb, and third party
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // the verb is a tag or the blank, nothing else
+	ok(tossed) // The verb is a tag or the blank, nothing else.
 	tossed = false
 	try {
 		await ledgerAdd({action: 'Email.', provider: 'Twilio', browserHash})
@@ -1774,7 +1773,7 @@ grid(async () => { // ledger: the hash margin gathers every record about one thi
 	let {clear, pglite} = await getDatabase()
 	await clear('ledger_table')
 	let browserHash = await hashText('a browser')
-	let subject = await hashText('alice1980@example.com') // the thing the records are about; hashed, so the ledger indexes it without holding the address in a margin
+	let subject = await hashText('alice1980@example.com') // The thing the records are about; hashed, so the ledger indexes it without holding the address in a margin.
 	let other = await hashText('someone else')
 
 	await ledgerAddMany([ // three actions, two subjects: the hash is what ties records together, not the action
@@ -1788,12 +1787,12 @@ grid(async () => { // ledger: the hash margin gathers every record about one thi
 	ok(mine.every(r => r.hash_text == subject))
 	ok((await queryGet('ledger_table', {hash_text: other})).length == 1)
 
-	await pglite.query('SET enable_seqscan = off') // a handful of rows would always seq scan, so forcing index consideration is what proves the partial predicate is provable from the filter
+	await pglite.query('SET enable_seqscan = off') // A handful of rows would always seq scan, so forcing index consideration is what proves the partial predicate is provable from the filter.
 	let plan =
 		(await pglite.query(`EXPLAIN SELECT * FROM ledger_table WHERE hash_text = '${subject}' ORDER BY row_tick DESC`))
 			.rows.map(r => Object.values(r)[0]).join('\n')
 	await pglite.query('SET enable_seqscan = on')
-	ok(plan.includes('ledger13')) // postgres proves hash_text = a nonblank constant implies hash_text != '', so the partial index serves the lookup
+	ok(plan.includes('ledger13')) // Postgres proves hash_text = a nonblank constant implies hash_text != '', so the partial index serves the lookup.
 
 	let tossed = false
 	try {
@@ -1801,20 +1800,20 @@ grid(async () => { // ledger: the hash margin gathers every record about one thi
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // the cell holds a hash or the blank, nothing else
+	ok(tossed) // The cell holds a hash or the blank, nothing else.
 })
 
 grid(async () => { // ledger: the tag margin holds a row's own singular tag, the way the hash margin holds its own singular hash, and the planner reaches them through ledger16
 	let {clear, pglite} = await getDatabase()
 	await clear('ledger_table')
 	let browserHash = await hashText('a browser')
-	let challenge = Tag(), other = Tag() // the tag of the one thing the rows are about, like the otp challenge a code belongs to
+	let challenge = Tag(), other = Tag() // The tag of the one thing the rows are about, like the OTP challenge a code belongs to.
 
 	await ledgerAddMany([ // two rows about one challenge, one about another, and one about no tagged thing at all
 		{action: 'Email.', event: 'Challenged.', browserHash, tag: challenge, provider: 'Twilio.', json: {n: 1}},
 		{action: 'Email.', event: 'Proven.', browserHash, tag: challenge, json: {n: 2}},
 		{action: 'Email.', event: 'Proven.', browserHash, tag: other, json: {n: 3}},
-		{action: 'Email.', event: 'Removed.', browserHash, json: {n: 4}}, // a remove is about an address, not a challenge, so it names no tag--the common case
+		{action: 'Email.', event: 'Removed.', browserHash, json: {n: 4}}, // A remove is about an address, not a challenge, so it names no tag--the common case.
 	])
 	let mine = await queryGet('ledger_table', {tag_text: challenge})
 	ok(mine.length == 2 && mine.every(r => r.tag_text == challenge)) // both records about this challenge, across two different verbs
@@ -1822,12 +1821,12 @@ grid(async () => { // ledger: the tag margin holds a row's own singular tag, the
 	ok((await queryGet('ledger_table', {action_text: 'Email.', event_text: 'Removed.'}))[0].tag_text == '') // blank when the row is about no such thing
 	ok((await queryGet('ledger_table', {action_text: 'Email.'})).every(r => r.door_tag == gridDoor.tag)) // and all four name the request that wrote them, whether they carry a tag of their own or not
 
-	await pglite.query('SET enable_seqscan = off') // a handful of rows would always seq scan, so forcing index consideration is what proves the partial predicate is provable from the filter
+	await pglite.query('SET enable_seqscan = off') // A handful of rows would always seq scan, so forcing index consideration is what proves the partial predicate is provable from the filter.
 	let plan =
 		(await pglite.query(`EXPLAIN SELECT * FROM ledger_table WHERE tag_text = '${challenge}' ORDER BY row_tick DESC`))
 			.rows.map(r => Object.values(r)[0]).join('\n')
 	await pglite.query('SET enable_seqscan = on')
-	ok(plan.includes('ledger16')) // postgres proves tag_text = a nonblank constant implies tag_text != '', so the partial index serves the lookup
+	ok(plan.includes('ledger16')) // Postgres proves tag_text = a nonblank constant implies tag_text != '', so the partial index serves the lookup.
 
 	let tossed = false
 	try {
@@ -1835,7 +1834,7 @@ grid(async () => { // ledger: the tag margin holds a row's own singular tag, the
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // the cell holds a tag or the blank, nothing else
+	ok(tossed) // The cell holds a tag or the blank, nothing else.
 })
 
 grid(async () => { // ledger: door_tag reaches every row a request writes, so two trips through one function stay separable long afterward, and the planner reaches them through ledger17
@@ -1846,12 +1845,12 @@ grid(async () => { // ledger: door_tag reaches every row a request writes, so tw
 	let first = {...gridDoor, tag: Tag()}, second = {...gridDoor, tag: Tag()} // two requests, each with the tag its own door minted
 	let v1 = validateEmailOrPhone(Tag() + '@example.com'), v2 = validateEmailOrPhone(Tag() + '@example.com')
 
-	await doorAsyncLocalStorageRun(first, () => credentialOtpSend({v: v1, provider: 'Amazon.', userTag})) // the same user asks for a code twice, at two addresses
+	await doorAsyncLocalStorageRun(first, () => credentialOtpSend({v: v1, provider: 'Amazon.', userTag})) // The same user asks for a code twice, at two addresses.
 	await doorAsyncLocalStorageRun(second, () => credentialOtpSend({v: v2, provider: 'Twilio.', userTag}))
 
 	let all = await _ledger(userTag, 'Email.')
 	ok(all.length == 4) // two rows per send, the mention and the challenge
-	ok(all.filter(r => r.event_text == 'Mentioned.').every(r => r.tag_text == '')) // a mention comes before any challenge exists, so it names none
+	ok(all.filter(r => r.event_text == 'Mentioned.').every(r => r.tag_text == '')) // A mention comes before any challenge exists, so it names none.
 	ok(all.filter(r => r.event_text == 'Challenged.').every(r => isText(r.tag_text))) // and each challenge names itself, which is a different question from which request wrote it
 	let mine = await queryGet('ledger_table', {door_tag: first.tag})
 	ok(mine.length == 2 && mine.every(r => r.json.address.f0 == v1.f0)) // the first request's rows and only those, though no call site asked for the tag
@@ -1862,7 +1861,7 @@ grid(async () => { // ledger: door_tag reaches every row a request writes, so tw
 		(await pglite.query(`EXPLAIN SELECT * FROM ledger_table WHERE door_tag = '${first.tag}' ORDER BY row_tick DESC`))
 			.rows.map(r => Object.values(r)[0]).join('\n')
 	await pglite.query('SET enable_seqscan = on')
-	ok(plan.includes('ledger17')) // nothing partial to prove here, since every row has a door tag; the index simply serves the lookup
+	ok(plan.includes('ledger17')) // Nothing partial to prove here, since every row has a door tag; the index simply serves the lookup.
 
 	let tossed = false
 	try {
@@ -1870,7 +1869,7 @@ grid(async () => { // ledger: door_tag reaches every row a request writes, so tw
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // a door without a tag can't write a row; the cell is never blank and never the caller's to choose
+	ok(tossed) // A door without a tag can't write a row; the cell is never blank and never the caller's to choose.
 })
 
 grid(async () => { // ledger: a dealing with a provider is a pair of rows, and the query that matters is the one that finds an open with no close
@@ -1917,15 +1916,15 @@ grid(async () => { // ledger: a dealing with a provider is a pair of rows, and t
 
 	let opened = await queryGet('ledger_table', {event_text: 'Asked.'})
 	let closed = await queryGet('ledger_table', {event_text: 'Answered.'})
-	ok(opened.length == 3 && closed.length == 1) // three calls went out and one came back
+	ok(opened.length == 3 && closed.length == 1) // Three calls went out and one came back.
 	ok(opened.every(r => r.duration == -1)) // and none of the opens timed anything; -1 says so where a zero would read as an instant answer
-	let unanswered = opened.filter(o => !closed.some(c => c.tag_text == o.tag_text)) // the pairs join by the tag margin
-	ok(unanswered.length == 2 && unanswered.every(r => r.json.task == undefined)) // an open row carries no task; there was nothing yet to carry
+	let unanswered = opened.filter(o => !closed.some(c => c.tag_text == o.tag_text)) // The pairs join by the tag margin.
+	ok(unanswered.length == 2 && unanswered.every(r => r.json.task == undefined)) // An open row carries no task; there was nothing yet to carry.
 	ok(unanswered.filter(r => r.provider_text == 'Twilio.').length == 1) // and the provider column is what turns this into a question about one third party
 
 	let pair = await queryGet('ledger_table', {tag_text: answered})
 	let close = pair.find(r => r.event_text == 'Answered.')
-	ok(pair.length == 2 && close.json.task.success && close.duration == 230) // the closed pair reads as one story: what came back, and how long we waited
+	ok(pair.length == 2 && close.json.task.success && close.duration == 230) // The closed pair reads as one story: what came back, and how long we waited.
 
 	let tossed = false
 	try {
@@ -1936,7 +1935,7 @@ grid(async () => { // ledger: a dealing with a provider is a pair of rows, and t
 	ok(tossed) // -1 is the one value below zero the gate admits
 })
 
-grid(async () => { // envelope: the security checks in openEnvelope, which totp, otp, wallet, media, and the worker to lambda door all lean on; the test lives down here rather than beside the envelope functions because grid() itself must be defined first
+grid(async () => { // envelope: the security checks in openEnvelope, which TOTP, OTP, wallet, media, and the worker to lambda door all lean on; the test lives down here rather than beside the envelope functions because grid() itself must be defined first
 	let browserHash = random32()
 	let envelope = await sealEnvelope('TestEnvelope.', Time.minute, {message: 'hello', browserHash})
 
@@ -1953,7 +1952,7 @@ grid(async () => { // envelope: the security checks in openEnvelope, which totp,
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // security check 1: a valid envelope sealed for one purpose won't open for another
+	ok(tossed) // Security check 1: a valid envelope sealed for one purpose won't open for another.
 
 	tossed = false
 	try {
@@ -1961,7 +1960,7 @@ grid(async () => { // envelope: the security checks in openEnvelope, which totp,
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // security check 4: a different browser can't open a transplanted envelope
+	ok(tossed) // Security check 4: a different browser can't open a transplanted envelope.
 
 	ageNow(2 * Time.minute) // move the clock past the envelope's one minute life
 	tossed = false
@@ -1970,20 +1969,20 @@ grid(async () => { // envelope: the security checks in openEnvelope, which totp,
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // security check 3: expired tosses by default
+	ok(tossed) // Security check 3: expired tosses by default.
 
-	letter = await openEnvelope('TestEnvelope.', envelope, {skipExpirationCheck: true}) // flows that want a graceful outcome instead of a toss skip the check
-	ok(isExpired(letter.expiration)) // and run this manual check themselves, as the totp and otp flows do
+	letter = await openEnvelope('TestEnvelope.', envelope, {skipExpirationCheck: true}) // Flows that want a graceful outcome instead of a toss skip the check.
+	ok(isExpired(letter.expiration)) // and run this manual check themselves, as the TOTP and OTP flows do
 })
 
 grid(async () => { // brownie: the door's open and seal, which degrade to delete and never toss over what a page held; down here beside the envelope test above for the same reason
 	let browserHash = random32(), alice = Tag(), bob = Tag()
 
-	// no brownie arrived, the common case: no letter, no command--the response says nothing
+	// No brownie arrived, the common case: no letter, no command--the response says nothing.
 	ok((await openBrownie({envelope: '', browserHash})) == false)
 	ok((await sealBrownie({letter: false, browserHash})) == undefined)
 
-	// request code starts a flow: the door seals the letter, and the same browser gets it back intact
+	// Request code starts a flow: the door seals the letter, and the same browser gets it back intact.
 	let letter = {notes: [{type: 'Totp.', expiration: Now() + Time.minute, userTag: alice}]}
 	let command = await sealBrownie({letter, browserHash})
 	ok(command.action == 'BrownieSet.' && isText(command.envelope))
@@ -1991,15 +1990,15 @@ grid(async () => { // brownie: the door's open and seal, which degrade to delete
 	ok(arrived.browserHash == browserHash) // sealBrownie stamped the browser binding for this comparison
 	ok(arrived.notes.length == 1 && arrived.notes[0].userTag == alice)
 
-	// someone in devtools retyped the entry as the literal word brownie: the letter arrives empty, and the response cleans the browser up in one request
+	// Someone in devtools retyped the entry as the literal word brownie: the letter arrives empty, and the response cleans the browser up in one request.
 	let junk = await openBrownie({envelope: 'brownie', browserHash})
 	ok(junk.notes.length == 0)
 	ok((await sealBrownie({letter: junk, browserHash})).action == 'BrownieDelete.')
 
-	// the sealed browserHash disagrees with the one the request's cookie proves: wipe the notes, never toss
+	// The sealed browserHash disagrees with the one the request's cookie proves: wipe the notes, never toss.
 	ok((await openBrownie({envelope: command.envelope, browserHash: random32()})).notes.length == 0)
 
-	// a note missing its positive integer expiration is dropped; its well-formed housemate rides on
+	// A note missing its positive integer expiration is dropped; its well-formed housemate rides on.
 	let mixed = await sealEnvelope('Brownie.', Time.hour, {
 		browserHash,
 		notes: [
@@ -2009,11 +2008,11 @@ grid(async () => { // brownie: the door's open and seal, which degrade to delete
 	})
 	ok((await openBrownie({envelope: mixed, browserHash})).notes.length == 1)
 
-	// our own letter shape changed at a deploy, like items before notes: arrives empty, and gets deleted
+	// Our own letter shape changed at a deploy, like items before notes: arrives empty, and gets deleted.
 	let older = await sealEnvelope('Brownie.', Time.minute, {browserHash, items: []})
 	ok((await openBrownie({envelope: older, browserHash})).notes.length == 0)
 
-	// expired notes drop one at a time, and a letter that empties commands its own deletion
+	// Expired notes drop one at a time, and a letter that empties commands its own deletion.
 	letter = {
 		notes: [
 			{type: 'Totp.', expiration: Now() + Time.minute, userTag: alice},
@@ -2021,10 +2020,10 @@ grid(async () => { // brownie: the door's open and seal, which degrade to delete
 		],
 	}
 	command = await sealBrownie({letter, browserHash})
-	ageNow(2 * Time.minute) // alice's minute passes, and bob's hour hasn't
+	ageNow(2 * Time.minute) // Alice's minute passes, and Bob's hour hasn't.
 	arrived = await openBrownie({envelope: command.envelope, browserHash})
 	ok(arrived.notes.length == 1 && arrived.notes[0].userTag == bob)
-	ageNow(Time.hour) // now bob's hour passes, too
+	ageNow(Time.hour) // now Bob's hour passes, too
 	arrived = await openBrownie({envelope: command.envelope, browserHash})
 	ok(arrived.notes.length == 0)
 	ok((await sealBrownie({letter: arrived, browserHash})).action == 'BrownieDelete.')
@@ -2033,28 +2032,28 @@ grid(async () => { // brownie: the door's open and seal, which degrade to delete
 grid(async () => { // brownie: a response to a request that carried the letter but left it unchanged says nothing, so landing late, it can't clobber newer state the page stored after it departed
 	let browserHash = random32(), alice = Tag(), bob = Tag()
 
-	// request code starts a flow where no brownie arrived: the response speaks
+	// Request code starts a flow where no brownie arrived: the response speaks.
 	let letter = {notes: [{type: 'Totp.', expiration: Now() + Time.hour, userTag: alice}]}
-	let command = await sealBrownie({letter, browserHash, arrived: ''}) // the door snapshots blank when no envelope arrived
+	let command = await sealBrownie({letter, browserHash, arrived: ''}) // The door snapshots blank when no envelope arrived.
 	ok(command.action == 'BrownieSet.')
 
-	// an unrelated request, like the telemetry hello every page load sends, carries the brownie up and never touches it: silence
+	// An unrelated request, like the telemetry hello every page load sends, carries the brownie up and never touches it: silence.
 	letter = await openBrownie({envelope: command.envelope, browserHash})
-	let arrived = makeText(letter.notes) // the door snapshots the notes right after open, as request code first sees them
+	let arrived = makeText(letter.notes) // The door snapshots the notes right after open, as request code first sees them.
 	ok((await sealBrownie({letter, browserHash, arrived})) == undefined)
 
-	// request code changes the letter: the response speaks
+	// Request code changes the letter: the response speaks.
 	letter = await openBrownie({envelope: command.envelope, browserHash})
 	arrived = makeText(letter.notes)
 	letter.notes.push({type: 'Sudo.', expiration: Now() + Time.hour, userTag: bob})
 	ok((await sealBrownie({letter, browserHash, arrived})).action == 'BrownieSet.')
 
-	// junk arrived and opened empty, and request code had nothing to change: delete still beats silence, cleaning the browser up in one request
+	// Junk arrived and opened empty, and request code had nothing to change: delete still beats silence, cleaning the browser up in one request.
 	letter = await openBrownie({envelope: 'brownie', browserHash})
 	arrived = makeText(letter.notes)
 	ok((await sealBrownie({letter, browserHash, arrived})).action == 'BrownieDelete.')
 
-	// a note that expires in flight drops at open, and dropping alone reads as unchanged: silence, because the stale ciphertext ages out at its own horizon anyway
+	// A note that expires in flight drops at open, and dropping alone reads as unchanged: silence, because the stale ciphertext ages out at its own horizon anyway.
 	letter = {
 		notes: [
 			{type: 'Totp.', expiration: Now() + Time.minute, userTag: alice},
@@ -2062,7 +2061,7 @@ grid(async () => { // brownie: a response to a request that carried the letter b
 		],
 	}
 	command = await sealBrownie({letter, browserHash, arrived: ''})
-	ageNow(2 * Time.minute) // alice's minute passes while the letter sits on the page
+	ageNow(2 * Time.minute) // Alice's minute passes while the letter sits on the page.
 	letter = await openBrownie({envelope: command.envelope, browserHash})
 	ok(letter.notes.length == 1) // her note dropped at open
 	arrived = makeText(letter.notes)
@@ -2093,11 +2092,11 @@ grid(async () => {
 	ok(q3.length == 3) // finds 1 and both 2s, ignores missing 3
 })
 
-grid(async () => { // json: an object rides into a json column and comes back an object, canonicalized by the database
+grid(async () => { // JSON: an object rides into a JSON column and comes back an object, canonicalized by the database
 	let {clear} = await getDatabase()
 	await clear('example_table')
 
-	let sent = {bb: 'two letters', a: 1, nested: {list: [1, 2, 3], ok: true}} // keys deliberately not in postgres's order
+	let sent = {bb: 'two letters', a: 1, nested: {list: [1, 2, 3], ok: true}} // keys deliberately not in Postgres's order
 	await queryAddRow({
 		table: 'example_table',
 		row: {name_text: 'alice', hits: 1, some_hash: random32(), some_json: sent},
@@ -2107,25 +2106,25 @@ grid(async () => { // json: an object rides into a json column and comes back an
 	ok(typeof got == 'object' && !Array.isArray(got)) // arrives parsed, an object rather than text
 	ok(got.a == 1 && got.bb == 'two letters') // values intact
 	ok(got.nested.ok && got.nested.list.length == 3 && got.nested.list[2] == 3) // nesting and arrays intact
-	ok(makeText(got) == '{"a":1,"bb":"two letters","nested":{"ok":true,"list":[1,2,3]}}') // jsonb re-sorted every level's keys by length then bytes: the stored data is ours, the stored text is postgres's
-	ok(makeText(got) != makeText(sent)) // same data back, different text back, which is why a hash of a json value is never taken from the plain text
+	ok(makeText(got) == '{"a":1,"bb":"two letters","nested":{"ok":true,"list":[1,2,3]}}') // jsonb re-sorted every level's keys by length then bytes: the stored data is ours, the stored text is Postgres's
+	ok(makeText(got) != makeText(sent)) // same data back, different text back, which is why a hash of a JSON value is never taken from the plain text
 
 	ok((await hashObject(got)) == (await hashObject(sent))) // hashObject sorts before hashing, so both sides land on one hash even though the database ordered these keys by length and we order ours by string: two sorts that never compare against each other, because what comes back over the boundary is data rather than text
 
-	// the blank is {}, and an absent key is the blank of a property
+	// The blank is {}, and an absent key is the blank of a property.
 	await queryAddRow({table: 'example_table', row: {name_text: 'bob', hits: 2, some_hash: random32(), some_json: {}}})
 	let blank = (await queryGet('example_table', {name_text: 'bob'}))[0].some_json
 	ok(makeText(blank) == '{}')
 	ok(blank.anything === undefined)
 
-	// a whole number past 2^53 rides through as the value javascript holds
+	// A whole number past 2^53 rides through as the value JavaScript holds.
 	await queryAddRow({
 		table: 'example_table',
 		row: {name_text: 'dave', hits: 3, some_hash: random32(), some_json: {big: 9007199254740992}},
 	})
-	ok((await queryGet('example_table', {name_text: 'dave'}))[0].some_json.big == 9007199254740992) // postgres holds the value exactly and hands the same number back
+	ok((await queryGet('example_table', {name_text: 'dave'}))[0].some_json.big == 9007199254740992) // Postgres holds the value exactly and hands the same number back.
 })
-grid(async () => { // json: the check at the write path refuses what stringification would quietly change, before anything reaches the database
+grid(async () => { // JSON: the check at the write path refuses what stringification would quietly change, before anything reaches the database
 	let {clear} = await getDatabase()
 	await clear('example_table')
 	let good = {name_text: 'carol', hits: 3, some_hash: random32()}
@@ -2137,7 +2136,7 @@ grid(async () => { // json: the check at the write path refuses what stringifica
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // an array can't be the whole cell
+	ok(tossed) // An array can't be the whole cell.
 	tossed = false
 	try {
 		await queryAddRow({table: 'example_table', row: {...good, some_json: '{"a":1}'}})
@@ -2145,9 +2144,9 @@ grid(async () => { // json: the check at the write path refuses what stringifica
 		tossed = true
 	}
 	ok(tossed) // pre-stringified text isn't an object
-	ok((await queryGet('example_table', {name_text: 'carol'})).length == 0) // nothing got through; the value-level refusals have unit tests beside isPlain in core
+	ok((await queryGet('example_table', {name_text: 'carol'})).length == 0) // Nothing got through; the value-level refusals have unit tests beside isPlain in core.
 })
-grid(async () => { // json: path filters--a plain-object value in the cells reads properties inside the json column, for queryGet and queryDelete both
+grid(async () => { // JSON: path filters--a plain-object value in the cells reads properties inside the JSON column, for queryGet and queryDelete both
 	let {clear} = await getDatabase()
 	await clear('example_table')
 
@@ -2161,14 +2160,14 @@ grid(async () => { // json: path filters--a plain-object value in the cells read
 	})
 
 	let rows
-	rows = await queryGet('example_table', {some_json: {city: 'Tokyo'}}) // a path filter names its column exactly, the way every other cell in the object does
+	rows = await queryGet('example_table', {some_json: {city: 'Tokyo'}}) // A path filter names its column exactly, the way every other cell in the object does.
 	ok(rows.length == 1 && rows[0].name_text == 'alice')
 	rows = await queryGet('example_table', {some_json: {city: 'Kyoto'}})
 	ok(rows.length == 0) // no row holds this value
 	rows = await queryGet('example_table', {some_json: {crew: 'alpha'}})
-	ok(rows.length == 1) // bob and carol don't have the key at all: absent extracts to null, which never equals
+	ok(rows.length == 1) // Bob and Carol don't have the key at all: absent extracts to null, which never equals.
 
-	rows = await queryGet('example_table', {hits: 1, some_json: {city: 'Tokyo', crew: 'alpha'}}) // regular titles and several paths ride in one cells object, all ANDed together
+	rows = await queryGet('example_table', {hits: 1, some_json: {city: 'Tokyo', crew: 'alpha'}}) // Regular titles and several paths ride in one cells object, all ANDed together.
 	ok(rows.length == 1)
 	rows = await queryGet('example_table', {hits: 2, some_json: {city: 'Tokyo'}}) // each filter must hold
 	ok(rows.length == 0)
@@ -2179,9 +2178,9 @@ grid(async () => { // json: path filters--a plain-object value in the cells read
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // a blank path value is refused: absent is the blank, so nothing blank is ever filtered for
+	ok(tossed) // A blank path value is refused: absent is the blank, so nothing blank is ever filtered for.
 
-	await queryDelete('example_table', {some_json: {city: 'Tokyo'}}) // the DELETE filters the same way, the shape a remove takes
+	await queryDelete('example_table', {some_json: {city: 'Tokyo'}}) // The DELETE filters the same way, the shape a remove takes.
 	ok((await queryGet('example_table', {some_json: {city: 'Tokyo'}})).length == 0) // gone now
 	ok((await queryGet('example_table', {some_json: {city: 'Osaka'}})).length == 1) // the neighbor rides on
 })
@@ -2198,18 +2197,18 @@ grid(async () => { // queryUpdate: edit cells in place, where filtering the way 
 	})
 
 	let rows = await queryUpdate('example_table', {where: {name_text: 'alice'}, set: {hits: 10}}) // one cell in one row
-	ok(rows.length == 1 && rows[0].hits == 10 && rows[0].name_text == 'alice') // the row comes back as it stands after
+	ok(rows.length == 1 && rows[0].hits == 10 && rows[0].name_text == 'alice') // The row comes back as it stands after.
 	ok((await queryGet('example_table', {name_text: 'bob'}))[0].hits == 2) // the neighbor is untouched
 
 	rows = await queryUpdate('example_table', {
 		where: {some_json: {city: 'Osaka'}},
 		set: {name_text: 'bobby', some_json: {city: 'Kyoto', moved: true}},
-	}) // several cells at once, found by a json path, the json column replaced whole
-	ok(rows.length == 1 && rows[0].name_text == 'bobby' && makeText(rows[0].some_json) == '{"city":"Kyoto","moved":true}') // the object went in as an object and came back as one
-	ok((await queryGet('example_table', {some_json: {city: 'Osaka'}})).length == 0) // the old value is gone, not merged under the new
+	}) // several cells at once, found by a JSON path, the JSON column replaced whole
+	ok(rows.length == 1 && rows[0].name_text == 'bobby' && makeText(rows[0].some_json) == '{"city":"Kyoto","moved":true}') // The object went in as an object and came back as one.
+	ok((await queryGet('example_table', {some_json: {city: 'Osaka'}})).length == 0) // The old value is gone, not merged under the new.
 
 	rows = await queryUpdate('example_table', {where: {name_text: 'nobody'}, set: {hits: 99}})
-	ok(rows.length == 0) // nothing matched, and an empty array says so
+	ok(rows.length == 0) // Nothing matched, and an empty array says so.
 
 	let tossed
 	tossed = false
@@ -2232,14 +2231,14 @@ grid(async () => { // queryUpdate: edit cells in place, where filtering the way 
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // the old positional shape is refused by name, so the two objects can't be swapped by accident
+	ok(tossed) // The old positional shape is refused by name, so the two objects can't be swapped by accident.
 	tossed = false
 	try {
 		await queryUpdate('example_table', {where: {name_text: 'alice'}, set: {row_tick: 5}})
 	} catch (e) {
 		tossed = true
 	}
-	ok(tossed) // a margin is never edited: row_tick means when the row was added
+	ok(tossed) // A margin is never edited: row_tick means when the row was added.
 })
 grid(async () => { // queryDelete: remove rows by the same filters, and refuse to run with no filter at all
 	let {clear} = await getDatabase()
@@ -2255,12 +2254,12 @@ grid(async () => { // queryDelete: remove rows by the same filters, and refuse t
 	})
 
 	await queryDelete('example_table', {name_text: 'alice', some_hash: hash1}) // two cells, both must match
-	ok((await queryGet('example_table', {name_text: 'alice'})).length == 1) // alice with hash2 remains
-	ok((await queryGet('example_table', {name_text: 'bob'})).length == 1) // bob is untouched
+	ok((await queryGet('example_table', {name_text: 'alice'})).length == 1) // Alice with hash2 remains
+	ok((await queryGet('example_table', {name_text: 'bob'})).length == 1) // Bob is untouched
 
-	await queryDelete('example_table', {some_json: {city: 'Tokyo'}}) // a json path filter, the shape a challenge is found by
+	await queryDelete('example_table', {some_json: {city: 'Tokyo'}}) // a JSON path filter, the shape a challenge is found by
 	ok((await queryGet('example_table', {name_text: 'bob'})).length == 0)
-	ok(await queryCountAllRows({table: 'example_table'}) == 1) // only alice with hash2 stands
+	ok(await queryCountAllRows({table: 'example_table'}) == 1) // only Alice with hash2 stands
 
 	await queryDelete('example_table', {name_text: 'alice'}) // the last row
 	ok(await queryCountAllRows({table: 'example_table'}) == 0)
@@ -2292,11 +2291,11 @@ grid(async () => {
 	await queryDelete('example_table', {name_text: 'alice', some_hash: hash1}) // both cells must match
 
 	let aliceRows = await queryGet('example_table', {name_text: 'alice'})
-	ok(aliceRows.length == 1) // only alice+hash2 remains
+	ok(aliceRows.length == 1) // only Alice+hash2 remains
 	ok(aliceRows[0].some_hash == hash2)
 
 	let bobRows = await queryGet('example_table', {name_text: 'bob'})
-	ok(bobRows.length == 1) // bob untouched
+	ok(bobRows.length == 1) // Bob untouched
 })
 
 //      _       _        _                                  _ _     _            _
@@ -2306,9 +2305,8 @@ grid(async () => {
 //  \__,_|\__,_|\__\__,_|_.__/ \__,_|___/\___|  \__,_|_| |_|_|\__|  \__\___||___/\__|___/
 //
 
-// after running all the isomorphic test() tests, $ yarn test calls here to run the grid() tests
 beforeAll(async () => { // once, before the first grid test
-	process.loadEnvFile() // load .env to be able to access secrets; vitest doesn't
+	process.loadEnvFile() // load .env to be able to access secrets; Vitest doesn't
 	enterSimulationMode() // replace Now() and Tag() with simulated versions for local Node tests
 
 	let sources = []
@@ -2322,32 +2320,32 @@ beforeAll(async () => { // once, before the first grid test
 async function setupTestDatabase() { // build ephemeral in-memory PostgreSQL, wrap it in the supafake adapter, and register the package so getDatabase() returns it in simulation mode
 	let {pglite} = await pgliteDynamicImport()
 	let p = new pglite.PGlite()
-	for (let sql of sqlList()) await p.exec(sql) // make fake empty tables that match the real ones up in supabase
+	for (let sql of sqlList()) await p.exec(sql) // make fake empty tables that match the real ones up in Supabase
 	let database = {
 		from(table) {
 			return new FakeSupabaseQueryBuilder(p, table)
 		},
-	} // our adapter which matches the parts of the supabase api our code here uses
+	} // our adapter which matches the parts of the Supabase API our code here uses
 	setTestDatabase({
 		context: 'Test.',
 		database,
 		pglite: p,
 		clear: async table => await p.exec(`TRUNCATE ${table}`), // truncate rather than delete: a delete leaves every row behind as a dead tuple with its dead index entries, and after the flow tests have written thousands of rows the planner tests below see bloated indexes, tie on cost, and pick the wrong one
-		inbox: [], // what credentialOtpSend would have handed the lambda, one entry per code, for the otp tests to read the code from
+		inbox: [], // what credentialOtpSend would have handed the lambda, one entry per code, for the OTP tests to read the code from
 	})
 }
 
-// grid tests run in simulation mode, where Now() and Tag() act differently
+// Grid tests run in simulation mode, where Now() and Tag() act differently.
 grid(() => {
 	ok(isInSimulationMode()) // grid tests run in simulation mode
 
 	let t1 = Now()
-	ageNow(Time.minute) // we can bump the clock forward
+	ageNow(Time.minute) // We can bump the clock forward.
 	let t2 = Now()
 	ok(t2 - t1 >= Time.minute)
 })
 
-// grid tests use PGlite to create an empty and ephemeral version of the database tables
+// Grid tests use PGlite to create an empty and ephemeral version of the database tables.
 grid(async () => {
 	let {pglite} = await getDatabase() // sanity check PGlite with a table-free query
 	let result = await pglite.query('SELECT 2 + 2 AS sum')
@@ -2365,12 +2363,12 @@ grid(async () => {
 	ok(result.name_text == 'hello from grid test')
 	ok(result.hits == 42)
 })
-grid(async () => { // table data persists across grid tests, but not between commands to run $ yarn test
+grid(async () => { // table data persists across grid tests, but not between commands to run $ pnpm test
 	let result = await queryTop({table: 'example_table', title: 'name_text', cell: 'hello from grid test'})
 	ok(result.hits == 42)
 })
 
-// now we can write unit tests for level2 database query functions, as well as higher!
+// Now we can write unit tests for level2 database query functions, as well as higher!
 grid(async () => { // exercise query helper functions with example_table
 	let {clear} = await getDatabase()
 	await clear('example_table')
@@ -2394,14 +2392,14 @@ grid(async () => { // exercise query helper functions with example_table
 	ok(await queryCountRows({table: 'example_table', titleFind: 'name_text', cellFind: 'bob'}) == 1)
 
 	let top = await queryTop({table: 'example_table', title: 'name_text', cell: 'alice'}) // queryTop gets most recent
-	ok(top.hits == 20) // second alice row was added more recently
+	ok(top.hits == 20) // second Alice row was added more recently
 	let all = await queryGet('example_table', {name_text: 'alice'}) // queryGet returns all matches
 	ok(all.length == 2)
 
-	await queryDelete('example_table', {name_text: 'alice'}) // both alice rows go
+	await queryDelete('example_table', {name_text: 'alice'}) // both Alice rows go
 	ok(await queryCountRows({table: 'example_table', titleFind: 'name_text', cellFind: 'alice'}) == 0)
 	ok((await queryGet('example_table', {name_text: 'alice'})).length == 0)
-	ok(await queryCountRows({table: 'example_table', titleFind: 'name_text', cellFind: 'bob'}) == 1) // bob is untouched
+	ok(await queryCountRows({table: 'example_table', titleFind: 'name_text', cellFind: 'bob'}) == 1) // Bob is untouched
 })
 
 // for ephemeral, local, Node grid tests, simulate Supabase's chainable select().eq().order() API backed by PGlite
@@ -2479,7 +2477,7 @@ class FakeSupabaseQueryBuilder {
 	then(resolve, reject) { // makes the chain thenable; called when you await the chain
 		this._execute().then(resolve).catch(e => resolve({data: null, error: e}))
 	}
-	_col(col) { // a json path filter arrives spelled json->>provider or some_json->>city; PostgREST quotes the key when it renders SQL, so supafake renders the same spelling for PGlite
+	_col(col) { // A JSON path filter arrives spelled json->>provider or some_json->>city; PostgREST quotes the key when it renders SQL, so supafake renders the same spelling for PGlite.
 		let i = col.indexOf('->>')
 		return i == -1 ? col : `${col.slice(0, i)}->>'${col.slice(i + 3)}'`
 	}
@@ -2523,14 +2521,14 @@ class FakeSupabaseQueryBuilder {
 		let rows = Array.isArray(this.insertData) ? this.insertData : [this.insertData]
 		for (let row of rows) {
 			let cols = Object.keys(row)
-			let vals = Object.values(row).map(v => (v && typeof v == 'object' && !Array.isArray(v)) ? makeText(v) : v) // a json cell binds as its printed text, which postgres parses into the jsonb column--the same trip the object takes through the supabase api in production
+			let vals = Object.values(row).map(v => (v && typeof v == 'object' && !Array.isArray(v)) ? makeText(v) : v) // A JSON cell binds as its printed text, which Postgres parses into the jsonb column--the same trip the object takes through the Supabase API in production.
 			let placeholders = cols.map((_, i) => `$${i + 1}`)
 			let sql = `INSERT INTO ${this.table} (${cols.join(', ')}) VALUES (${placeholders.join(', ')})`
 			try {
 				await this.pglite.query(sql, vals)
 			} catch (e) {
 				if (e.code === '23505' || e.message?.includes('duplicate')) {
-					return {data: null, error: {code: '23505', message: e.message}} // a unique index refused the row; the code rides through the way postgrest-js hands it back, for the caller to decide
+					return {data: null, error: {code: '23505', message: e.message}} // A unique index refused the row; the code rides through the way postgrest-js hands it back, for the caller to decide.
 				}
 				return {data: null, error: e}
 			}
@@ -2542,7 +2540,7 @@ class FakeSupabaseQueryBuilder {
 		let setCols = Object.keys(this.updateData)
 		let setVals = Object.values(this.updateData).map(v =>
 			(v && typeof v == 'object' && !Array.isArray(v)) ? makeText(v) : v
-		) // a json cell binds as its printed text, the same trip _insert gives it
+		) // A JSON cell binds as its printed text, the same trip _insert gives it.
 		let setParts = setCols.map((col, i) => `${col} = $${i + 1}`)
 		let allParams = [...setVals, ...whereParams]
 		let adjustedWhere = whereSQL.replace(/\$(\d+)/g, (_, n) => `$${parseInt(n) + setCols.length}`)

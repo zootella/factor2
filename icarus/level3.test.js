@@ -18,5 +18,5 @@ test('', async () => {
 
 test('', () => {
 	ok(isEvent('Challenged.') && isEvent('Proven.'))
-	ok(!isEvent('Mentioned.') && !isEvent('Validated.') && !isEvent('proven.') && !isEvent('') && !isEvent(4)) // a mention is a ledger row, never a credential row
+	ok(!isEvent('Mentioned.') && !isEvent('Validated.') && !isEvent('proven.') && !isEvent('') && !isEvent(4)) // A mention is a ledger row, never a credential row.
 })

@@ -61,7 +61,7 @@ import { // from level0
 } from './level0.js'
 
 // (1) static imports
-import {email as zodEmail} from 'zod/mini' // use to validate email; zod mini is 2kb gzipped https://zod.dev/packages/mini
+import {email as zodEmail} from 'zod/mini' // use to validate email; Zod Mini is 2kb gzipped https://zod.dev/packages/mini
 import creditCardType from 'credit-card-type' // use to validate card; from Braintree owned by PayPal
 import {parsePhoneNumberFromString} from 'libphonenumber-js' // use to validate phone; from Google for Android
 import isMobile from 'is-mobile' // use to guess if we're in a mobile browser next to an app store
@@ -87,7 +87,7 @@ export async function uppyDynamicImport() { // 🧐🎩
 	}
 	return _uppy
 }
-export async function viemDynamicImport() { // viem is our ethereum library: the page signs SIWE messages with it, the worker validates them
+export async function viemDynamicImport() { // viem is our Ethereum library: the page signs SIWE messages with it, the worker validates them
 	if (!_viem) { // no import.meta.client guard, unlike its neighbors: the worker needs viem too
 		let [viem, viem_chains, viem_siwe, viem_utils] = await Promise.all([
 			import('viem'),
@@ -103,26 +103,26 @@ export async function wagmiDynamicImport() { // wagmi is the wallet-connection l
 	if (import.meta.client && !_wagmi) { // server bundle builds with import.meta.client is false, so wagmi isn't included
 		let [wagmi_core, wagmi_connectors] = await Promise.all([
 			import('@wagmi/core'),
-			import('@wagmi/connectors'), // these modules are big, and static imports break the deploy to Cloudflare
+			import('@wagmi/connectors'), // These modules are big, and static imports break the deploy to Cloudflare.
 		])
 		_wagmi = {wagmi_core, wagmi_connectors}
 	}
 	return _wagmi
 }
 
-// (3) dynamic imports that use vite ignore to stay out of all bundles
+// (3) dynamic imports that use Vite ignore to stay out of all bundles
 let _node, _asyncHooks, _fuzz, _grid, _wordlist
-export async function nodeDynamicImport() { // modules for calls from lambda and local node testing; don't call from web worker or page!
+export async function nodeDynamicImport() { // modules for calls from lambda and local Node testing; don't call from web worker or page!
 	if (!_node) {
 		let [fs, stream] = await Promise.all([
 			import(/* @vite-ignore */ 'node:fs'), // tells Vite "don't resolve or bundle this; Node will resolve this module when it runs"
 			import(/* @vite-ignore */ 'node:stream'),
-		]) // note that crypto is not here because Node exposes it under crypto.subtle matching the browser API
+		]) // Note that crypto is not here because Node exposes it under crypto.subtle matching the browser API.
 		_node = {fs, stream}
 	}
 	return _node
 }
-export async function asyncHooksDynamicImport() { // node:async_hooks for level2's door store, which lets code below a door get the door without being handed it. The rule above still stands, the worker doesn't use node modules, and this is the one exception: workerd provides AsyncLocalStorage natively under nodejs_compat rather than as a polyfill shim, and it was the first Node api Cloudflare shipped that way, in 2023, before Buffer or EventEmitter, because it can't be polyfilled safely and they wanted it themselves. Node provides it on the lambda; the page never opens a door and never calls this
+export async function asyncHooksDynamicImport() { // node:async_hooks for level2's door store, which lets code below a door get the door without being handed it. The rule above still stands, the worker doesn't use node modules, and this is the one exception: workerd provides AsyncLocalStorage natively under nodejs_compat rather than as a polyfill shim, and it was the first Node API Cloudflare shipped that way, in 2023, before Buffer or EventEmitter, because it can't be polyfilled safely and they wanted it themselves. Node provides it on the lambda; the page never opens a door and never calls this.
 	if (!_asyncHooks) {
 		let asyncHooks = await import(/* @vite-ignore */ 'node:async_hooks')
 		_asyncHooks = {asyncHooks}
@@ -139,14 +139,14 @@ export async function fuzzDynamicImport() { // modules for fuzz testing to sanit
 	}
 	return _fuzz
 }
-export async function pgliteDynamicImport() { // modules for local unit tests that include database tables and queries with $ yarn grid
+export async function pgliteDynamicImport() { // modules for local unit tests that include database tables and queries with $ pnpm test
 	if (!_grid) {
 		let pglite = await import(/* @vite-ignore */ '@electric-sql/pglite')
 		_grid = {pglite}
 	}
 	return _grid
 }
-export async function wordlistDynamicImport() { // BIP-39 english wordlist, 2048 words, 13kb raw / 5kb brotli
+export async function wordlistDynamicImport() { // BIP-39 English wordlist, 2048 words, 13kb raw / 5kb Brotli
 	if (!_wordlist) {
 		let english = await import(/* @vite-ignore */ '@scure/bip39/wordlists/english')
 		_wordlist = english.wordlist
@@ -160,13 +160,13 @@ export async function wordlistDynamicImport() { // BIP-39 english wordlist, 2048
 notes about imports:
 - the frameworks and bundlers have powerful tree shaking and code splitting capabilities and intelligence, and we're trying to not get in their way or mess that up
 - icarus being used in every build of every workspace has made all this, at times, quite challenging
-- modules promise isomorphic but then don't deliver: test in node, browser, and web worker SSR
+- modules promise isomorphic but then don't deliver: test in Node, browser, and web worker SSR
 - some of these are still CommonJS, and then you have to look for .default
 - static imports above mean functions that use these don't have to be async, but the initial bundle size is larger
 - switching some to dynamic could save bundle size, but would spread async up the call tree
 - code for a dynamic import must name the module as a string literal argument, otherwise the bundler won't know to include it!
-- persephone.js as dynamic imports in addition to these. moving them here as amaonDynamicImport/twilioDynamicImport/sharpDynamicImport might work and be a consistancy flex, but we won't ever need them outside lambda, and here they could only confuse the Nuxt bundler
-- many users won't ever enter a phone number, or email, or use a wallet, upload a file, or see a qr code. Nuxt's client bundler does a good job of code splitting so pages load fast and bundled modules that won't get called are not delivered at all. but importing everything here in level1.js and then importing icarus everywhere messes that up. as a monolith, the client bundle is still small, but later we might want to go back and refactor to let code splitting work ⬛️🐵 ttd december2025
+- persephone.js has dynamic imports in addition to these. Moving them here as amazonDynamicImport/twilioDynamicImport/sharpDynamicImport might work and be a consistency flex, but we won't ever need them outside lambda, and here they could only confuse the Nuxt bundler
+- many users won't ever enter a phone number, or email, or use a wallet, upload a file, or see a QR code. Nuxt's client bundler does a good job of code splitting so pages load fast and bundled modules that won't get called are not delivered at all. but importing everything here in level1.js and then importing icarus everywhere messes that up. as a monolith, the client bundle is still small, but later we might want to go back and refactor to let code splitting work ⬛️🐵 ttd december2025
 */
 
 
@@ -204,30 +204,30 @@ export const thinSpace = ' '
 export const Limit = Object.freeze({
 	// program types
 	tag: tag_length, // tags are exactly 21 characters, like "JhpmKdxqPtxv6zXZWglBL"
-	hash: hash_length, // a sha256 hash value in base32 without padding is exactly 52 characters, like "FTZE3OS7WCRQ4JXIHMVMLOPCTYNRMHS4D6TUEXTTAQZWFE4LTASA"
+	hash: hash_length, // a SHA-256 hash value in base32 without padding is exactly 52 characters, like "FTZE3OS7WCRQ4JXIHMVMLOPCTYNRMHS4D6TUEXTTAQZWFE4LTASA"
 
 	// user submission limits
-	name: 42, // user names and route slugs, super sized from twitter 15, 20 reddit, 30 gmail, and 32 tumblr
+	name: 42, // user names and route slugs, super sized from Twitter 15, 20 Reddit, 30 Gmail, and 32 Tumblr
 	title: 280, // from 𝕏 née Twitter
-	post: 2200, // for posts and comments, from instagram and tiktok
+	post: 2200, // for posts and comments, from Instagram and TikTok
 
-	// html form field limits
+	// HTML form field limits
 	input: 512, // higher ceiling for single line form fields
-	area: 10_000, // and for text areas, from twitter DMs and reddit posts
+	area: 10_000, // and for text areas, from Twitter DMs and Reddit posts
 
 	// times and timeouts related to the user experience
 	expirationUser: 20 * Time.minute, // for interactions that involve manual steps, allow the user to walk away and come back
 
 	// and server communication
-	handoff: 8 * Time.second, // for worker to worker and worker to lambda requests and redirects; checkly has p95 numbers 971ms for workers and 3.57s for lambda, we're picking twice that
+	handoff: 8 * Time.second, // for worker to worker and worker to lambda requests and redirects; Checkly has p95 numbers 971ms for workers and 3.57s for lambda, we're picking twice that
 
 	// and media transfer
-	mediaDownload: 2 * Time.hour, // a page that gets signatures for cloudfront gets them with this expiration in the future
+	mediaDownload: 2 * Time.hour, // a page that gets signatures for CloudFront gets them with this expiration in the future
 	mediaUpload: 6 * Time.hour, // when uploading, our envelope from the worker, and the S3 signed URLs last this long
 })
 export function cropToLimit(s, customLimit, defaultLimit) {
 	let limit = customLimit || defaultLimit // use the default limit if the caller above specified no custom limit
-	if (!limit) toss('use', {s, customLimit, defaultLimit}) // you must call crop with a default limit!
+	if (!limit) toss('use', {s, customLimit, defaultLimit}) // You must call crop with a default limit!
 	return s.length > limit ? s.slice(0, limit) : s // take just the first part, up to the limit, if s is too long
 }
 
@@ -256,12 +256,12 @@ export function trimLine(s, limit) {
 	let cropped = cropToLimit(s, limit, Limit.area)
 	return (
 		cropped
-			.replace(/[\t\n\r\u2028\u2029]/gu, ' ') // first, convert ascii and unicode tabs and newlines into normal spaces
+			.replace(/[\t\n\r\u2028\u2029]/gu, ' ') // first, convert ASCII and Unicode tabs and newlines into normal spaces
 			.trim() // remove whitespace from the ends
 			.replace(/(\s)\s+/gu, '$1') // remove all but the first whitespace character in groups of two or more
 	)
 }
-// ttd april, get rid of these, the right pattern is just a regex wehre you're using them
+// ttd april, get rid of these, the right pattern is just a regex where you're using them
 
 //      _                __                              _
 //  ___| |_   _  __ _   / _| ___  _ __   _ __ ___  _   _| |_ ___
@@ -287,7 +287,7 @@ export function slug(s, limit) { // will return blank if s doesn't have any safe
 	s = s.replace(/[-–—]+/g, '-') // simplify dashes
 	s = s.replace(/[^A-Za-z0-9\s\-_.~]/gu, ' ') // allow all RFC 3986's unreserved characters, even tilde
 
-	s = s.replace(/\s+/gu, ' ') // coalesce and convert groups of ascii and unicode space, tab, and new line characters into single spaces, note "gu" where we match with \s to be certain to include unicode spaces
+	s = s.replace(/\s+/gu, ' ') // coalesce and convert groups of ASCII and Unicode space, tab, and new line characters into single spaces, note "gu" where we match with \s to be certain to include Unicode spaces
 	s = s.trim()
 	s = s.replace(/ /g, '-') // avoid %20
 
@@ -332,34 +332,34 @@ __   _____ | | __   __   __/ _|/ _ \   __   __/ _/ |   __   __/ _|___ \
 	\_(_)___/|_|\_( )   \_(_)_|  \___( )   \_(_)_| |_( )   \_(_)_| |_____|
 								|/                 |/              |/
 
-the validate functions here transform input text from trusted and untrusted sources into a consistant set of forms
-they sanitize, clean up, and accept or reject input using defined rules specific to the data type's requirements and conventions
+The validate functions here transform input text from trusted and untrusted sources into a consistent set of forms.
+They sanitize, clean up, and accept or reject input using defined rules specific to the data type's requirements and conventions.
 
 if (v.ok) then alongside will always be three forms: 🧛
 v.f0 form zero is the "save" form, normalized to find, sort, and reserve, blocking duplicates
 v.f1 form one is the "send" form, canonical to use with external software like the Twilio API or a HTML link
 v.f2 form two is the "show" form, visual for pages and cards
 
-for instance, a gmail address:
-v.f0 "bobsmith@gmail.com"  gmail ignores periods, so the normalized form removes them to prevent a second signup by bob
-v.f1 "Bob.SMITH@gmail.com" for the twilio API, stay close to what bob typed just in case capitalization matters on his email server
+For instance, a Gmail address:
+v.f0 "bobsmith@gmail.com"  Gmail ignores periods, so the normalized form removes them to prevent a second signup by Bob
+v.f1 "Bob.SMITH@gmail.com" for the Twilio API, stay close to what Bob typed just in case capitalization matters on his email server
 v.f2 "Bob.SMITH@gmail.com" lots of times forms are the same, but we always include all three
 
 or a user name:
-v.f0 "alice-v3" lowercased to reserve this user name for alice
+v.f0 "alice-v3" lowercased to reserve this user name for Alice
 v.f1 "Alice-v3" here the API is the browser's location bar and web links; a navigation to f0 could redirect to f1
 v.f2 "Alice ❤️" spaces and emoji work fine on cards and pages
 
-also returned is v.raw, the same string we were given,
-and other properties specific to the data type and validation process, like types, parts, and errors
+Also returned is v.raw, the same string we were given,
+and other properties specific to the data type and validation process, like types, parts, and errors.
 v.f3, if present, is the "hide" form, f2 redacted to let the user identify without disclosing
 
-because different types have different rules for how the input text resolves to the three forms,
-database tables must store all three
-triads of columns have titles like address0_text, address1_text, and address2_text
+Because different types have different rules for how the input text resolves to the three forms,
+database tables must store all three.
+Triads of columns have titles like address0_text, address1_text, and address2_text.
 
 AI found sets of equivalent length names like good/save/send/show/hide, normal/formal/visual, and reserve/working/display
-but ok/raw/f0/f1/f2/f3 are shortest, extensible, readily identifiable in code and schema, and learnable
+but ok/raw/f0/f1/f2/f3 are shortest, extensible, readily identifiable in code and schema, and learnable.
 */
 
 
@@ -387,7 +387,7 @@ but ok/raw/f0/f1/f2/f3 are shortest, extensible, readily identifiable in code an
 /*
 ^ttd february2025, so, do you need this? next make the choose/change your user name and route form to figure that out
 wait--should checkRoute, for instance, also validate that as given, it doesn't change to normal?!
-yes, it should--both check that the given text can be made valid and normal, and that the given text is alerady valid and normal
+yes, it should--both check that the given text can be made valid and normal, and that the given text is already valid and normal
 add that check to the other checkSomething editions
 */
 // ttd february2025, you also need to block this list
@@ -403,14 +403,14 @@ export function bundleValid({f0, f1, f2}) {
 	check({Text: [f0, f1, f2]}) // sanity check, even though you don't know what these are or what's valid for them, bundle, at least, needs them all to be something
 	return {ok: true, f0, f1, f2, bundled: true} // ok true means treat it as valid, but also bundled true indicates didn't pass through a validate function
 }
-// ttd march2025, is this a good idea? you're tried of typing out the three forms everywhere, and v could mean object from validate function
+// ttd march2025, is this a good idea? you're tired of typing out the three forms everywhere, and v could mean object from validate function
 // essentially, you find yourself using this when the three forms come from a database table, and you want to send them into code that also works with a v object from a validate function, so, that sounds reasonable
 
 
 
 
 
-// ttd march2025, when you let the user choose their forms 1 and 2 names, name1->name0 must be available, and name2 must not collide with name0, either! this so you can make log in by name, and let the type any of the three forms
+// ttd march2025, when you let the user choose their forms 1 and 2 names, name1->name0 must be available, and name2 must not collide with name0, either! this so you can make log in by name, and let them type any of the three forms
 
 
 export function checkName({f2, f1, f0}) {
@@ -419,9 +419,9 @@ export function checkName({f2, f1, f0}) {
 }
 export function _checkName({f2, f1, f0}) {
 	let v2, v1, v0
-	if (given(f2)) { // remember that blank strings, while not valid, are falsey!
+	if (given(f2)) { // Remember that blank strings, while not valid, are falsey!
 		v2 = validateName(f2, Limit.name)
-		if (!v2.f2ok) return 'page form not valid' // page form can be valid, but not validate into the other two; they can be separate
+		if (!v2.f2ok) return 'page form not valid' // Page form can be valid, but not validate into the other two; they can be separate.
 		if (v2.f2 != f2) return 'page form round trip mismatch'
 	}
 	if (given(f1)) {
@@ -442,7 +442,7 @@ export function _checkName({f2, f1, f0}) {
 const reservedRoutes = new Set(
 	`_nuxt _og _payload about account admin administrator anon app ban billing blog community config contact creator dashboard developer dm e f fan faq feed feedback forum help home i legal login logout manage me messages moderator my notifications official privacy profile q qr register report root search settings shop signin signout signup staff status store subscribe support system terms unsubscribe user verify`
 		.trim().split(/\s+/),
-) // profile pages are on the root route; prevent a user from clashing with a utility or brochure page!
+) // Profile pages are on the root route; prevent a user from clashing with a utility or brochure page!
 export function validateName(raw, limit) { // raw text from either the first (page) or second (link/route) boxes in the choose or change your user name form
 	let cropped = cropToLimit(raw, limit, Limit.name)
 	let f2 = trimLine(cropped) // "東京❤️女の子" valid for display on the page
@@ -471,7 +471,7 @@ export function validatePost(raw, limit) { // returns an array of paragraphs
 	let cropped = cropToLimit(raw, limit, Limit.post)
 	let lines = trimLines(cropped)
 	if (!isText(lines.text)) return {raw, cropped}
-	return {ok: true, f0: lines.text, lines, raw, cropped} // normal form is single string with \n at the end of each line, also including lines, the array, which will be useful if this is going to get rendered into <p> tags or something on a web page
+	return {ok: true, f0: lines.text, lines, raw, cropped} // Normal form is single string with \n at the end of each line, also including lines, the array, which will be useful if this is going to get rendered into <p> tags or something on a web page.
 }
 
 
@@ -510,7 +510,7 @@ export function checkAction(action) {
 }
 export function checkActions({action, actions}) {
 	if (actions?.length && !isActions({action, actions})) toss('form', {action, actions})
-} // optional convenience for api endpoint code; only checks if actions list is provided
+} // optional convenience for API endpoint code; only checks if actions list is provided
 export function checkActionOrBlank(action) {
 	if (!isActionOrBlank(action)) toss('form', {action})
 	return action
@@ -520,20 +520,20 @@ export function isAction(action) {
 }
 export function isActionOrBlank(action) {
 	return action === '' || isAction(action)
-} // a cell that names a tag when there is one to name, and is blank when there isn't; === because 0 and false are not the blank
+} // a cell that names an action when there is one to name, and is blank when there isn't; === because 0 and false are not the blank
 export function isActions({action, actions}) {
 	return isAction(action) && actions.length && actions.includes(action)
 }
 
-// check many values on one line, like check({Tag: [userTag], Text: [name, message], Int1: [quantity]})
-// each key names a type and holds an array of the values that must be that type, even when there is just one
-// it lives in this level because this is the lowest one that can see every type it names; a single value still reads best as its own checkTag(tag)
+// Check many values on one line, like check({Tag: [userTag], Text: [name, message], Int1: [quantity]}).
+// Each key names a type and holds an array of the values that must be that type, even when there is just one.
+// It lives in this level because this is the lowest one that can see every type it names; a single value still reads best as its own checkTag(tag).
 export function check(c) {
 	if (!_isEach(c)) toss('type', {c})
 }
 export function _isEach(c) { // true if every value in c is the type it's listed under
 	for (let [name, values] of Object.entries(c)) {
-		if (!Object.hasOwn(_checkTypes, name) || !Array.isArray(values) || values.length == 0) toss('code', {name, values}) // a misspelled type, a bare value, or an empty list is a bug in the calling line; throw rather than answer
+		if (!Object.hasOwn(_checkTypes, name) || !Array.isArray(values) || values.length == 0) toss('code', {name, values}) // A misspelled type, a bare value, or an empty list is a bug in the calling line; throw rather than answer.
 		for (let v of values) if (!_checkTypes[name](v)) return false
 	}
 	return true
@@ -590,16 +590,16 @@ f1, nee adjusted:   'Bob.Frank@GMAIL.COM',  light changes to pass validation; gi
 f2, nee presented:  'Bob.Frank@gmail.com',  heavier formatting, show back to the user on the page
 raw:                ' Bob.Frank@GMAIL.COM', what the user typed
 
-and so what do you pass to the email or credit card API?
+And so what do you pass to the email or credit card API?
 f1, in case the user's weird way of writing it actually matters
-the log of exactly what you told the api records f1
+The log of exactly what you told the API records f1.
 
 keep f1 and f0 in the database
 f0 to quickly detect a duplicate
 f1 for a later repeat use with an API
 and when composing text for the page, do f1 -> f2
 
-uniformly, these validation functions take raw text from the user's keystrokes
+Uniformly, these validation functions take raw text from the user's keystrokes
 and return an object like {ok, f0, f1, f2, raw, otherPartsOrDetails, ...}
 */
 
@@ -612,12 +612,12 @@ and return an object like {ok, f0, f1, f2, raw, otherPartsOrDetails, ...}
 
 let _zodEmail // standard pattern to make once on first use for any number of uses; doesn't hold state
 function zodEmailSchema() {
-	if (!_zodEmail) _zodEmail = zodEmail() // make a zod schema to only accept strings that look like valid email addresses
+	if (!_zodEmail) _zodEmail = zodEmail() // make a Zod schema to only accept strings that look like valid email addresses
 	return _zodEmail
 }
 
-const gmailDomains = ['gmail.com', 'googlemail.com'] // trademark disputes prevented Google from using gmail.com in Germany and the UK before 2012; helga1980@googlemail.com reserved helga1980@gmail.com from the start, and both deliver to her inbox
-const periodIgnorers = [...gmailDomains, 'proton.me', 'protonmail.com', 'pm.me', 'protonmail.ch'] // gmail and protonmail ignore periods, delivering mail addressed to first.last@gmail.com to firstlast@gmail.com
+const gmailDomains = ['gmail.com', 'googlemail.com'] // Trademark disputes prevented Google from using gmail.com in Germany and the UK before 2012; helga1980@googlemail.com reserved helga1980@gmail.com from the start, and both deliver to her inbox.
+const periodIgnorers = [...gmailDomains, 'proton.me', 'protonmail.com', 'pm.me', 'protonmail.ch'] // Gmail and Proton Mail ignore periods, delivering mail addressed to first.last@gmail.com to firstlast@gmail.com.
 export function checkEmail(raw, limit) {
 	let v = validateEmail(raw, limit)
 	if (!v.ok) toss('form', {v})
@@ -645,10 +645,10 @@ export function validateEmail(raw, limit) {
 	if (!j2.success) return {f1, f2, raw, cropped, j2}
 
 	/* (3) normalized step for email
-	here, we want to prevent MrMorgan@example.com from creating a second account as mrmorgan@example.com
-	additionally, we want to notice that mr.morgan@gmail.com is the same guy as mrmorgan@gmail.com; this is gmail-specific
-	we also unify gmail's domains: helga1980@googlemail.com normalized form is helga1980@gmail.com also her working address
-	if we find others like this, we can add them here, but database data won't have gone through the latest validator
+	Here, we want to prevent MrMorgan@example.com from creating a second account as mrmorgan@example.com.
+	Additionally, we want to notice that mr.morgan@gmail.com is the same guy as mrmorgan@gmail.com; this is Gmail-specific.
+	We also unify Gmail's domains: helga1980@googlemail.com normalized form is helga1980@gmail.com also her working address.
+	If we find others like this, we can add them here, but database data won't have gone through the latest validator.
 	*/
 	let name = p.before.toLowerCase()
 	let domain = p.after.toLowerCase()
@@ -732,8 +732,8 @@ export function validateCard(raw, limit) {
 	*/
 	let f0 = takeNumerals(cropped)
 
-	/* (3) intermediate step for a number the user hasn't finished typing yet
-	use braintree's credit-card-type module to get the type
+	/* (2) intermediate step for a number the user hasn't finished typing yet
+	use Braintree's credit-card-type module to get the type
 	this module also tells you how to group the numerals
 	*/
 	let cardType = creditCardType(f0) // from npm credit-card-type
@@ -742,7 +742,7 @@ export function validateCard(raw, limit) {
 	let gap = 0 // index in the array of gaps
 	let f2 = ''
 	for (let i = 0; i < f0.length; i++) { // loop for each numeral
-		if (gap < gaps.length && i == gaps[gap]) { // weve reached a gap position
+		if (gap < gaps.length && i == gaps[gap]) { // we've reached a gap position
 			f2 += ' ' // add a gap
 			gap++ // watch for the next gap
 		}
@@ -750,7 +750,7 @@ export function validateCard(raw, limit) {
 	}
 	if (takeNumerals(f2) != f0) return {f0, f2, raw, cropped, cardType, note: 'round trip mismatch'}
 
-	/* (4) make sure the length is correct and check the last digit with Luhn
+	/* (3) make sure the length is correct and check the last digit with Luhn
 	*/
 	if (!cardType[0].lengths.includes(f0.length)) return {f0, f2, raw, cropped, cardType, note: 'bad length'}
 	if (!isLuhn(f0)) return {f0, f2, raw, cropped, cardType, note: 'bad luhn'}
@@ -796,8 +796,8 @@ export function validateDate(raw) {
 	}
 }
 
-const zoneMax = (-12) * (-60) // the Howland Islands are UTC-12, times 60 minutes and flip sign to match JavaScript's .getTimezoneOffset
-const zoneMin = 14 * (-60) // the Republic of Kiribati is UTC+14
+const zoneMax = (-12) * (-60) // The Howland Islands are UTC-12, times 60 minutes and flip sign to match JavaScript's .getTimezoneOffset.
+const zoneMin = 14 * (-60) // The Republic of Kiribati is UTC+14.
 export function getPageOffsetMinutes() {
 	return (new Date()).getTimezoneOffset()
 } // called by page
@@ -844,7 +844,7 @@ export function checkWallet(raw) {
 	if (!v.ok) toss('form', {v})
 	return v
 }
-export function validateWallet(raw) { // validate ethereum wallet address
+export function validateWallet(raw) { // validate Ethereum wallet address
 	let t = raw.trim() // t for trimmed
 
 	let r40 // r for raw; we'll clip out the 40 base16 numerals from the raw text we were given
@@ -852,18 +852,18 @@ export function validateWallet(raw) { // validate ethereum wallet address
 	else if (t.length == 40) r40 = t
 	else return {ok: false, raw}
 
-	if (!/^[0-9a-fA-F]+$/.test(r40)) return {ok: false, raw} // any value 40 0s through 40 fs is a valid Ethereum address
+	if (!/^[0-9a-fA-F]+$/.test(r40)) return {ok: false, raw} // Any value 40 0s through 40 fs is a valid Ethereum address.
 
 	let c // c for checksum corrected
 	try {
 		c = viem_getAddress(('0x' + r40).toLowerCase())
 	} catch (e) {
 		return {ok: false, raw}
-	} // checks above should make throwing not possible, but just in case
+	} // Checks above should make throwing not possible, but just in case.
 	let c40 = c.slice(2, 42) // clip out the checksum case-corrected base16 characters
 
-	// at this point the address is valid
-	let v = {ok: true, f0: c, f1: c, f2: c, raw} // all the forms are the same
+	// At this point the address is valid.
+	let v = {ok: true, f0: c, f1: c, f2: c, raw} // All the forms are the same.
 	if (r40 == r40.toUpperCase() || r40 == r40.toLowerCase()) v.rawCaseUniform = true
 	else v.rawCaseMixed = true
 	if (r40 == c40) v.checksumConfirmed = true
@@ -872,8 +872,8 @@ export function validateWallet(raw) { // validate ethereum wallet address
 	return v
 }
 /*
-here's the code to make seed phrases and get their private key number, code, and wallet address
-uncommenting this grows nitro 4.95->5.26mb, and client brotli 336->387kb
+Here's the code to make seed phrases and get their private key number, code, and wallet address.
+Uncommenting this grows Nitro 4.95->5.26mb, and client Brotli 336->387kb.
 
 in monorepo root $ find . -name english.js
 ./node_modules/@scure/bip39/esm/wordlists/english.js
@@ -884,11 +884,11 @@ in site workspace $ grep -rl "blouse" .
 ./.output/server/chunks/nitro/nitro.mjs
 ./.output/public/_nuxt/NTRf4ox-.js
 ./.output/public/_nuxt/entry.js
-chose a bip39 word that isn't likely written into code or comments, even across hundreds of npm modules
-but it's hard to open or search within these files to see the list; they're more than just minified
+Chose a BIP-39 word that isn't likely written into code or comments, even across hundreds of npm modules
+but it's hard to open or search within these files to see the list; they're more than just minified.
 
-in summary, if you need to deal with seed phrases, it's right here in viem
-but it's correct to leave this commented because it does make the client bundle 1.15x
+In summary, if you need to deal with seed phrases, it's right here in viem
+but it's correct to leave this commented because it does make the client bundle 1.15x.
 */
 /*
 import {generateMnemonic, mnemonicToAccount, english} from 'viem/accounts'//import right on the margin to help tree shaking
@@ -985,19 +985,19 @@ export function getBrowserGraphics() {
 // |_|_| |_|\__,_|\___/_/\_\  \___/|_|   |_|  \___|\___\___/|_|  \__,_|___/
 //
 /*
-the given array a is a list of records, each with a unique .tag
-the array is sorted recent first, using .tick (and tag as a tiebreaker)
+The given array a is a list of records, each with a unique .tag.
+The array is sorted recent first, using .tick (and tag as a tiebreaker).
 
-arrays of records like this come sorted from the database,
+Arrays of records like this come sorted from the database,
 are kept in Pinia stores through universal rendering,
 (which includes stringification across the server->client bridge,
 and then hydration back into reactive state on the client)
 and then get used to drive lists of Vue components on the page with v-for
-either directly, or with filtering through a computed property
+either directly, or with filtering through a computed property.
 
-to handle them easily and efficiently, while keeping out of Pinia and Vue's way
+To handle them easily and efficiently, while keeping out of Pinia and Vue's way
 make an index around them with let index = indexRecords(refArray.value)
-and then you can addRecords(refArray.value, [possibly new or updated records], index)
+and then you can addRecords(refArray.value, [possibly new or updated records], index).
 
 addRecords() brings in records with tags we don't have yet (fast for immutable records)
 mergeRecords() does that, and also updates objects with tags we do have (necessary for updated records)
@@ -1005,13 +1005,13 @@ add is designed to be really fast, and not bother Vue at all, if you add a bunch
 
 index.o[tag] enables instant lookups when you already know the tag you want
 
-these functions edit a in place, and keep it sorted
+These functions edit a in place, and keep it sorted.
 add is fast given records that are sorted (probably by the database)
-feeding in unsorted records will work, but not be fast (so don't do that)
+Feeding in unsorted records will work, but not be fast (so don't do that).
 
-under the hood, index keeps a single mutable cursor i to avoid a full scan for every add
-there is also no binary search! with everything sorted,
-realizing we're already in or very close to the right spot is faster
+Under the hood, index keeps a single mutable cursor i to avoid a full scan for every add.
+There is also no binary search! With everything sorted,
+realizing we're already in or very close to the right spot is faster.
 */
 export function indexRecords(a) { // array of records, sorted descending by tick, using tag as a tiebreaker
 	let index = {
@@ -1048,20 +1048,20 @@ function walkRecords(a, r, index) { // move forward first, then back
 		index.i > 0 && (a[index.i - 1].tick < r.tick || (a[index.i - 1].tick == r.tick && a[index.i - 1].tag <= r.tag))
 	) index.i--
 	/*
-	we use walk both to find an existing record, and to find the correct insertion point for a new one
-	if r is an element in a, walk will find its index--r.tag and r.tick match exactly in this case
-	if r is new to a, walk will choose where we should put it--r.tag is not in a in this case
+	We use walk both to find an existing record, and to find the correct insertion point for a new one.
+	If r is an element in a, walk will find its index--r.tag and r.tick match exactly in this case.
+	If r is new to a, walk will choose where we should put it--r.tag is not in a in this case.
 	walk keeps i in range, except to indicate a new r should be added last
 	*/
 }
 function placeRecords({a, a2, index, replace}) {
-	if (!a2) return // it's fine to call this with nothing to add
+	if (!a2) return // It's fine to call this with nothing to add.
 
 	if (!(Array.isArray(a) && Array.isArray(a2) && index && index.o && Number.isInteger(index.i))) toss('type')
 	if (a.length) {
 		checkInt0(a[0].tick)
 		checkTag(a[0].tag)
-	} // if the first record is ok they likely all are
+	} // If the first record is ok they likely all are.
 	if (a2.length) {
 		checkInt0(a2[0].tick)
 		checkTag(a2[0].tag)
@@ -1070,7 +1070,7 @@ function placeRecords({a, a2, index, replace}) {
 
 	for (let r2 of a2) {
 		// find
-		let r = index.o[r2.tag] // do we already have a record with this tag?
+		let r = index.o[r2.tag] // Do we already have a record with this tag?
 
 		// remove
 		if (r && replace) { // if found and this is a merge, remove the outdated record
@@ -1086,7 +1086,7 @@ function placeRecords({a, a2, index, replace}) {
 			index.o[r2.tag] = r2 // add or replace the reference in the object
 		}
 
-		// note how if merge is false and a2 has no new tags, this quickly does nothing, which is great!
+		// Note how if merge is false and a2 has no new tags, this quickly does nothing, which is great!
 	}
 }
 // 🔧 demonstration: add and merge a few records, and look at the result
@@ -1154,18 +1154,18 @@ noop(async () => {
 ways to show a long hash value uniquely and tersely:
 
 otpPrefix(s, alphabet) - hashes the text s, reads first 4 bytes as uint32, mods by alphabet length to pick one letter.
-	used to prefix an otp code with a letter like "A-1234" so the user can tell which code goes with which action.
+	used to prefix an OTP code with a letter like "A-1234" so the user can tell which code goes with which action.
 
 totpIdentifier({secret}) - hashes the secret's base32, reads bytes 0-3 as a letter a-z and bytes 4-7 as one digit.
-	appended to totp label as "[g3]" so the user can find the right entry in their authenticator app.
+	appended to TOTP label as "[g3]" so the user can find the right entry in their authenticator app.
 
-sayFloppy(wrapper) - uses wrapper.label (BIP-39 word + 2-3 digits from prefix39) for the ascii art disk label.
+sayFloppy(wrapper) - uses wrapper.label (BIP-39 word + 2-3 digits from prefix39) for the ASCII art disk label.
 	shown as "name ~ Word12" on the floppy disk, identifying a build
 
 hashSummary(data) - reads first 4 bytes as uint32, mods by 2600 to produce one letter and two digits like "a23".
 	2600 unique values, uniform distribution from a single mod operation.
 
-ttd february, rigth now this is standalone and in addition to implementations in different sections
+ttd february, right now this is standalone and in addition to implementations in different sections
 but you can see that you like:
 
 D  ~otpPrefix, 21 values, 50% collision after ~5 hashes (use for OTP)
@@ -1237,7 +1237,7 @@ export function generatePosts(quantity) {
 	}
 	return posts
 }
-// dummy posts, later this will come from the database and be in pinia
+// dummy posts, later this will come from the database and be in Pinia
 let chronology = [
 	{tag: 'Fouv7hYGoytFMpU8JF0Fp', order: 50, quantity: 50, tick: 1716455539307},
 	{tag: '9ybmRRMv7DkyyblkNvg7T', order: 49, quantity: 50, tick: 1716321894639},

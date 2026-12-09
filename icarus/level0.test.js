@@ -27,7 +27,7 @@ test('', () => {
 	ok(!sameObject({a: 5, b: 7}, {a: 5, b: undefined}))
 	ok(!sameObject({a: 5, b: undefined}, {a: 5, b: 7}))
 
-	// ok, here's the corner case sameObject can't do, but to be really fast we're ok with that
+	// Ok, here's the corner case sameObject can't do, but to be really fast we're ok with that.
 	ok(!sameObject({a: 5, corner: 9}, {a: 5, b: undefined})) // correct
 	ok(sameObject({a: 5, b: undefined}, {a: 5, corner: 9})) // incorrect, absent b in o2 matches undefined value in o1
 
@@ -142,7 +142,7 @@ test('', () => {
 	} // if (x) must not work
 
 	t(true)
-	t([]) // empty arrays and objects are also true, because the container is there
+	t([]) // Empty arrays and objects are also true, because the container is there.
 	t({})
 
 	f(false)
@@ -150,7 +150,7 @@ test('', () => {
 	f(null)
 
 	t('hi') // text is true
-	f('') // to your surprise just now, a blank string is false!
+	f('') // To your surprise just now, a blank string is false!
 })
 
 test('', () => {

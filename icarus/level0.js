@@ -25,7 +25,7 @@ import { // from core
 	makePlain,
 } from './core.js'
 
-// level0 functions work anywhere javascript does (well, current browsers and node20+), and without any module imports!
+// level0 functions work anywhere JavaScript does (well, current browsers and Node 20+)!
 
 
 
@@ -39,13 +39,13 @@ import { // from core
 export function noop() {} // no operation, a function that does nothing; a declaration, so core.js can call it while this file and that one are still loading each other
 
 let _passes
-const _tests = [] // presenting, tiny tests! all you need for blissful TDD, and in half a screenful of code
+const _tests = [] // Presenting, tiny tests! All you need for blissful TDD, and in half a screenful of code.
 export function test(f) {
 	_tests.push(f)
 }
 export function ok(assertion) {
 	if (assertion) _passes++ // count another passed assertion
-	else throw new TestError() // the assertion is false! throw an exception to get the line number and stop the tests
+	else throw new TestError() // The assertion is false! Throw an exception to get the line number and stop the tests.
 }
 export function bad(f) { // assert that calling f() throws; useful for testing that invalid input is rejected
 	let threw = false
@@ -116,7 +116,7 @@ export function ageNow(delay) {
 // say a tick count like "Fri04:09p39.470s" using the local offset in the wrapper, for logs and staff
 export function sayStamp(t) {
 	if (!t) return '(not yet)' // don't render 1970jan1 as a time something actually happened
-	return sayTick(t - wrapper.local, 'Dddhh12:mmass.ttts') // offset manually, then say it as UTC; a tick the offset carries back before 1970 throws, as no clock we read gives one
+	return sayTick(t - wrapper.local, 'Dddhh12:mmass.ttts') // Offset manually, then say it as UTC; a tick the offset carries back before 1970 throws, as no clock we read gives one.
 }
 
 //  _
@@ -133,7 +133,7 @@ export function toss(message, watch) {
 class TestError extends Error {
 	constructor() {
 		super('test')
-		this.name = 'TestError' // you have to set this, otherwise it's just "Error"
+		this.name = 'TestError' // You have to set this, otherwise it's just "Error".
 
 		if (Error.captureStackTrace) Error.captureStackTrace(this, ok) // omit lines in the stack trace above the call to ok(false)
 	}
@@ -259,14 +259,14 @@ export function toBoolean(r) {
 // use like toStringOrBlank(something?.deeper?.maybe) to get the string there or blank--always returns a string!
 export function toStringOrBlank(r) {
 	return isString(r) ? r : ''
-} // only turns missing into blank; what the string holds is for the caller's next check
+} // Only turns missing into blank; what the string holds is for the caller's next check.
 
 
 
 
 
 
-// is the time now beyond the given tick count expiration date? 🥛 and check we always get a valid number
+// Is the time now beyond the given tick count expiration date? 🥛 And check we always get a valid number.
 export function isExpired(t) { // false if t is in the future, true if t is in the past, toss if t undefined or zero
 	checkInt1(t)
 	return t < Now()
@@ -351,7 +351,7 @@ export function dayToTick(s) { // read a day like "2025apr11" back to the tick t
 	let year = textToInt(s.slice(0, 4))
 	if (year < 1970) toss('bounds', {s, year}) // start of the Unix epoch
 	let month = month_names.findIndex(name => name.slice(0, 3).toLowerCase() == s.slice(4, 7)) + 1
-	if (!month) toss('data', {s}) // january is 1 here, and a name we don't find is 0
+	if (!month) toss('data', {s}) // January is 1 here, and a name we don't find is 0.
 	let day = textToInt(s.slice(7))
 	checkInt1(day)
 	if (day > 31) toss('data', {s})
@@ -407,7 +407,7 @@ export function sayWhenFeed(t, n) { // takes a tick in the past, and the tick ri
 
 	if (age < 2 * Time.minute) return 'Just now'
 	else if (age < 60 * Time.minute) return `${Math.round(age / Time.minute)}m`
-	else if (age < 24 * Time.hour) return `${Math.round(age / Time.hour)}h` // note that twitter says 'Yesterday' sometimes, but this function doesn't
+	else if (age < 24 * Time.hour) return `${Math.round(age / Time.hour)}h` // Note that Twitter says 'Yesterday' sometimes, but this function doesn't.
 	else if (age < 6 * Time.day) return `${t2.weekday} ${t2.time}`
 	else if (t2.year == n2.year) return `${t2.month} ${t2.day}` // same year
 	else return `${t2.year} ${t2.month} ${t2.day}` // last year or earlier
@@ -463,7 +463,7 @@ noop(() => {
 
 export function parseKeyFile(contents) { // given file contents, split and prepare into public and secret blocks
 	let o = {publicBlock: '', secretBlock: ''}
-	let lines = contents.split(/\r?\n/) // works with both windows style \r\n and mac and server style just \n
+	let lines = contents.split(/\r?\n/) // works with both Windows style \r\n and Mac and server style just \n
 	for (let line of lines) {
 		let c = cut2(line, '==', '==')
 		if (c.found && c.before == '' && isText(c.middle.trim()) && isText(c.after.trim())) {
@@ -532,10 +532,10 @@ export function listAllKeyValues(list) {
 // | .__/|_|  \___/|_| |_| |_|_|___/\___||___/
 // |_|
 
-// make a once-at-a-time version g of a given async function f
-// when multiple calls like await g() happen close together, only the first starts f, and they all get the first result when it's ready
-// this is useful for fetch(), where multiple simultaneous calls in can share the same single result
-// return values and thrown exceptions behave as if you were directly calling f!
+// Make a once-at-a-time version g of a given async function f.
+// When multiple calls like await g() happen close together, only the first starts f, and they all get the first result when it's ready.
+// This is useful for fetch(), where multiple simultaneous calls in can share the same single result.
+// Return values and thrown exceptions behave as if you were directly calling f!
 export function sequentialShared(f) { // takes f, the async function we want to protect from overlapping calls
 	let p = null // current in-flight promise, or null not running; note how p is enclosed in each call to sequentialShared(), not each call to either f or g
 	let g = function(...a) { // make g, the wrapper function; use a to pass arguments from outer g to inner f
@@ -549,9 +549,9 @@ export function sequentialShared(f) { // takes f, the async function we want to 
 	return g // return g, the newly created function this call to sequentialShared() wrapped around f to protect it
 }
 
-// make a once-at-a-time version g of a given async function f
-// when multiple calls like await g() happen close together, each runs f, they don't overlap, they wait in line, each gets its own result
-// this is useful for turnstile, where a second call should wait for the first to finish before starting its own call afterwards
+// Make a once-at-a-time version g of a given async function f.
+// When multiple calls like await g() happen close together, each runs f, they don't overlap, they wait in line, each gets its own result.
+// This is useful for Turnstile, where a second call should wait for the first to finish before starting its own call afterwards.
 export function sequentialSeparate(f) {
 	let p = Promise.resolve() // p starts resolved so the first call starts right away
 	let g = function(...a) {
@@ -566,7 +566,7 @@ export function sequentialSeparate(f) {
 /*
 ttd march2025, maybe
 []refactor promise stuff from door shut into functions here
-[]refactor primise stuff from turnstile component into functions here
+[]refactor promise stuff from Turnstile component into functions here
 []write generalized tests for these functions, even if they're not automated
 */
 
@@ -612,7 +612,7 @@ ttd february2025
 
 write a helper function which takes a hash value
 and turns it into text like "user00ff00ff00ff"
-this is to show the use rin a unique way
+this is to show the user in a unique way
 we'll use it to show them their browser tag and user tag
 
 
@@ -660,7 +660,7 @@ export function commas(s, thousandsSeparator) { // pass comma, period, or leave 
 
 export function anyIncludeAny(strings, tags) { // true if any string contains any tag, matching case
 	for (let s of strings) {
-		if (!isString(s)) continue // if an undefined makes it in here, it's just not a match
+		if (!isString(s)) continue // If an undefined makes it in here, it's just not a match.
 		s = s.toLowerCase()
 		for (let t of tags) {
 			if (!isText(t)) continue

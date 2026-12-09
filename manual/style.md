@@ -20,7 +20,7 @@ dprint formats our code and oxlint checks it, with their settings in `dprint.jso
 - Prefer `if` statements over ternaries. Let a ternary survive only when it's flat and simple, picking between two values — never nested, never carrying logic.
 - End every line of a multi-line list with a trailing comma, so reordering or adding a line never touches its neighbor.
 - Give object literals no spaces inside their braces: `{key: 'value'}`.
-- Write comments in the active voice, and reach for the imperative when the comment says what the line does: _Check m too_, not _m is checked too_. The passive costs a word and drops the actor, which is usually the very thing the reader came for — and once the actor is missing it's easy to leave out why, too. This holds in essays as well: _this check turns it away_ rather than _it is turned away_.
+- Write comments in the active voice, and reach for the imperative when the comment says what the line does: _check m too_, not _m is checked too_. The passive costs a word and drops the actor, which is usually the very thing the reader came for — and once the actor is missing it's easy to leave out why, too. This holds in essays as well: _this check turns it away_ rather than _it is turned away_.
 
 ## Names
 
