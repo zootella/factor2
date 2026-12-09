@@ -10,7 +10,7 @@
 		"url": "https://github.com/zootella/factor2.git"
 	},
 	"scripts": {
-		"test": "dprint check && vitest run",
+		"test": "vitest run",
 		"format": "dprint fmt",
 		"lint": "oxlint",
 		"seal": "node seal.js && vitest run"

@@ -1,13 +1,7 @@
 # session
 
-We read through the style guide together, one section at a time. The developer reads a section and names the bookmark, Claude reads the same section, and we adjust what needs adjusting.
+The style guide, the formatter and the linter agree, and the linter reports nothing.
 
-Three upstreams come into alignment:
+Next, icarus's comments come to the guide. A one-off script makes the mechanical change, a capital first letter and a closing period. Then Claude goes through one area at a time for what a script can't decide, like names and proper nouns written in lowercase, and we review that diff closely.
 
-- The style guide as it came from cold3.
-- The decisions we make in this chat, which Claude edits into the guide as we go.
-- The formatter and the linter.
-
-Once they agree, we change the code in icarus to match. Some changes are large: almost every comment gets a capital first letter, probably by a one-off script. The formatter already formats the code, and now the code follows the guide too.
-
-Then, for the first time, we look at the linter's warnings and work them down toward few or none. Zero isn't required, but where the linter complains by category or a great deal, we reconcile.
+After that, the rest of the code in icarus comes to the guide where it still differs.

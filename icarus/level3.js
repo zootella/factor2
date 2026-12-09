@@ -139,7 +139,7 @@ note the uri encoding that turns / into %2F and = into %3D; path and hash can ha
 export async function vhsSign(path, expiration) {
 	return await _vhsSign(Data({base16: Key('vhs, secret')}), path, Now(), expiration, Tag())
 }
-export async function _vhsSign(secret, path, now, expiration, seed) { // so we've factored out this core for testing, below
+export async function _vhsSign(secret, path, now, expiration, seed) { // so we've factored out this core, which its test calls with fixed inputs
 	let message = `path=${encodeURIComponent(path)}&tick=${now + expiration}&seed=${seed}`
 	let hash = await hmacSha256(secret, Data({text: message}))
 	let query = `${message}&hash=${encodeURIComponent(hash.base64())}`
