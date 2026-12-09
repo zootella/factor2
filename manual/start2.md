@@ -54,7 +54,7 @@ The code is formatted by dprint and linted by oxlint, at the versions ergo pins,
 
 In the order we expect to take them.
 
-- **CommentSweep.** The style guide now begins each comment with a capital letter and ends it with a period, and dprint leaves a comment's words alone, so the change comes by a pass of our own. A one-off script makes the mechanical change, leaving alone `ttd` notes, which only the developer edits, and comments that start with a name from the code. Then Claude goes through one area at a time for what a script can't decide, like names and proper nouns written in lowercase, and we review that diff closely.
+- **CommentSweep.** icarus's comments are all lowercase, as cold3's guide required, and factor2's guide drops that rule without putting another in its place: a comment takes the form of what it is. So Claude goes through icarus one area at a time, by hand, since no script can tell a sentence from a fragment, a variable from a word, or a line that continues a sentence from one that starts it. A sentence becomes a sentence, a fragment stays a fragment, a thought that runs across lines keeps its commas, and proper nouns get their capitals. Names from the code and `ttd` notes stay as they are, and nothing is reworded. Then we review the diff closely.
 - **CodeToGuide.** After the comments, the rest of icarus comes to the guide where it still differs, like constants at the top of a file, which the guide now writes in lowercase snake case.
 
 ## For later

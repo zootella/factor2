@@ -20,7 +20,6 @@ dprint formats our code and oxlint checks it, with their settings in `dprint.jso
 - Prefer `if` statements over ternaries. Let a ternary survive only when it's flat and simple, picking between two values — never nested, never carrying logic.
 - End every line of a multi-line list with a trailing comma, so reordering or adding a line never touches its neighbor.
 - Give object literals no spaces inside their braces: `{key: 'value'}`.
-- Begin each comment with a capital letter and end it with a period, even when it's a fragment of a few words: `let a = [] // Results to fill, sort, and return.` A comment is punctuated like a sentence without having to be one. Keep it short, and spend its words on what the line can't say: why the line is there, and what it does for the code around it.
 - Write comments in the active voice, and reach for the imperative when the comment says what the line does: _Check m too_, not _m is checked too_. The passive costs a word and drops the actor, which is usually the very thing the reader came for — and once the actor is missing it's easy to leave out why, too. This holds in essays as well: _this check turns it away_ rather than _it is turned away_.
 
 ## Names
@@ -42,19 +41,31 @@ The signature of this style is comment density: get ready to comment far more th
 Put the comment at the end of the line it's about:
 
 ```js
-let a = [] // The array we'll fill with results, sort, and return.
+let a = [] // results to fill, sort, and return
 ```
 
-Most comments are fragments, since a fragment says the most in the fewest words, and each still begins with a capital and ends with a period. Separate two clauses with a semicolon:
-
-```js
-// The address is gmail; apply the extra normalization rules.
-```
-
-When there's more to say, let a few sentences form a short paragraph, punctuated the same way:
+Most comments are a few words, saying what the line can't. When there's more to say, a comment grows into a sentence or two:
 
 ```js
 // Gmail ignores dots in the name. Strip them here, so two spellings of one address can't open two accounts.
+```
+
+And a thought can run across the lines it explains:
+
+```js
+export function parseCookieValue(value) {
+	if (
+		isText(value) && // got something,
+		value.length == cookie_value_warning.length + Limit.tag && // length looks correct,
+		value.startsWith(cookie_value_warning)
+	) { // and prefix is intact,
+		let tag = value.slice(-Limit.tag) // slice out the tag at the end of the cookie value
+		if (isTag(tag)) { // and check it before we return it
+			return tag
+		}
+	}
+	return false // if any of that didn't work, don't throw, just return false
+}
 ```
 
 Comments come in four sizes, small to large: on the end of a line; introducing a group of lines; above a function; and the essay.
