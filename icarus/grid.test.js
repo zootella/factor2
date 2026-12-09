@@ -2475,6 +2475,7 @@ class FakeSupabaseQueryBuilder {
 		return this
 	}
 
+	// oxlint-disable-next-line unicorn/no-thenable -- The real supabase-js query builder is awaitable, so this fake defines then too, and code under test awaits it the same way.
 	then(resolve, reject) { // makes the chain thenable; called when you await the chain
 		this._execute().then(resolve).catch(e => resolve({data: null, error: e}))
 	}

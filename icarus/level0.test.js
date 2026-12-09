@@ -36,11 +36,13 @@ test('', () => {
 	ok(!sameArray([2, 4, 6, 8], [2, 4, 6])) // different length
 })
 
+const [switch_off, switch_on] = [false, true]
+
 test('', () => {
 	ok(!isExpired(Now() + Time.second))
 	ok(isExpired(Now() - Time.second)) // normal use
 
-	if (false) { // manually confirm these all throw
+	if (switch_off) { // manually confirm these all throw
 		let o = {}
 		ok(isExpired(o?.expiration))
 		ok(isExpired())

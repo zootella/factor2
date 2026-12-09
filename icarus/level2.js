@@ -355,11 +355,13 @@ function loadKeys() {
 	_keys.push(...parseKeyBlock(block))
 }
 
+const [switch_off, switch_on] = [false, true] // Switches for code kept in place but off: lead a block with if (switch_off), and change it to switch_on to run it.
+
 export async function decryptKeys(sender, sources) {
 	if (_alreadyDecrypted) return
 	_alreadyDecrypted = true
 
-	if (false) { // switch on to see where we're finding the key across local|cloud × lambda|nuxt
+	if (switch_off) { // switch on to see where we're finding the key across local|cloud × lambda|nuxt
 		let s = `Key found by ${isLocal() ? 'local' : 'cloud'} ${sender} 🔑`
 		let places = []
 		for (let source of sources) {
@@ -1657,8 +1659,8 @@ export async function checkTurnstileToken(token, ip) {
 	check({String: [token, ip]}) // not Text: cloudflare made the token and reported the ip, so their exact form isn't ours to judge
 	if (token.trim() == '' || ip.trim() == '') toss('type', {token, ip}) // refuse only a blank, which cloudflare could never pass
 
-	// turn this true and deploy to demonstrate turnstile protection
-	if (false) token = 'Extra' + token // add some extra stuff at the start of the token to mess it up
+	// switch this on and deploy to demonstrate turnstile protection
+	if (switch_off) token = 'Extra' + token // add some extra stuff at the start of the token to mess it up
 
 	let task = {name: 'check turnstile'}
 	try {

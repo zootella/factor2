@@ -1,6 +1,6 @@
 {
 	"env": {"browser": true, "node": true},
-	"globals": {"setResponseStatus": "readonly", "useRuntimeConfig": "readonly", "useNuxtApp": "readonly"},
+	"globals": {"setResponseStatus": "readonly", "useRuntimeConfig": "readonly", "useNuxtApp": "readonly", "$fetch": "readonly"},
 	"ignorePatterns": ["icarus/wrapper.js"],
 	"rules": {
 		"curly": ["warn", "multi-line"],

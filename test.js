@@ -1,8 +1,11 @@
 import {wrapper, sayFloppy, runTests, log, addLogSink, look} from 'icarus'
 import {promises as fs} from 'fs'
+
+const [switch_off, switch_on] = [false, true]
+
 async function main() {
 	process.loadEnvFile() // load .env to be able to access secrets
-	if (false) { // optionally have log() also write to a file
+	if (switch_off) { // optionally have log() also write to a file
 		addLogSink(s => {
 			fs.appendFile('test.log', s.trimEnd() + '\n')
 		})

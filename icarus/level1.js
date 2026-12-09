@@ -71,9 +71,7 @@ import {getAddress as viem_getAddress} from 'viem'
 let _qrcode, _uppy, _viem, _wagmi
 export async function qrcodeDynamicImport() {
 	if (import.meta.client && !_qrcode) { // use Nuxt's import meta to tree shake these modules out of the server build entirely
-		let [qrcode] = await Promise.all([
-			import('qrcode'),
-		])
+		let qrcode = await import('qrcode')
 		_qrcode = {qrcode}
 	}
 	return _qrcode
@@ -126,9 +124,7 @@ export async function nodeDynamicImport() { // modules for calls from lambda and
 }
 export async function asyncHooksDynamicImport() { // node:async_hooks for level2's door store, which lets code below a door get the door without being handed it. The rule above still stands, the worker doesn't use node modules, and this is the one exception: workerd provides AsyncLocalStorage natively under nodejs_compat rather than as a polyfill shim, and it was the first Node api Cloudflare shipped that way, in 2023, before Buffer or EventEmitter, because it can't be polyfilled safely and they wanted it themselves. Node provides it on the lambda; the page never opens a door and never calls this
 	if (!_asyncHooks) {
-		let [asyncHooks] = await Promise.all([
-			import(/* @vite-ignore */ 'node:async_hooks'),
-		])
+		let asyncHooks = await import(/* @vite-ignore */ 'node:async_hooks')
 		_asyncHooks = {asyncHooks}
 	}
 	return _asyncHooks
@@ -145,18 +141,14 @@ export async function fuzzDynamicImport() { // modules for fuzz testing to sanit
 }
 export async function pgliteDynamicImport() { // modules for local unit tests that include database tables and queries with $ yarn grid
 	if (!_grid) {
-		let [pglite] = await Promise.all([
-			import(/* @vite-ignore */ '@electric-sql/pglite'),
-		])
+		let pglite = await import(/* @vite-ignore */ '@electric-sql/pglite')
 		_grid = {pglite}
 	}
 	return _grid
 }
 export async function wordlistDynamicImport() { // BIP-39 english wordlist, 2048 words, 13kb raw / 5kb brotli
 	if (!_wordlist) {
-		let [english] = await Promise.all([
-			import(/* @vite-ignore */ '@scure/bip39/wordlists/english'),
-		])
+		let english = await import(/* @vite-ignore */ '@scure/bip39/wordlists/english')
 		_wordlist = english.wordlist
 	}
 	return _wordlist
@@ -1218,7 +1210,7 @@ noop(() => {
 	for (let i = quantity; i >= 1; i--) {
 		earlier = randomBetween(durationShort, durationLong)
 		when -= earlier
-		s += `\n{tag: '${tag()}', post: ${i}, quantity: ${quantity}, tick: ${when} },`
+		s += `\n{tag: '${Tag()}', post: ${i}, quantity: ${quantity}, tick: ${when} },`
 	}
 	// log(s)
 })

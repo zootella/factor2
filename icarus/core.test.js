@@ -354,6 +354,8 @@ test('', () => {
 	ok(!textLooksLikeInteger('5.0')) // non digit characters other than one leading minus not allowed
 })
 
+const [switch_off, switch_on] = [false, true]
+
 test('', () => { // calls to trail are like trailAdd(`Thing ${s} just happened`) assuming s is the correct string; but if it's an object or promise js will just call .toString() on it, trailAdd will add a row with a hash, and then we won't be able to find that hash later! so we must guard against this, as it's quite possible and would be difficult to spot!
 	// first, let's just obvserve how things can go wrong with js template literals
 	let s = 'hi'
@@ -378,7 +380,7 @@ test('', () => { // calls to trail are like trailAdd(`Thing ${s} just happened`)
 	ok(safefill`Hello ${name1} and ${name2}` == 'Hello Alice and Bob')
 
 	// play around with watching it throw if you pass it blank or a non string
-	if (false) safefill`here ${name2} put in something ${p} that blows up from above`
+	if (switch_off) log(safefill`here ${name2} put in something ${p} that blows up from above`)
 })
 
 test('', () => {
@@ -393,6 +395,7 @@ test('', () => {
 	because the function call will try to read n1
 	and the system will throw you a ReferenceError
 	*/
+	// oxlint-disable-next-line no-unassigned-vars -- Declared and never set, on purpose, which is the case this line shows.
 	let n2
 	ok(!defined(typeof n2)) // n2 is letted but not set, not defined
 
@@ -411,9 +414,8 @@ test('', () => {
 	*/
 	let o2 = {}
 	// o1//throws 'ReferenceError: o1 is not defined'
-	o2 // reference ok
-	o2.d1 // go down into something that doesn't exist is ok
-	ok(!o2.d1) // and what you get is falsey
+	ok(o2) // reference ok
+	ok(!o2.d1) // going down into something that doesn't exist is ok, and what you get is falsey
 	// now let's try to go down twice
 	// o2.d1.d2//throws 'TypeError: cannot read properties of undefined'
 
@@ -424,6 +426,7 @@ test('', () => {
 	// v1 = o1?.d1?.d2//throws because o1 isn't defined
 	// v1 = o2.d1.d2//throws, obviously
 	v1 = o2?.d1?.d2 // works fine, but only if you are sure o2 is defined
+	// oxlint-disable-next-line no-undef -- This test never defines o1, on purpose: guarding it with typeof is the proper use being taught.
 	if (defined(typeof o1)) v1 = o1?.d1?.d2 // runs fine, this is the proper use
 })
 
@@ -453,6 +456,7 @@ test('', () => {
 
 	// so, that's likely all we need here, but to explore further...
 	// note that, after dereferencing, there is no way to distinguish between a passed value undefined and an omitted parameter
+	// oxlint-disable-next-line no-unassigned-vars -- Left unassigned, on purpose, so {p1} below passes a name that's mentioned but undefined.
 	let p1 // leave undefined
 	let p2 = 'B'
 	ok(f({p1, p2}) == 0) // passed, but not defined: neither if() nor given() can find it
@@ -584,8 +588,7 @@ test('', () => {
 
 test('', () => {
 	ok(look20Primitive().type == 'undefined')
-	let notDefined // named here, not defined
-	ok(look20Primitive(notDefined).type == 'undefined')
+	ok(look20Primitive(undefined).type == 'undefined') // passed explicitly, rather than left out as above
 	ok(look20Primitive(false).type == 'boolean')
 	ok(look20Primitive(5).type == 'number')
 	ok(look20Primitive(5n).type == 'bigint')
@@ -679,9 +682,8 @@ test('', () => {
 	ok(makeText({key1: 'value1', key2: 7}) == '{"key1":"value1","key2":7}') // we'll almost always give stringify an object
 })
 
-test('', () => {
-	if (true) return // leave false because errors are slow; this is just a demonstration
-
+test.skip('', () => { // skipped because errors are slow; this is just a demonstration
+	// oxlint-disable no-unused-expressions, no-undef, unicorn/no-new-array -- This demonstration makes JavaScript throw its own TypeError, ReferenceError and RangeError on purpose.
 	// i didn't go to the bike shed, JSON.stringify *drove* me to the bike shed! code to demonstrate those limitations:
 	const x = JSON.stringify // compare to brand X
 
@@ -766,7 +768,8 @@ test('', () => {
 	includesAll(s1, mustHave)
 	let s2 = makeText(examine) // next, with your wrapped stringify()
 	log(s2)
-	includesAll(s1, mustHave)
+	includesAll(s2, mustHave)
+	// oxlint-enable no-unused-expressions, no-undef, unicorn/no-new-array
 })
 
 test('', () => {
