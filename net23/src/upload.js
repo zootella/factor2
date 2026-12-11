@@ -1,21 +1,12 @@
-import {
-	Sticker,
-	Now,
+import { // from ergo
 	Time,
-	inSeconds,
-	Limit,
-	toss,
-	log,
 	checkText,
 	sameText,
 	Tag,
 	checkTag,
-	Key,
-	doorLambda,
-	sealEnvelope,
-	openEnvelope,
 	hashStream,
-} from 'icarus'
+} from '@zootella/ergo'
+import {Sticker, Now, Limit, toss, log, Key, doorLambda, sealEnvelope, openEnvelope} from 'icarus'
 import {bucketDynamicImport} from '../persephone/persephone.js'
 import {Readable} from 'node:stream' // It's fine to use Node in a Lambda (unlike pretty much everywhere else in this monorepo! 🙄)
 
@@ -84,7 +75,7 @@ async function uploadHandleBelow({door, body, action}) {
 				PartNumber: body.partNumber, // S3 requires sequential part numbers starting at 1.
 			}),
 			{ // options object as third parameter
-				expiresIn: inSeconds(Limit.mediaUpload), // generate signed URLs that expire in this number of seconds
+				expiresIn: Limit.mediaUpload / Time.second, // generate signed URLs that expire in this number of seconds
 			},
 		)
 		return {success: true, url} // Page will PUT bytes to this URL; S3 responds with ETag (hash of that part).

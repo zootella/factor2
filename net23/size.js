@@ -1,4 +1,5 @@
-import {log, look, commas, saySize4} from 'icarus'
+import {saySize4} from '@zootella/ergo'
+import {log, look, commas} from 'icarus'
 import fs from 'fs-extra'
 
 const p1 = 'dist/.serverless/net23.zip' // serverless build and serverless deploy make a new file here

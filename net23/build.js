@@ -1,4 +1,5 @@
-import {log, look, commas, deindent} from 'icarus'
+import {deindent} from '@zootella/ergo'
+import {log, look, commas} from 'icarus'
 import path from 'path'
 import {execSync} from 'child_process'
 import fs from 'fs-extra'
@@ -6,7 +7,7 @@ import {rm} from 'fs/promises'
 import {nodeFileTrace} from '@vercel/nft'
 
 async function main() { // build a lean net23/dist/.serverless/net23.zip with the right native binaries for Lambda
-	await fs.remove('dist')
+	await rm('dist', {recursive: true, force: true, maxRetries: 10, retryDelay: 100}) // With the retries the removal at the end of this function has, and for its reason: something else can still be writing into the tree as we empty it, like Docker, when a container has just run over dist.
 	await fs.ensureDir('dist') // empty the dist folder
 	await fs.copy('.env', 'dist/.env') // copy lambda source files, persephone library files, serverless.yml and .env
 	await fs.copy('src', 'dist/src')
@@ -20,11 +21,15 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 	// make a package.json for dist based on net23's, with icarus's dependencies merged in
 	let p1 = JSON.parse(await fs.readFile('package.json'))
 	let p2 = JSON.parse(await fs.readFile('../icarus/package.json'))
+	let ergo = await fs.realpath('node_modules/@zootella/ergo') // ergo reaches us through a link to a folder on this workstation; follow it to ergo's own folder
+	let p3 = JSON.parse(await fs.readFile(ergo + '/package.json'))
 	p1.dependencies = { // set the dist/package.json dependencies to have
+		...p3.dependencies, // what ergo depends on
 		...p1.dependencies, // all the net23 dependencies
 		...p2.dependencies,
 	} // and additionally the icarus dependencies
 	delete p1.dependencies.icarus // but not the icarus workspace dependency "*"; we have icarus' dependencies and its code is coming
+	delete p1.dependencies['@zootella/ergo'] // nor the link to ergo, which means nothing off this workstation; its code is coming too
 	p1.pnpm = { // pnpm can't fake platform from the CLI; it reads supportedArchitectures from package.json.
 		supportedArchitectures: { // install optional deps for Lambda's platform, not the build machine's
 			os: ['linux'], // Amazon Linux 2023
@@ -62,9 +67,16 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 	await fs.ensureDir('dist/node_modules/icarus') // as though there's a node module named "icarus"
 	let files = await fs.readdir('../icarus')
 	for (let file of files) {
-		if (file == 'grid.js') continue // Grid tests run in local Node only; the lambda never imports them, so keep the bytes out of the artifact.
+		if (file.endsWith('.test.js')) continue // Tests run in local Node only; the lambda never imports them, so keep the bytes out of the artifact.
 		if (file == 'package.json' || file.endsWith('.js')) {
 			await fs.copy('../icarus/' + file, 'dist/node_modules/icarus/' + file)
+		}
+	}
+	await fs.ensureDir('dist/node_modules/@zootella/ergo') // and ergo the same way, which icarus imports
+	for (let file of await fs.readdir(ergo)) {
+		if (file.endsWith('.test.js')) continue
+		if (file == 'package.json' || file.endsWith('.js')) {
+			await fs.copy(ergo + '/' + file, 'dist/node_modules/@zootella/ergo/' + file)
 		}
 	}
 
