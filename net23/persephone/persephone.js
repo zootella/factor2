@@ -1,37 +1,74 @@
-
 import {
-
-//manual icarus import block for persephone
-wrapper, Sticker, stickerParts, isLocal, isCloud,
-Now, Time, inSeconds, Size, Limit,
-defined, toss, log, look,
-noop, test, ok,
-
-toBoolean, toStringOrBlank,
-check,
-checkString, isString, checkText, isText,
-checkInt, isInt, checkInt0, isInt0, checkInt1, isInt1,
-intToText, textToInt, commas,
-checkSameText, sameText,
-makePlain, makeObject, makeText,
-safefill, deindent,
-
-Tag, isTag, checkTag, checkTagOrBlank, isTagOrBlank,
-checkHash, isHash,
-
-dog, logAudit, logAlert,
-awaitDog, awaitLogAudit, awaitLogAlert,
-
-Key, doorWorker, doorLambda,
-fetchWorker, fetchLambda, fetchProvider,
-sealEnvelope, openEnvelope,
-composeCookieName, composeCookieValue, parseCookieValue,
-
-//and also import these references
-Data,
-headerGetOne,
-checkEmail, checkPhone,
-
+	// manual icarus import block for persephone
+	wrapper,
+	Sticker,
+	stickerParts,
+	isLocal,
+	isCloud,
+	Now,
+	Time,
+	inSeconds,
+	Size,
+	Limit,
+	defined,
+	toss,
+	log,
+	look,
+	noop,
+	test,
+	ok,
+	toBoolean,
+	toStringOrBlank,
+	check,
+	checkString,
+	isString,
+	checkText,
+	isText,
+	checkInt,
+	isInt,
+	checkInt0,
+	isInt0,
+	checkInt1,
+	isInt1,
+	intToText,
+	textToInt,
+	commas,
+	checkSameText,
+	sameText,
+	makePlain,
+	makeObject,
+	makeText,
+	safefill,
+	deindent,
+	Tag,
+	isTag,
+	checkTag,
+	checkTagOrBlank,
+	isTagOrBlank,
+	checkHash,
+	isHash,
+	dog,
+	logAudit,
+	logAlert,
+	awaitDog,
+	awaitLogAudit,
+	awaitLogAlert,
+	Key,
+	doorWorker,
+	doorLambda,
+	fetchWorker,
+	fetchLambda,
+	fetchProvider,
+	sealEnvelope,
+	openEnvelope,
+	composeCookieName,
+	composeCookieValue,
+	parseCookieValue,
+	// and also import these references
+	Data,
+	headerGetOne,
+	checkEmail,
+	checkPhone,
 } from 'icarus'
 
 /*
@@ -40,7 +77,7 @@ deep in the stack, relying on heavy modules and tied to this layer alone.
 It's the underworld to Icarus's sky, so chat suggested "Persephone," queen of below...
 */
 
-//(4) same pattern as in 3; used only in net23 lambda [see also 1-3 in icarus/level1.js]
+// (4) same pattern as in 3; used only in net23 lambda [see also 1-3 in icarus/level1.js]
 let _amazon, _twilio, _sharp, _bucket
 async function amazonDynamicImport() {
 	if (!_amazon) {
@@ -58,7 +95,7 @@ async function twilioDynamicImport() {
 			import('@sendgrid/mail'),
 			import('twilio'),
 		])
-		_twilio = {sendgrid: sendgrid.default, twilio: twilio.default}//these older enterprise modules were written for CommonJS and expect require(), but we can still bring them into this ESM project with a dynamic import and dereferencing .default
+		_twilio = {sendgrid: sendgrid.default, twilio: twilio.default} // these older enterprise modules were written for CommonJS and expect require(), but we can still bring them into this ESM project with a dynamic import and dereferencing .default
 	}
 	return _twilio
 }
@@ -82,12 +119,12 @@ export async function bucketDynamicImport() {
 	return _bucket
 }
 
-//                       _ _                   _                     
-//   ___ _ __ ___   __ _(_) |   __ _ _ __   __| |  ___ _ __ ___  ___ 
+//                       _ _                   _
+//   ___ _ __ ___   __ _(_) |   __ _ _ __   __| |  ___ _ __ ___  ___
 //  / _ \ '_ ` _ \ / _` | | |  / _` | '_ \ / _` | / __| '_ ` _ \/ __|
 // |  __/ | | | | | (_| | | | | (_| | | | | (_| | \__ \ | | | | \__ \
 //  \___|_| |_| |_|\__,_|_|_|  \__,_|_| |_|\__,_| |___/_| |_| |_|___/
-//                                                                   
+//
 
 export async function sendMessage({provider, service, address, subjectText, messageText, messageHtml}) {
 	let sticker = ` ${Sticker()}.${provider}${service}`
@@ -99,35 +136,37 @@ export async function sendMessage({provider, service, address, subjectText, mess
 		if (service == 'Email.') {
 			task.parameters.fromName = Key('message brand')
 			task.parameters.fromEmail = Key('message email')
-			task.parameters.toEmail = checkEmail(address).f1//form 1 is the correct form to send to APIs
-			if      (provider == 'Amazon.') await sendMessageAmazonEmail(task)
+			task.parameters.toEmail = checkEmail(address).f1 // form 1 is the correct form to send to APIs
+			if (provider == 'Amazon.') await sendMessageAmazonEmail(task)
 			else if (provider == 'Twilio.') await sendMessageTwilioEmail(task)
 		} else if (service == 'Phone.') {
 			task.parameters.toPhone = checkPhone(address).f1
-			if      (provider == 'Amazon.') await sendMessageAmazonPhone(task)
+			if (provider == 'Amazon.') await sendMessageAmazonPhone(task)
 			else if (provider == 'Twilio.') await sendMessageTwilioPhone(task)
 		}
-	} catch (e) { task.error = e }
+	} catch (e) {
+		task.error = e
+	}
 	task.duration = Now() - t
 	logAudit('message', {task})
 	return task
 }
 async function sendMessageAmazonEmail(task) {
 	task.request = {
-		Source: `"${task.parameters.fromName}" <${task.parameters.fromEmail}>`,//must be verified email or domain
+		Source: `"${task.parameters.fromName}" <${task.parameters.fromEmail}>`, // must be verified email or domain
 		Destination: {ToAddresses: [task.parameters.toEmail]},
 		Message: {
 			Subject: {Data: task.parameters.subjectText, Charset: 'UTF-8'},
-			Body: {//both plain text and html for multipart/alternative email format
+			Body: { // both plain text and html for multipart/alternative email format
 				Text: {Data: task.parameters.messageText, Charset: 'UTF-8'},
-				Html: {Data: task.parameters.messageHtml, Charset: 'UTF-8'}
-			}
-		}
+				Html: {Data: task.parameters.messageHtml, Charset: 'UTF-8'},
+			},
+		},
 	}
 	const {ses} = await amazonDynamicImport()
 	const {SESClient, SendEmailCommand} = ses
 	let client = new SESClient({region: Key('amazon region, public')})
-	task.response = await client.send(new SendEmailCommand(task.request))//the aws sdk sets no request timeout, so a quiet provider waits for the lambda's own limit, and nothing runs after that
+	task.response = await client.send(new SendEmailCommand(task.request)) // the aws sdk sets no request timeout, so a quiet provider waits for the lambda's own limit, and nothing runs after that
 	if (task.response.MessageId) task.success = true
 }
 async function sendMessageTwilioEmail(task) {
@@ -137,8 +176,8 @@ async function sendMessageTwilioEmail(task) {
 		subject: task.parameters.subjectText,
 		content: [
 			{type: 'text/plain', value: task.parameters.messageText},
-			{type: 'text/html',  value: task.parameters.messageHtml}
-		]
+			{type: 'text/html', value: task.parameters.messageHtml},
+		],
 	}
 	const {sendgrid} = await twilioDynamicImport()
 	sendgrid.setApiKey(Key('sendgrid key, secret'))
@@ -146,7 +185,8 @@ async function sendMessageTwilioEmail(task) {
 	if (
 		task.response.length &&
 		task.response[0].statusCode == 202 &&
-		headerGetOne(task.response[0].headers, 'x-message-id')) task.success = true
+		headerGetOne(task.response[0].headers, 'x-message-id')
+	) task.success = true
 }
 async function sendMessageAmazonPhone(task) {
 	task.request = {
@@ -163,7 +203,7 @@ async function sendMessageTwilioPhone(task) {
 	task.request = {
 		from: Key('twilio phone'),
 		to: task.parameters.toPhone,
-		body: task.parameters.messageText
+		body: task.parameters.messageText,
 	}
 	const {twilio} = await twilioDynamicImport()
 	let client = twilio(Key('twilio sid, secret'), Key('twilio auth, secret'))
@@ -196,50 +236,49 @@ And wisdom to know the difference.
 
 
 
-test(() => {//deployed, make sure we're running in Node 20 on Amazon Linux on their Graviton chip, as serverless.yml requested
+test(() => { // deployed, make sure we're running in Node 20 on Amazon Linux on their Graviton chip, as serverless.yml requested
 	if (isCloud()) ok(process.version.startsWith('v22.') && process.platform == 'linux' && process.arch == 'arm64')
 })
-test(async () => {//test amazon modules load and appear ready
-
-	//check amazon email loads and looks ready
+test(async () => { // test amazon modules load and appear ready
+	// check amazon email loads and looks ready
 	const {ses, sns} = await amazonDynamicImport()
 	const {SESClient, GetSendQuotaCommand} = ses
 	const mailClient = new SESClient({region: Key('amazon region, public')})
 	let quota = await mailClient.send(new GetSendQuotaCommand({}))
-	ok(quota.Max24HourSend >= 50000)//approved out of the sandbox, amazon limits to 50 thousand emails a day
+	ok(quota.Max24HourSend >= 50000) // approved out of the sandbox, amazon limits to 50 thousand emails a day
 
-	//and amazon text messaging
+	// and amazon text messaging
 	const {SNSClient, GetSMSAttributesCommand} = sns
 	const textClient = new SNSClient({region: Key('amazon region, public')})
 	let smsAttributes = await textClient.send(new GetSMSAttributesCommand({}))
-	ok(smsAttributes.attributes.MonthlySpendLimit.length)//MonthlySpendLimit is a string like "50" dollars
+	ok(smsAttributes.attributes.MonthlySpendLimit.length) // MonthlySpendLimit is a string like "50" dollars
 })
-test(async () => {//test twilio modules load and appear ready
-
-	//twilio
+test(async () => { // test twilio modules load and appear ready
+	// twilio
 	const {twilio, sendgrid} = await twilioDynamicImport()
 	let twilioClient = twilio(Key('twilio sid, secret'), Key('twilio auth, secret'))
 	let accountContext = await twilioClient.api.accounts(Key('twilio sid, secret'))
 	ok(accountContext._version._domain.baseUrl.startsWith('https://'))
 
-	//sendgrid
+	// sendgrid
 	sendgrid.setApiKey(Key('sendgrid key, secret'))
 	ok(sendgrid.client.defaultRequest.baseUrl.startsWith('https://'))
 })
-test(async () => {//test that we can use sharp, which relies on native libraries
-
-	//sharp
+test(async () => { // test that we can use sharp, which relies on native libraries
+	// sharp
 	const {sharp} = await sharpDynamicImport()
-	const b = await sharp({//make an image
+	const b = await sharp({ // make an image
 		create: {
-			width: 42, height: 42, channels: 4,//small square
-			background: '#ff00ff',//hot pink like it's 1988
-		}
-	}).png().toBuffer()//render it as PNG; returns a Node Buffer, which is a subclass of Uint8Array
+			width: 42,
+			height: 42,
+			channels: 4, // small square
+			background: '#ff00ff', // hot pink like it's 1988
+		},
+	}).png().toBuffer() // render it as PNG; returns a Node Buffer, which is a subclass of Uint8Array
 	let d = Data({array: b})
-	ok(d.base64().startsWith('iVBORw0KGgo'))//headers at the start are the same for every image
+	ok(d.base64().startsWith('iVBORw0KGgo')) // headers at the start are the same for every image
 })
-test(async () => {//test s3 modules load and have expected exports
+test(async () => { // test s3 modules load and have expected exports
 	const {clientS3, presigner} = await bucketDynamicImport()
 	const {S3Client, CreateMultipartUploadCommand} = clientS3
 	const {getSignedUrl} = presigner
@@ -247,6 +286,6 @@ test(async () => {//test s3 modules load and have expected exports
 	ok(typeof CreateMultipartUploadCommand == 'function')
 	ok(typeof getSignedUrl == 'function')
 
-	let client = new S3Client({region: Key('amazon region, public')})//verify we can instantiate an S3Client
+	let client = new S3Client({region: Key('amazon region, public')}) // verify we can instantiate an S3Client
 	ok(client.config)
 })
