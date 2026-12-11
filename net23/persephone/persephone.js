@@ -101,9 +101,7 @@ async function twilioDynamicImport() {
 }
 async function sharpDynamicImport() {
 	if (!_sharp) {
-		let [sharp] = await Promise.all([
-			import('sharp'),
-		])
+		let sharp = await import('sharp')
 		_sharp = {sharp: sharp.default}
 	}
 	return _sharp
