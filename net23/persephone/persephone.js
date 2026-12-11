@@ -95,7 +95,7 @@ async function twilioDynamicImport() {
 			import('@sendgrid/mail'),
 			import('twilio'),
 		])
-		_twilio = {sendgrid: sendgrid.default, twilio: twilio.default} // these older enterprise modules were written for CommonJS and expect require(), but we can still bring them into this ESM project with a dynamic import and dereferencing .default
+		_twilio = {sendgrid: sendgrid.default, twilio: twilio.default} // These older enterprise modules were written for CommonJS and expect require(), but we can still bring them into this ESM project with a dynamic import and dereferencing .default.
 	}
 	return _twilio
 }
@@ -134,7 +134,7 @@ export async function sendMessage({provider, service, address, subjectText, mess
 		if (service == 'Email.') {
 			task.parameters.fromName = Key('message brand')
 			task.parameters.fromEmail = Key('message email')
-			task.parameters.toEmail = checkEmail(address).f1 // form 1 is the correct form to send to APIs
+			task.parameters.toEmail = checkEmail(address).f1 // Form 1 is the correct form to send to APIs.
 			if (provider == 'Amazon.') await sendMessageAmazonEmail(task)
 			else if (provider == 'Twilio.') await sendMessageTwilioEmail(task)
 		} else if (service == 'Phone.') {
@@ -155,7 +155,7 @@ async function sendMessageAmazonEmail(task) {
 		Destination: {ToAddresses: [task.parameters.toEmail]},
 		Message: {
 			Subject: {Data: task.parameters.subjectText, Charset: 'UTF-8'},
-			Body: { // both plain text and html for multipart/alternative email format
+			Body: { // both plain text and HTML for multipart/alternative email format
 				Text: {Data: task.parameters.messageText, Charset: 'UTF-8'},
 				Html: {Data: task.parameters.messageHtml, Charset: 'UTF-8'},
 			},
@@ -164,7 +164,7 @@ async function sendMessageAmazonEmail(task) {
 	const {ses} = await amazonDynamicImport()
 	const {SESClient, SendEmailCommand} = ses
 	let client = new SESClient({region: Key('amazon region, public')})
-	task.response = await client.send(new SendEmailCommand(task.request)) // the aws sdk sets no request timeout, so a quiet provider waits for the lambda's own limit, and nothing runs after that
+	task.response = await client.send(new SendEmailCommand(task.request)) // The AWS SDK sets no request timeout, so a quiet provider waits for the lambda's own limit, and nothing runs after that.
 	if (task.response.MessageId) task.success = true
 }
 async function sendMessageTwilioEmail(task) {
@@ -234,24 +234,24 @@ And wisdom to know the difference.
 
 
 
-test(() => { // deployed, make sure we're running in Node 20 on Amazon Linux on their Graviton chip, as serverless.yml requested
+test(() => { // deployed, make sure we're running in Node 22 on Amazon Linux on their Graviton chip, as serverless.yml requested
 	if (isCloud()) ok(process.version.startsWith('v22.') && process.platform == 'linux' && process.arch == 'arm64')
 })
-test(async () => { // test amazon modules load and appear ready
-	// check amazon email loads and looks ready
+test(async () => { // test Amazon modules load and appear ready
+	// check Amazon email loads and looks ready
 	const {ses, sns} = await amazonDynamicImport()
 	const {SESClient, GetSendQuotaCommand} = ses
 	const mailClient = new SESClient({region: Key('amazon region, public')})
 	let quota = await mailClient.send(new GetSendQuotaCommand({}))
-	ok(quota.Max24HourSend >= 50000) // approved out of the sandbox, amazon limits to 50 thousand emails a day
+	ok(quota.Max24HourSend >= 50000) // Approved out of the sandbox, Amazon limits to 50 thousand emails a day.
 
-	// and amazon text messaging
+	// and Amazon text messaging
 	const {SNSClient, GetSMSAttributesCommand} = sns
 	const textClient = new SNSClient({region: Key('amazon region, public')})
 	let smsAttributes = await textClient.send(new GetSMSAttributesCommand({}))
-	ok(smsAttributes.attributes.MonthlySpendLimit.length) // MonthlySpendLimit is a string like "50" dollars
+	ok(smsAttributes.attributes.MonthlySpendLimit.length) // MonthlySpendLimit is a string like "50" dollars.
 })
-test(async () => { // test twilio modules load and appear ready
+test(async () => { // test Twilio modules load and appear ready
 	// twilio
 	const {twilio, sendgrid} = await twilioDynamicImport()
 	let twilioClient = twilio(Key('twilio sid, secret'), Key('twilio auth, secret'))
@@ -272,11 +272,11 @@ test(async () => { // test that we can use sharp, which relies on native librari
 			channels: 4, // small square
 			background: '#ff00ff', // hot pink like it's 1988
 		},
-	}).png().toBuffer() // render it as PNG; returns a Node Buffer, which is a subclass of Uint8Array
+	}).png().toBuffer() // Render it as PNG; returns a Node Buffer, which is a subclass of Uint8Array.
 	let d = Data({array: b})
-	ok(d.base64().startsWith('iVBORw0KGgo')) // headers at the start are the same for every image
+	ok(d.base64().startsWith('iVBORw0KGgo')) // Headers at the start are the same for every image.
 })
-test(async () => { // test s3 modules load and have expected exports
+test(async () => { // test S3 modules load and have expected exports
 	const {clientS3, presigner} = await bucketDynamicImport()
 	const {S3Client, CreateMultipartUploadCommand} = clientS3
 	const {getSignedUrl} = presigner

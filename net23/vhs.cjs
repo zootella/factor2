@@ -1,4 +1,4 @@
-// test values of secrets; be careful to not overwrite the real ones in the amazon box!
+// Test values of secrets; be careful to not overwrite the real ones in the Amazon box!
 const ACCESS_VHS_SECRET = '8d64b043e91a4e08e492ae37b8ac96bdb89877865b9dbcbe7789766216854f90'
 const ACCESS_ORIGIN_URL = 'https://cold3.cc'
 
@@ -35,26 +35,26 @@ function handler(event) {
 	return response500
 }
 function handler2(event, log, response403, response500) {
-	// amazon's cloudfront-js-2.0 runtime has strange limitations
-	// remember you can't comment after code on the same line!
+	// Amazon's cloudfront-js-2.0 runtime has strange limitations.
+	// Remember you can't comment after code on the same line!
 	log.push('v2024dec11a')
 
-	// determine the method of this request we're handling, like GET or POST; we only allow GET
+	// Determine the method of this request we're handling, like GET or POST; we only allow GET.
 	let method = event.request.method
 	if (method != 'GET') {
 		log.push('method not get')
 		return response403
 	}
 
-	// the uri is the file cloudfront will return if we let this request through, like "/folder1/folder2/file.ext"
+	// The uri is the file CloudFront will return if we let this request through, like "/folder1/folder2/file.ext".
 	let uri = event.request.uri
 	if (!(uri && uri.length && uri.startsWith('/') && !uri.endsWith('/'))) {
 		log.push('bad uri')
 		return response403
 	}
 
-	// note that cloudfront lowercases header names in the event object they give us
-	// browsers don't commonly use the origin header with GET requests, but if it's there, make sure it's right
+	// Note that CloudFront lowercases header names in the event object they give us.
+	// Browsers don't commonly use the origin header with GET requests, but if it's there, make sure it's right.
 	let origin = event.request.headers['origin']
 	if (origin) {
 		if (origin.value != ACCESS_ORIGIN_URL) {
@@ -62,7 +62,7 @@ function handler2(event, log, response403, response500) {
 			return response403
 		}
 	}
-	// to prevent link sharing and hotlinking, referer must be present and correct
+	// To prevent link sharing and hotlinking, referer must be present and correct.
 	let referer = event.request.headers['referer']
 	if (!referer) {
 		log.push('referer missing')
@@ -74,7 +74,7 @@ function handler2(event, log, response403, response500) {
 	}
 
 	// read information from the query string
-	// while tick and seed can only contain letters and numbers, we decode all four just to be sure
+	// While tick and seed can only contain letters and numbers, we decode all four just to be sure.
 	let q = {}
 	if (event.request.querystring) {
 		if (event.request.querystring.path) q.path = decodeURIComponent(event.request.querystring.path.value)
@@ -88,7 +88,7 @@ function handler2(event, log, response403, response500) {
 		return response403
 	}
 
-	// path is the allowed folder, and uri is the requested file; make sure uri starts with path
+	// Path is the allowed folder, and uri is the requested file; make sure uri starts with path.
 	if (!uri.startsWith(q.path)) {
 		log.push('requested uri is outside of query path')
 		return response403
@@ -104,7 +104,7 @@ function handler2(event, log, response403, response500) {
 		log.push('query tick failed round trip check')
 		return response403
 	}
-	// make sure tick is not in the past, nor more than 7 days in the future; we can do this check before the crypto!
+	// Make sure tick is not in the past, nor more than 7 days in the future; we can do this check before the crypto!
 	if (t < Date.now()) {
 		log.push('query tick expired')
 		return response403
@@ -125,7 +125,7 @@ function handler2(event, log, response403, response500) {
 		log.push('no query hash')
 		return response403
 	}
-	// all of that looks to be in order; now we'll check that it's properly signed
+	// All of that looks to be in order; now we'll check that it's properly signed.
 	// compose the same message the worker hashed
 	let message = `path=${encodeURIComponent(q.path)}&tick=${t}&seed=${q.seed}`
 	// hash the message, using our shared secret 32 bytes of cryptographically securely generated random data
@@ -145,7 +145,7 @@ function handler2(event, log, response403, response500) {
 		return response403
 	}
 
-	// return the request from the given event object for cloudfront to let this valid request on through
+	// return the request from the given event object for CloudFront to let this valid request on through
 	log.push('access granted')
 	return event.request
 }
@@ -166,10 +166,10 @@ let testEvent = { // got this started from logging a real production one
 	},
 	request: {
 		method: 'GET',
-		uri: '/folder1/folder2/file.ext', // confirm this is the same here in node testing as what you get from production logging
+		uri: '/folder1/folder2/file.ext', // confirm this is the same here in Node testing as what you get from production logging
 		querystring: {
-			path: {value: '%2F'}, // path and hash can have slashes, and wierdly, arrive to our function encoded
-			tick: {value: '1734391189644'}, // you have to update this to test without hitting query tick expired
+			path: {value: '%2F'}, // Path and hash can have slashes, and weirdly, arrive to our function encoded.
+			tick: {value: '1734391189644'}, // You have to update this to test without hitting query tick expired.
 			seed: {value: 'AgmP6a2IHYE9xl8NYlL01'},
 			hash: {value: 'IWI52ffzXAM68x4DtGx9pBYz2kMQij8372a5%2BjQvjbU%3D'},
 		},
@@ -182,19 +182,19 @@ let testEvent = { // got this started from logging a real production one
 				value: 'vhs.net23.cc',
 			},
 			origin: {
-				value: 'https://cold3.cc', // origin can be omitted or correct
+				value: 'https://cold3.cc', // Origin can be omitted or correct.
 			},
 			referer: {
-				value: 'https://cold3.cc/page', // referer must be present and correct
+				value: 'https://cold3.cc/page', // Referer must be present and correct.
 			},
-			// there's more in a real one that you've omitted here
+			// There's more in a real one that you've omitted here.
 		},
 		cookies: {},
 	},
 }
 function test() {
-	let response = handler(testEvent) // run the handler in this local node simulation
-	console.log(JSON.stringify(response, null, 2)) // log out the response object the handler would return to cloudfront
+	let response = handler(testEvent) // run the handler in this local Node simulation
+	console.log(JSON.stringify(response, null, 2)) // log out the response object the handler would return to CloudFront
 }
 test()
 

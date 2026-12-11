@@ -1,4 +1,4 @@
-import {Sticker, stickerParts, doorLambda, toss, log, look, defined, runTests, runTestsSticker} from 'icarus' // remember the automatic nuxt icarus imports aren't here on the lambda side
+import {Sticker, stickerParts, doorLambda, toss, log, look, defined, runTests, runTestsSticker} from 'icarus' // Remember the automatic Nuxt icarus imports aren't here on the lambda side.
 
 import {sendMessage} from '../persephone/persephone.js'
 
@@ -12,7 +12,7 @@ export const handler = async (lambdaEvent, lambdaContext) => {
 	})
 }
 async function doorHandleBelow({door, body, action}) {
-	if (action == 'Gate.') { // report reachability to our manual CORS tests; application code doesn't use this action
+	if (action == 'Gate.') { // Report reachability to our manual CORS tests; application code doesn't use this action.
 		return {success: true, sticker: Sticker()}
 	} else if (action == 'Up2.') {
 		return {success: true, note: `lambda says: ${Sticker()}, up2done`}
