@@ -54,7 +54,6 @@ import { // from level0
 	listAllKeyValues,
 	sameIgnoringCase,
 	sameIgnoringTrailingSlash,
-	runTests,
 	commas,
 	enterSimulationMode,
 	isInSimulationMode,
@@ -296,20 +295,6 @@ export function sayFloppy(wrapper) {
 
 
 
-// ttd june2025
-export async function runTestsSticker() {
-	let results = await runTests()
-	let sticker = stickerParts()
-	if (results.success) {
-		results.summary =
-			`${sticker.hashText} ${sticker.where} ${results.duration}ms ✅ ${results.passes} assertions in ${results.tests} tests on ${
-				sayStamp(results.time)
-			}`
-	} else {
-		results.summary = `${sticker.hashText} ${sticker.where} ❌ ${results.message}`
-	}
-	return results
-}
 
 
 

@@ -158,7 +158,7 @@ keepPromise, awaitDoorPromises,
 dog, logAudit, logAlert,
 awaitDog, awaitLogAudit, awaitLogAlert,
 useTurnstileHere, addTurnstileHeadScript, checkTurnstileToken,
-sayFloppy, runTestsSticker,
+sayFloppy,
 
 fetchWorker, fetchLambda, fetchProvider,
 brownieHeld, brownieGet, brownieGetAll, brownieRemove, brownieSet, brownieAdd,
