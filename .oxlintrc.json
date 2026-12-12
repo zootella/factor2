@@ -1,12 +1,40 @@
 {
+	"plugins": ["unicorn", "typescript", "oxc", "import"],
 	"env": {"browser": true, "node": true},
 	"globals": {"setResponseStatus": "readonly", "useRuntimeConfig": "readonly", "useNuxtApp": "readonly", "$fetch": "readonly"},
-	"ignorePatterns": ["icarus/wrapper.js"],
+	"ignorePatterns": ["icarus/wrapper.js", "side/portable/plant/**"],
 	"rules": {
 		"curly": ["warn", "multi-line"],
 		"no-undef": "warn",
 		"no-var": "warn",
 		"no-nested-ternary": "warn",
-		"no-unused-vars": "off"
-	}
+		"no-unused-vars": "off",
+		"import/named": "warn"
+	},
+	"overrides": [
+		{
+			"files": ["icarus/**"],
+			"rules": {
+				"import/no-nodejs-modules": "warn",
+				"no-restricted-imports": ["warn", {"patterns": [{"group": ["**/net23/**"], "message": "icarus runs everywhere, so it can't import persephone, which needs Node and Lambda"}]}],
+				"no-restricted-globals": ["warn", "window", "document", "navigator", "location", "localStorage", "sessionStorage", "process", "Buffer", "global", "require", "__dirname", "__filename"]
+			}
+		},
+		{
+			"files": ["icarus/use-browser.js"],
+			"rules": {"no-restricted-globals": ["warn", "process", "Buffer", "global", "require", "__dirname", "__filename"]}
+		},
+		{
+			"files": ["icarus/use-node.js"],
+			"rules": {"no-restricted-globals": ["warn", "window", "document", "navigator", "location", "localStorage", "sessionStorage"]}
+		},
+		{
+			"files": ["icarus/level2.js"],
+			"rules": {"no-restricted-globals": "off"}
+		},
+		{
+			"files": ["icarus/**/*.test.js", "icarus/vite.config.js"],
+			"rules": {"import/no-nodejs-modules": "off", "no-restricted-globals": "off"}
+		}
+	]
 }

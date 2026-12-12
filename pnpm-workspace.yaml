@@ -1,10 +1,13 @@
 
-#workspaces for pnpm
+# workspaces for pnpm
 packages:
-  - icarus #shared isomorphic library, package name icarus, copied from cold3's icarus
-  - net23 #Lambda functions to use AWS and heavyweight Node modules, Serverless Framework, brought from cold3's net23
-  - manual #our notes, sprintdocs and design documents, which VitePress shows on this machine and never publishes
+  - icarus # shared isomorphic library, package name icarus, copied from cold3's icarus
+  - net23 # Lambda functions to use AWS and heavyweight Node modules, Serverless Framework, brought from cold3's net23
+  - side/portable # The early warning system for portability, which checks before a deploy that what we have will load and run at a provider; side holds tools beside the main workspaces, each a workspace in a folder of its own.
+  - manual # our notes, sprintdocs and design documents, which VitePress shows on this machine and never publishes
 
-#esbuild's install script only swaps its node launcher for the native binary, which arrives anyway as @esbuild/<platform>, so the manual's vite runs without it, and naming it here keeps pnpm from asking
+# esbuild's install script only swaps its Node launcher for the native binary, which arrives anyway as @esbuild/<platform>, so the manual's Vite runs without it, and naming it here keeps pnpm from asking.
 ignoredBuiltDependencies:
   - esbuild
+  - workerd # Its install script only checks for the native binary, which arrives anyway as @cloudflare/workerd-<platform>, so wrangler runs workerd without it.
+  - sharp # Its install script only checks for the native binary, which arrives anyway as @img/sharp-<platform>, so persephone's sharp runs without it.

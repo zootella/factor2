@@ -80,7 +80,7 @@ It's the underworld to Icarus's sky, so chat suggested "Persephone," queen of be
 
 // (4) same pattern as in 3; used only in net23 lambda [see also 1-3 in icarus/level1.js]
 let _amazon, _twilio, _sharp, _bucket
-async function amazonDynamicImport() {
+export async function amazonDynamicImport() {
 	if (!_amazon) {
 		let [ses, sns] = await Promise.all([
 			import('@aws-sdk/client-ses'),
@@ -90,7 +90,7 @@ async function amazonDynamicImport() {
 	}
 	return _amazon
 }
-async function twilioDynamicImport() {
+export async function twilioDynamicImport() {
 	if (!_twilio) {
 		let [sendgrid, twilio] = await Promise.all([
 			import('@sendgrid/mail'),
@@ -100,7 +100,7 @@ async function twilioDynamicImport() {
 	}
 	return _twilio
 }
-async function sharpDynamicImport() {
+export async function sharpDynamicImport() {
 	if (!_sharp) {
 		let sharp = await import('sharp')
 		_sharp = {sharp: sharp.default}

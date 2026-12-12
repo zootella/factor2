@@ -21,7 +21,7 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 	// make a package.json for dist based on net23's, with icarus's dependencies merged in
 	let p1 = JSON.parse(await fs.readFile('package.json'))
 	let p2 = JSON.parse(await fs.readFile('../icarus/package.json'))
-	let ergo = await fs.realpath('node_modules/@zootella/ergo') // ergo reaches us through a link to a folder on this workstation; follow it to ergo's own folder
+	let ergo = await fs.realpath('node_modules/@zootella/ergo') // ergo reaches us through a link to a folder on this workstation; follow it to ergo's own folder.
 	let p3 = JSON.parse(await fs.readFile(ergo + '/package.json'))
 	p1.dependencies = { // set the dist/package.json dependencies to have
 		...p3.dependencies, // what ergo depends on

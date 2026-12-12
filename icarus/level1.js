@@ -34,7 +34,6 @@ import { // from wrapper
 import { // from core
 	say,
 	look,
-	defined,
 	checkTagOrBlank,
 	isTagOrBlank,
 	checkSizeStartEnd,
@@ -50,6 +49,9 @@ import { // from core
 	isPlain,
 	safefill,
 } from './core.js'
+import { // from use-browser
+	getDocument,
+} from './use-browser.js'
 import { // from level0
 	Now,
 	sayStamp,
@@ -114,16 +116,19 @@ export async function wagmiDynamicImport() { // wagmi is the wallet-connection l
 let _node, _asyncHooks, _fuzz, _grid, _wordlist
 export async function nodeDynamicImport() { // modules for calls from lambda and local Node testing; don't call from web worker or page!
 	if (!_node) {
+		// oxlint-disable import/no-nodejs-modules -- A Lambda function or a local script calls here, where Node has these two; the bundler leaves them for the runtime to find, and a page never calls.
 		let [fs, stream] = await Promise.all([
 			import(/* @vite-ignore */ 'node:fs'), // tells Vite "don't resolve or bundle this; Node will resolve this module when it runs"
 			import(/* @vite-ignore */ 'node:stream'),
 		]) // Note that crypto is not here because Node exposes it under crypto.subtle matching the browser API.
+		// oxlint-enable import/no-nodejs-modules
 		_node = {fs, stream}
 	}
 	return _node
 }
 export async function asyncHooksDynamicImport() { // node:async_hooks for level2's door store, which lets code below a door get the door without being handed it. The rule above still stands, the worker doesn't use node modules, and this is the one exception: workerd provides AsyncLocalStorage natively under nodejs_compat rather than as a polyfill shim, and it was the first Node API Cloudflare shipped that way, in 2023, before Buffer or EventEmitter, because it can't be polyfilled safely and they wanted it themselves. Node provides it on the lambda; the page never opens a door and never calls this.
 	if (!_asyncHooks) {
+		// oxlint-disable-next-line import/no-nodejs-modules -- The one Node module a worker loads too: workerd provides it natively, and the page never opens a door.
 		let asyncHooks = await import(/* @vite-ignore */ 'node:async_hooks')
 		_asyncHooks = {asyncHooks}
 	}
@@ -941,8 +946,9 @@ export function browserIsBesideAppStore() {
 // returns an object like {renderer: "ANGLE (Intel, Intel(R) UHD Graphics 630 ... Direct3D11 vs_5_0 ps_5_0, D3D11)", vendor:"Google Inc. (Intel)"}
 export function getBrowserGraphics() {
 	let p = {}
-	if (defined(typeof document)) {
-		let e = document.createElement('canvas') // make a HTML5 <canvas> tag element; doesn't append it to the DOM
+	let d = getDocument() // false on a server, where there's no page to ask
+	if (d) {
+		let e = d.createElement('canvas') // make a HTML5 <canvas> tag element; doesn't append it to the DOM
 		let c = e.getContext('webgl') || e.getContext('experimental-webgl')
 		if (c) {
 			let x = c.getExtension('WEBGL_debug_renderer_info')

@@ -4,7 +4,7 @@ import {readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 
 // the pages that lead the sidebar, in this order; every other page follows them alphabetically, and the manual opens to the first
-const pinned = ['about', 'constitution', 'style']
+const pinned = ['about', 'constitution', 'style', 'portable']
 
 // every page in the manual's folder, read when the server starts, so a page added, renamed or removed shows in the sidebar after a restart
 const names = readdirSync(fileURLToPath(new URL('..', import.meta.url)))

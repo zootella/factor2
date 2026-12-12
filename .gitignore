@@ -1,15 +1,15 @@
 
-#node
+# Node
 node_modules
 
-#serverless framework
+# Serverless Framework
 .serverless
 jspm_packages
 
-#cloudflare
+# Cloudflare
 .wrangler
 
-#nuxt
+# Nuxt
 .output
 .data
 .nuxt
@@ -20,24 +20,27 @@ size
 stats*.html
 worker-configuration.d.ts
 
-#sveltekit
+# SvelteKit
 .vercel
 .netlify
 .svelte-kit
 build
 
-#vite
+# Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-#vitepress, whose build output is covered by dist above
+# Vitest, which saves a screenshot here when a test in a browser fails
+.vitest
+
+# VitePress, whose build output is covered by dist above
 **/.vitepress/cache/
 
-#supabase
+# Supabase
 .temp
 .branches
 
-#secrets
+# secrets
 .env
 .env.*
 *.env
@@ -48,19 +51,19 @@ vite.config.ts.timestamp-*
 env.js
 card.js
 
-#hidden, anything with hide as its own part of the name stays out of git, like letters between projects
+# Hidden, anything with hide as its own part of the name stays out of git, like letters between projects.
 *.hide
 *.hide.*
 hide/
 /hide.*
 
-#logs and diffs
+# logs and diffs
 logs
 *.log
 *.diff
 diff*.txt
 
-#os and other
+# OS and other
 .DS_Store
 Thumbs.db
 .fleet

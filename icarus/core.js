@@ -21,6 +21,9 @@ import { // from ergo
 	saySize4,
 	hashStream,
 } from '@zootella/ergo'
+import { // from use-node
+	getProcess,
+} from './use-node.js'
 import { // from level0
 	noop,
 	test,
@@ -1298,7 +1301,8 @@ noop(async () => {
 // turn on: try out on the command line with real files $ node test.js ~/Downloads/big.mov
 noop(async () => {
 	const node = await (await import('./level1.js')).nodeDynamicImport()
-	let name = process.argv[2]
+	let p = getProcess() // a tool for the command line, so Node's process is here
+	let name = p.argv[2]
 	let size = node.fs.statSync(name).size
 	let stream = node.stream.Readable.toWeb(node.fs.createReadStream(name)) // convert from Node-style stream to isomorphic WHATWG stream
 	log(`Hashing "${name}" (${commas(size)} bytes)...`)
@@ -1307,7 +1311,7 @@ noop(async () => {
 		size,
 		onProgress: hash => {
 			let percent = Math.floor((hash.hashedSize / hash.totalSize) * 100)
-			process.stdout.write(`\r${percent}%... `)
+			p.stdout.write(`\r${percent}%... `)
 		},
 	})
 	log(

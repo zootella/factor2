@@ -1,0 +1,28 @@
+{
+	"name": "portable",
+	"description": "The early warning system for portability: checks before a deploy that what we have will load and run at a provider",
+	"license": "GPL-3.0-only",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/zootella/factor2.git"
+	},
+	"scripts": {
+		"portable": "node portable.js",
+		"browsers": "node portable.js browsers",
+		"lambda": "node portable.js lambda"
+	},
+	"dependencies": {
+		"@zootella/ergo": "link:../../../ergo/javascript",
+		"icarus": "workspace:*"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.11.1",
+		"@vitest/browser-playwright": "^5.1.2",
+		"playwright": "^1.65.2",
+		"vitest": "^5.0.3",
+		"wrangler": "^4.172.1"
+	}
+}

@@ -1,5 +1,5 @@
 import {Time, Data, Tag, tickToText, randomBetween, encryptData, cutAfterLast} from '@zootella/ergo'
-import {wrapper, sayFloppy, runTests, log, look, Now, parseKeyFile, cutRandomWords, prefix39} from 'icarus'
+import {wrapper, sayFloppy, log, look, Now, parseKeyFile, cutRandomWords, prefix39} from 'icarus'
 import {promises as fs} from 'fs'
 import path from 'path'
 import crypto from 'crypto'

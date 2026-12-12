@@ -1,0 +1,10 @@
+{
+	// The settings portable.js builds and runs a worker under, on this workstation; nothing here deploys. When a site workspace arrives, its own settings are the ones to match.
+	"name": "portable",
+	"main": "worker.js",
+	"compatibility_date": "2025-09-27",
+	"compatibility_flags": ["nodejs_compat"],
+
+	// The site's server build defines these the same way, which is what lets the bundler drop a page-only module, like wagmi, from the worker
+	"define": {"import.meta.client": "false", "import.meta.server": "true"}
+}

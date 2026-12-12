@@ -268,6 +268,20 @@ anyIncludeAny,
 } from './level0.js'
 
 /*
+where icarus may use the browser, and where it may use Node
+*/
+export {
+
+getWindow, getDocument,
+
+} from './use-browser.js'
+export {
+
+getProcess,
+
+} from './use-node.js'
+
+/*
 simple ergonomic cypherpunk primitives widely and wildly useful
 */
 export {
