@@ -1,97 +1,101 @@
-
 import fs from 'fs'
 import yaml from 'yaml'
 import semver from 'semver'
-import {
-log, look, commas, takeNumerals, toss, Now, sayWhenPage, sayDate, tickToText, textToTick, Time,
-} from 'icarus'
+import glob from 'fast-glob'
+import {Time, takeNumerals, tickToText, textToTick, sayTick} from '@zootella/ergo'
+import {log, look, commas, toss, Now} from 'icarus'
 
 /*
-sem.js — version analysis for all workspaces in the monorepo
-Reads every package.json and pnpm-lock.yaml, fetches live data from npm, writes sem.yaml.
-Each module gets flagged with notes. Here's what they mean and what to do:
+sem.js reports on the versions of every module the monorepo declares. It reads the package.json of the root and of each workspace, and pnpm-lock.yaml, asks npm about each module, and writes sem.yaml. It marks a module's version lines with flags. Here's what each flag means, and what to do about it.
 
 Flags on declared:
 
-🏺 Declared release 6+ months earlier than installed (the urn)
-   The version in package.json is an archaeological artifact. You declared ^2.39.8 but you're
-   running 2.94.1 — that old version will never appear again. Action: bump the declared version
-   forward in package.json. Mechanical, low risk, just closing the gap. (ncu does this.)
+🏺 Declared release 6+ months earlier than installed (the urn). The version in package.json is an archaeological artifact. You declared ^2.39.8 but you're running 2.94.1 — that old version will never appear again. Action: bump the declared version forward in package.json. Mechanical, low risk, just closing the gap. (ncu does this.)
 
-📌 Exact version pinned (the pushpin)
-   No caret or tilde — you won't get patches automatically. Usually intentional: matching a
-   scaffold's known-good version, or avoiding a specific broken release. Action: check
-   periodically whether the pin is still needed, especially after scaffolding updates.
+📌 Exact version pinned (the pushpin). No caret or tilde — you won't get patches automatically. Usually intentional: matching a scaffold's known-good version, or avoiding a specific broken release. Action: check periodically whether the pin is still needed, especially after scaffolding updates.
 
 Flags on installed:
 
-🕰️ Installed version 1+ year old (the mantle clock)
-   Two very different situations with the same signal. A stable utility like is-mobile
-   sitting at 5.0.0 for 16 months is probably done — fine. A dev tool like serverless-offline
-   at 14.4.0 for 14 months is probably expiring — they've moved on. Look and decide which.
+🕰️ Installed version 1+ year old (the mantle clock). Two very different situations with the same signal. A stable utility like is-mobile sitting at 5.0.0 for 16 months is probably done — fine. A dev tool like serverless-offline at 14.4.0 for 14 months is probably expiring — they've moved on. Look and decide which.
 
-🐣 Pre-1.0 version installed (the hatchling)
-   No semver stability guarantee — minor versions can contain breaking changes. For some packages
-   this is genuinely early (pglite 0.3.x), for others it's just convention (sharp 0.34.x, 35M
-   weekly downloads, been pre-1.0 for a decade). Action: know that semver minor = breaking for
-   these packages.
+🐣 Pre-1.0 version installed (the hatchling). No semver stability guarantee — minor versions can contain breaking changes. For some packages this is genuinely early (pglite 0.3.x), for others it's just convention (sharp 0.34.x, 35M weekly downloads, been pre-1.0 for a decade). Action: know that semver minor = breaking for these packages.
 
-🪦 Installed version marked deprecated on npm (the tombstone)
-   The maintainer is telling you to stop using this version. Action: look for the recommended
-   replacement or upgrade path.
+🪦 Installed version marked deprecated on npm (the tombstone). The maintainer is telling you to stop using this version. Action: look for the recommended replacement or upgrade path.
 
 Flags on current:
 
-⏰ Current version 6+ months newer (the alarm clock)
-   There's a newer version within your declared semver range that you're not running. Your
-   lockfile is holding you back. Action: upgrade-wash && install to resolve fresh.
+⏰ Current version 6+ months newer (the alarm clock). There's a newer version within your declared semver range that you're not running. Your lockfile is holding you back. Action: upgrade-wash && install to resolve fresh.
 
 Flags on latest:
 
-🎁 Major new version available (the wrapped present)
-   Breaking changes, intentional decision required. Some major bumps are trivial (dotenv 16→17),
-   others are real work (wagmi 2→3, zod 3→4). Action: evaluate the changelog, test, upgrade.
+🎁 Major new version available (the wrapped present). Breaking changes, intentional decision required. Some major bumps are trivial (dotenv 16→17), others are real work (wagmi 2→3, zod 3→4). Action: evaluate the changelog, test, upgrade.
 
-🩸 Latest tag is behind installed (the blood drop)
-   You're on a version newer than what npm calls "latest" — typically because you installed from
-   a @next or prerelease tag. They already made the version you're running; the question is
-   whether they'll promote it to stable, or you're riding a prerelease channel indefinitely.
-   Action: watch the project, decide if you're comfortable on that channel.
+🩸 Latest tag is behind installed (the blood drop). You're on a version newer than what npm calls "latest" — typically because you installed from a @next or prerelease tag. They already made the version you're running; the question is whether they'll promote it to stable, or you're riding a prerelease channel indefinitely. Action: watch the project, decide if you're comfortable on that channel.
 */
 
-// Flags on declared
-const note_old_declared = '🏺 Declared release 6+ months earlier than installed'; const duration_old_declared = 6*Time.month
+// flags on declared
+const note_old_declared = '🏺 Declared release 6+ months earlier than installed'
+const duration_old_declared = 6 * Time.month
 const note_exact_pin = '📌 Exact version pinned'
 
-// Flags on installed
-const note_old_installed = '🕰️ Installed version 1+ year old'; const duration_old_installed = Time.year
+// flags on installed
+const note_old_installed = '🕰️ Installed version 1+ year old'
+const duration_old_installed = Time.year
 const note_version_zero = '🐣 Pre-1.0 version installed'
 const note_deprecated = '🪦 Installed version marked deprecated on npm'
 
-// Flags on current
-const note_stale_current = '⏰ Current version 6+ months newer'; const duration_stale_current = 6*Time.month
+// flags on current
+const note_stale_current = '⏰ Current version 6+ months newer'
+const duration_stale_current = 6 * Time.month
 
-// Flags on latest
+// flags on latest
 const note_major_available = '🎁 Major new version available'
 const note_latest_behind = '🩸 Latest tag is behind installed'
 
-const duration_stale_download_counts = 100*Time.day//get fresh weekly download counts if our records for a module are more than 100 days old
+const duration_stale_download_counts = 100 * Time.day // get fresh weekly download counts if our records for a module are more than 100 days old
 
-// Helper to format version with publication date and age
+const date_template = 'YYYYmmmDD' // ergo's sayTick writes a tick with this as a UTC day like "2024sep09"
+
+// say a version with the day npm published it and its age, like "1.2.3 on 2024sep09 5m old"
 function formatVersion(version, tick, now) {
 	if (!version) return 'not found'
 	if (!tick) return version
 	let ageMonths = Math.floor((now - tick) / Time.month)
-	return `${version} on ${sayDate(tick)} ${ageMonths}m old`
+	return `${version} on ${sayTick(tick, date_template)} ${ageMonths}m old`
 }
 
-// Helper to check if latest major version is higher than installed
+// true when npm's latest is a major version beyond the one installed
 function isMajorVersionHigher(installed, latest) {
 	if (!installed || !latest) return false
 	return semver.major(latest) > semver.major(installed)
 }
 
-// Fetch version info from npm registry
+// A workspace's package.json can declare a dependency that isn't a version on npm at all: another workspace of this monorepo, or a folder on this disk. npm has nothing to say about one, so we leave it out of the report.
+function isLocal(declared) {
+	return declared.startsWith('workspace:') || declared.startsWith('link:') || declared.startsWith('file:')
+}
+
+/*
+Each entry under packages in pnpm-workspace.yaml is a glob pattern. It can name one folder, like "icarus" or "side/portable", or many, like "side/*", and an entry that starts with "!" takes folders back out. A folder a pattern matches is a workspace when it holds a package.json.
+
+Folders come back in the order the file lists their patterns, and sorted within one pattern, so the report names them the same way on every run.
+*/
+function findWorkspaces(patterns) {
+	let ignore = ['**/node_modules/**'] // pnpm never looks for a workspace in there
+	for (let pattern of patterns) if (pattern.startsWith('!')) ignore.push(pattern.slice(1))
+
+	let folders = []
+	for (let pattern of patterns) {
+		if (pattern.startsWith('!')) continue
+		let matches = glob.sync(pattern, {onlyDirectories: true, ignore}).sort()
+		for (let folder of matches) {
+			if (fs.existsSync(`${folder}/package.json`) && !folders.includes(folder)) folders.push(folder) // two patterns can match the same folder
+		}
+	}
+	return folders
+}
+
+// fetch what the npm registry knows about a module, its versions and when each came out, or null if that doesn't work
 async function fetchNpmVersions(name) {
 	try {
 		let response = await fetch(`https://registry.npmjs.org/${name}`)
@@ -110,11 +114,11 @@ async function fetchNpmVersions(name) {
 	}
 }
 
-// Fetch weekly downloads from npm (with retry)
+// fetch how many times npm served a module last week, trying again when a request fails, or null if none works
 async function fetchDownloads(name, retries = 2) {
 	try {
 		let response = await fetch(`https://api.npmjs.org/downloads/point/last-week/${encodeURIComponent(name)}`, {
-			headers: {'User-Agent': 'sem.js dependency checker'}
+			headers: {'User-Agent': 'sem.js dependency checker'},
 		})
 		if (!response.ok) {
 			if (retries > 0) {
@@ -135,8 +139,7 @@ async function fetchDownloads(name, retries = 2) {
 }
 
 async function main() {
-
-	// Read existing sem.yaml to preserve download data and notes
+	// read the sem.yaml the last run wrote, to keep its download counts and the notes written into it
 	let previousData = {}
 	let previousNotes = {}
 	if (fs.existsSync('sem.yaml')) {
@@ -149,31 +152,34 @@ async function main() {
 				}
 			}
 		} catch (e) {
-			// ignore parse errors, start fresh
+			// a report we can't parse counts as no report; start fresh
 		}
 	}
 
-	// Read workspace list from pnpm-workspace.yaml
+	// read the workspace patterns from pnpm-workspace.yaml, and find the folders they match
 	let workspaceConfig = yaml.parse(fs.readFileSync('pnpm-workspace.yaml', 'utf8'))
-	let workspaces = workspaceConfig.packages || []
+	let workspaces = findWorkspaces(workspaceConfig.packages || [])
 
-	// Collect all package.json paths with their source names
+	// list every package.json to read, each with the name the report calls it by
 	let sources = [
 		{path: 'package.json', name: 'root'},
-		...workspaces.map(w => ({path: `${w}/package.json`, name: w}))
+		...workspaces.map(w => ({path: `${w}/package.json`, name: w})),
 	]
 
-	// Map of "name" -> {semver, sources[]} to collect and detect conflicts
+	// collect each module once, by name, with its declared range and the sources that declare it; two sources must declare the same range
 	let modules = new Map()
 	for (let source of sources) {
 		let pkg = JSON.parse(fs.readFileSync(source.path, 'utf8'))
 		let deps = {...pkg.dependencies, ...pkg.devDependencies}
 		for (let [name, ver] of Object.entries(deps)) {
-			if (name === 'icarus') continue // skip workspace self-reference
+			if (isLocal(ver)) continue // like icarus, a workspace here, which npm doesn't know
 			if (modules.has(name)) {
 				let existing = modules.get(name)
 				if (existing.semver !== ver) {
-					toss(`Different declared semver for "${name}": ${existing.sources.join(', ')} want ${existing.semver} but ${source.name} wants ${ver}`)
+					let others = existing.sources.join(', ')
+					toss(
+						`Different declared semver for "${name}": ${others} want ${existing.semver}, ${source.name} wants ${ver}`,
+					)
 				}
 				existing.sources.push(source.name)
 			} else {
@@ -182,7 +188,7 @@ async function main() {
 		}
 	}
 
-	// Parse pnpm-lock.yaml to get installed versions
+	// read pnpm-lock.yaml for the version installed to satisfy each declared range
 	let lockfile = yaml.parse(fs.readFileSync('pnpm-lock.yaml', 'utf8'))
 	let versionMap = new Map()
 	for (let [, data] of Object.entries(lockfile.importers || {})) {
@@ -190,7 +196,7 @@ async function main() {
 		for (let [name, info] of Object.entries(allDeps)) {
 			if (info?.specifier && info?.version) {
 				let key = `${name}:${info.specifier}`
-				// Strip peer dep info: "1.2.3(peer@1.0.0)" → "1.2.3"
+				// strip the note about peers, so "1.2.3(peer@1.0.0)" becomes "1.2.3"
 				let version = info.version.split('(')[0]
 				versionMap.set(key, version)
 			}
@@ -205,15 +211,15 @@ async function main() {
 		m.installed = getInstalledVersion(m.name, m.semver)
 	}
 
-	// Fetch npm data for all packages in parallel
+	// ask npm about every module at once
 	log('Fetching version info from npm registry...')
 	let npmData = new Map()
-	await Promise.all([...modules.values()].map(async (m) => {
+	await Promise.all([...modules.values()].map(async m => {
 		let data = await fetchNpmVersions(m.name)
 		if (data) npmData.set(m.name, data)
 	}))
 
-	// Preserve existing download data (parse commas-formatted numbers back to int)
+	// keep the download counts the last report had, reading text like "1,234" back to a number
 	function parseOn(s) {
 		if (!s) return null
 		return textToTick(s)
@@ -228,7 +234,7 @@ async function main() {
 		}
 	}
 
-	// Build list of modules needing fetch: missing first, then stale (older than duration_stale_download_counts)
+	// list the modules that need a download count: those with none first, then those with a stale one, oldest first
 	let staleBefore = now - duration_stale_download_counts
 
 	let allNeedsFetch = [...modules.values()]
@@ -256,7 +262,7 @@ async function main() {
 		log(`Download counts: ${missing} missing, ${stale} stale`)
 	}
 
-	// Add npm version info to each module
+	// add what npm said to each module
 	for (let m of modules.values()) {
 		let npm = npmData.get(m.name)
 		if (npm) {
@@ -273,15 +279,15 @@ async function main() {
 			m.homepage = npm.homepage
 			m.deprecated = npm.versionsData[m.installed]?.deprecated || null
 
-			// Get the base version from declared semver to show when it was released
+			// find the lowest version the declared range allows, to show when that one came out
 			let declaredBase = semver.minVersion(m.semver)
 			if (declaredBase) {
 				m.declaredTime = tick(npm.time[declaredBase.version])
 				if (m.declaredTime) {
 					let ageMonths = Math.floor((now - m.declaredTime) / Time.month)
-					m.declaredAge = `on ${sayDate(m.declaredTime)} ${ageMonths}m old`
+					m.declaredAge = `on ${sayTick(m.declaredTime, date_template)} ${ageMonths}m old`
 				} else {
-					// Version specified in package.json doesn't exist on npm
+					// npm has no version like the one package.json declares
 					m.declaredAge = `⚠️ ${declaredBase.version} not found on npm`
 				}
 			}
@@ -290,10 +296,10 @@ async function main() {
 		m.note = (m.name in previousNotes) ? previousNotes[m.name] : (previousData[m.name]?.note || null)
 	}
 
-	// Sort by package name
+	// sort by module name
 	let sorted = [...modules.values()].sort((a, b) => a.name.localeCompare(b.name))
 
-	// Build output and collect summary data
+	// build each module's entry in the report, and gather the names under each flag for the summary
 	let output = {}
 	let summary = {
 		[note_old_declared]: [],
@@ -307,13 +313,13 @@ async function main() {
 	}
 
 	for (let m of sorted) {
-		// Build notes to append to each version line
+		// the flags to append to each version line
 		let declaredNote = ''
 		let installedNote = ''
 		let currentNote = ''
 		let latestNote = ''
 
-		// Flags on declared
+		// flags on declared
 		if (m.declaredTime && m.installedTime && !isMajorVersionHigher(m.installed, m.latest)) {
 			let gap = m.installedTime - m.declaredTime
 			if (gap > duration_old_declared) {
@@ -326,7 +332,7 @@ async function main() {
 			summary[note_exact_pin].push(m.name)
 		}
 
-		// Flags on installed
+		// flags on installed
 		if (m.installedTime && now - m.installedTime > duration_old_installed) {
 			installedNote += ' ' + note_old_installed
 			summary[note_old_installed].push(m.name)
@@ -340,13 +346,13 @@ async function main() {
 			summary[note_deprecated].push(m.name)
 		}
 
-		// Flags on current
+		// flags on current
 		if (m.installedTime && m.currentTime && m.currentTime - m.installedTime > duration_stale_current) {
 			currentNote += ' ' + note_stale_current
 			summary[note_stale_current].push(m.name)
 		}
 
-		// Flags on latest
+		// flags on latest
 		if (isMajorVersionHigher(m.installed, m.latest)) {
 			latestNote += ' ' + note_major_available
 			summary[note_major_available].push(m.name)
@@ -364,18 +370,25 @@ async function main() {
 		}
 		if (m.note) entry.note = m.note
 		entry.from = m.sources.length === 1 ? m.sources[0] : m.sources
-		entry.versions = { declared: declaredLine, installed: m.installedLine + installedNote, current: m.currentLine + currentNote, latest: m.latestLine + latestNote }
-		entry.downloads = m.downloads ? {weekly: commas(m.downloads.weekly), on: tickToText(m.downloads.on)} : {weekly: null, on: null}
+		entry.versions = {
+			declared: declaredLine,
+			installed: m.installedLine + installedNote,
+			current: m.currentLine + currentNote,
+			latest: m.latestLine + latestNote,
+		}
+		entry.downloads = m.downloads ?
+			{weekly: commas(m.downloads.weekly), on: tickToText(m.downloads.on)} :
+			{weekly: null, on: null}
 		output[m.name] = entry
 	}
 
-	// Filter out empty summary categories
+	// leave a flag no module has out of the summary
 	let filteredSummary = {}
 	for (let [key, mods] of Object.entries(summary)) {
 		if (mods.length > 0) filteredSummary[key] = mods
 	}
 
-	// Build downloads summary grouped by magnitude
+	// group the download counts by how many figures each has
 	let downloadsByMagnitude = {}
 	sorted
 		.filter(m => m.downloads?.weekly != null)
@@ -387,7 +400,7 @@ async function main() {
 			downloadsByMagnitude[group][m.name] = commas(m.downloads.weekly)
 		})
 
-	// Collect user notes for summary, grouped by category (text before first colon)
+	// group the notes by category, the text before the first colon
 	let noteGroups = {}
 	for (let m of sorted) {
 		let category = 'no note'
@@ -398,7 +411,7 @@ async function main() {
 		if (!noteGroups[category]) noteGroups[category] = {}
 		noteGroups[category][m.name] = m.note || null
 	}
-	// Sort categories alphabetically, but push 'no category' and 'no note' to the end
+	// sort the categories by name, and put "no category" and "no note" last
 	let categoryOrder = Object.keys(noteGroups).sort((a, b) => {
 		let tail = ['no category', 'no note']
 		let ai = tail.indexOf(a), bi = tail.indexOf(b)
@@ -423,4 +436,7 @@ async function main() {
 	fs.writeFileSync('sem.yaml', yaml.stringify(finalOutput, {lineWidth: 0}))
 	log(`Wrote ${sorted.length} modules to sem.yaml`)
 }
-main().catch(e => { log('🚧 Error:', look(e)); process.exit(1) })
+main().catch(e => {
+	log('🚧 Error:', look(e))
+	process.exit(1)
+})

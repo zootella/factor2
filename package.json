@@ -13,7 +13,8 @@
 		"test": "vitest run",
 		"format": "dprint fmt",
 		"lint": "oxlint",
-		"seal": "node seal.js && vitest run"
+		"seal": "node seal.js && vitest run",
+		"sem": "node sem.js"
 	},
 	"dependencies": {
 		"@zootella/ergo": "link:../ergo/javascript",
@@ -26,6 +27,8 @@
 		"nanoid": "^5.1.6",
 		"@scure/bip39": "^1.6.0",
 		"otpauth": "^9.5.0",
+		"semver": "^7.7.4",
+		"yaml": "^2.8.2",
 		"vitest": "^5.0.3",
 		"dprint": "0.64.3",
 		"oxlint": "1.93.0"
