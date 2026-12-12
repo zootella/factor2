@@ -1,0 +1,1035 @@
+summary:
+  generated: 2026dec5.0327.45416
+  notes:
+    build:
+      "@scure/bip39": "build: mnemonic phrases for seal"
+      "@vercel/nft": "build: node file trace to build lean net23.zip"
+      "@vitejs/plugin-vue": "build: vue vite plugin in icarus TDD runner; held at v5, v6 arrives with vite 7 and nuxt 5"
+      fast-glob: "build: used by pnpm seal"
+      fs-extra: "build: used by build.js and size.js for net23.zip packaging"
+      semver: "build: used by sem.js"
+      vite: "build: held at v6, nuxt 4 constraint; icarus and oauth declare directly for their own builds"
+      yaml: "build: used by sem.js to read and write sem.yaml"
+    front:
+      "@nuxtjs/color-mode": "front: dark/light mode with auto detection"
+      "@tailwindcss/forms": "front: form control normalization plugin, loaded via @plugin in css"
+      "@tailwindcss/vite": "front: vite plugin registered in nuxt.config.js"
+      "@vueuse/core": "front: vue composition utilities collection"
+      class-variance-authority: "front: variant styling for components; shadcn pattern, pre-1.0 but 15m weekly downloads"
+      clsx: "front: classname conditional builder; shadcn pattern"
+      lucide-vue-next: "front: icon library for vue; pre-1.0 by convention"
+      reka-ui: "front: radix primitives port for vue; shadcn-vue foundation"
+      tailwind-merge: "front: merges classes without style conflicts; shadcn pattern"
+      tailwindcss: "front: v4 direct dependency, no longer through @nuxtjs/tailwindcss module"
+      tw-animate-css: "front: v4 replacement for tailwindcss-animate"
+      typescript: "front: site devDependency"
+    lambda:
+      "@aws-sdk/client-s3": "lambda: s3 storage; already on lambda, dev dep for local; presigner shares version"
+      "@aws-sdk/client-ses": "lambda: email sending; already on lambda, dev dep for local"
+      "@aws-sdk/client-sns": "lambda: sms sending; already on lambda, dev dep for local"
+      "@aws-sdk/s3-request-presigner": "lambda: presigned upload urls; moves with the client-s3 group"
+      "@sendgrid/mail": "lambda: twilio sendgrid email delivery from lambda"
+      sharp: "lambda: image processing; needs native modules via build.js into net23.zip"
+      twilio: "lambda: sms delivery from lambda"
+    nuxt:
+      "@pinia/nuxt": "nuxt: pinia integration module; exact pin from nuxi module add, pre-1.0"
+      h3: "nuxt: http framework; held at v1, v2 arrives with nitro v3 and nuxt 5; abstracted behind getWorker* functions"
+      nitropack: "nuxt: server engine; bundles h3 v1, will bring h3 v2 with nitro v3"
+      nuxt: "nuxt: web framework; annual upgrade cadence, sweet spot is midwinter"
+      ofetch: "nuxt: fetch wrapper; in icarus so lambda code can use it directly without nuxt"
+      pinia: "nuxt: state management; paired with @pinia/nuxt"
+      vue: "nuxt: ui framework; also in icarus for TDD"
+      vue-router: "nuxt: routing; held at v4, v5 is a major rewrite that nuxt must adopt first"
+    og:
+      "@resvg/resvg-js": "og: svg to png via native n-api for local dev; nuxt-og-image selects from nitro preset"
+      "@resvg/resvg-wasm": "og: svg to png via rust/wasm for production workers; largest artifact is 2.48mb"
+      "@unhead/vue": "og: head management peer dep; injected by nuxi module add, load-bearing for og-image"
+      nuxt-og-image: "og: social share cards; single maintainer; unpinned from 6.0.0-beta.15 to current v6 when nuxt 4.4.6's island-hash fix forced past the beta; v5 once broke nitro wasm bundling"
+      satori: "og: html/css to svg by vercel; unpinned from 0.15.2 to current; 0.16+ once broke workers wasm; og-image 6.7.0 peers satori >=0.19.2"
+      unstorage: "og: cache driver abstraction; injected by nuxi module add, now using lru-cache driver"
+    provider:
+      "@supabase/supabase-js": "provider: database; works local and deployed, worker and lambda"
+      serverless: "provider: framework cli for deploying to aws lambda"
+      serverless-offline: "provider: local lambda emulator for dev"
+      wrangler: "provider: cloudflare cli; oauth and site workspaces"
+    test:
+      "@electric-sql/pglite": "test: wasm postgres for local dev tests"
+      nanoid: "test: url-friendly unique id generator"
+      otpauth: "test: totp library; in root for fuzz tests in level1"
+    validate:
+      credit-card-type: "validate: card brand detection from number"
+      libphonenumber-js: "validate: phone number parsing and validation"
+      viem: "validate: ethereum interface; in icarus and site for address validation, adds 10mb to net23.zip"
+      zod: "validate: email validation with zod mini"
+    widget:
+      "@uppy/aws-s3": "widget: s3 upload destination via presigned urls, includes multipart"
+      "@uppy/core": "widget: file upload orchestrator; state, events, restrictions, plugin system"
+      "@uppy/dashboard": "widget: full-featured upload ui; drag-drop, progress, previews"
+      "@wagmi/connectors": "widget: wallet adapters for metamask, walletconnect, etc; moves with wagmi/core"
+      "@wagmi/core": "widget: wallet connection state management; moves with wagmi/connectors"
+      "@walletconnect/ethereum-provider": "widget: wagmi uses this on the walletconnect flow, our code doesn't directly"
+      is-mobile: "widget: browser detection; runs everywhere, only meaningful in browser"
+      qrcode: "widget: qr code generation; works in node and browser, crashes in worker/ssr — guarded with client-only rendering"
+      vidstack: "widget: video player; latest tag is behind installed, riding post-1.0 channel"
+    no note:
+      "@auth/core": null
+  🏺 Declared release 6+ months earlier than installed:
+    - "@nuxtjs/color-mode"
+    - "@tailwindcss/vite"
+    - tailwindcss
+    - vidstack
+  📌 Exact version pinned:
+    - "@pinia/nuxt"
+  🕰️ Installed version 1+ year old:
+    - "@pinia/nuxt"
+    - "@resvg/resvg-js"
+    - "@resvg/resvg-wasm"
+    - "@scure/bip39"
+    - "@sendgrid/mail"
+    - "@uppy/aws-s3"
+    - "@uppy/core"
+    - "@vitejs/plugin-vue"
+    - class-variance-authority
+    - clsx
+    - fast-glob
+    - is-mobile
+    - ofetch
+    - pinia
+    - qrcode
+    - sharp
+    - tw-animate-css
+    - typescript
+  🐣 Pre-1.0 version installed:
+    - "@auth/core"
+    - "@electric-sql/pglite"
+    - "@pinia/nuxt"
+    - "@tailwindcss/forms"
+    - class-variance-authority
+    - lucide-vue-next
+    - satori
+    - sharp
+  🪦 Installed version marked deprecated on npm:
+    - lucide-vue-next
+    - vidstack
+  ⏰ Current version 6+ months newer:
+    - "@unhead/vue"
+    - "@vercel/nft"
+    - nitropack
+    - otpauth
+    - tailwind-merge
+    - unstorage
+    - vue-router
+  🎁 Major new version available:
+    - "@pinia/nuxt"
+    - "@scure/bip39"
+    - "@unhead/vue"
+    - "@uppy/aws-s3"
+    - "@uppy/core"
+    - "@uppy/dashboard"
+    - "@vitejs/plugin-vue"
+    - "@vueuse/core"
+    - "@wagmi/connectors"
+    - h3
+    - lucide-vue-next
+    - nanoid
+    - nuxt-og-image
+    - pinia
+    - twilio
+    - typescript
+    - unstorage
+    - vite
+    - vue-router
+  downloads:
+    6 figure:
+      vidstack: 140,918
+      nuxt-og-image: 270,137
+      serverless-offline: 980,666
+    7 figure:
+      "@uppy/dashboard": 1,059,692
+      "@uppy/aws-s3": 1,206,747
+      "@nuxtjs/color-mode": 1,250,548
+      "@pinia/nuxt": 1,348,492
+      lucide-vue-next: 1,499,270
+      "@wagmi/connectors": 1,567,240
+      "@wagmi/core": 1,625,978
+      serverless: 1,698,499
+      credit-card-type: 1,991,419
+      "@walletconnect/ethereum-provider": 2,014,260
+      "@uppy/core": 2,095,337
+      reka-ui: 3,418,406
+      nuxt: 3,622,682
+      nitropack: 3,988,488
+      is-mobile: 4,078,448
+      otpauth: 4,120,973
+      "@aws-sdk/client-ses": 5,807,868
+      "@tailwindcss/forms": 6,221,345
+      "@sendgrid/mail": 6,434,875
+      "@auth/core": 6,723,961
+      "@unhead/vue": 7,070,703
+      "@resvg/resvg-wasm": 7,231,557
+      pinia: 7,641,411
+      satori: 8,023,871
+      "@aws-sdk/client-sns": 8,134,341
+      "@resvg/resvg-js": 8,572,062
+      twilio: 8,853,212
+      viem: 9,482,872
+    8 figure:
+      vue-router: 13,406,720
+      "@scure/bip39": 13,519,816
+      "@vercel/nft": 13,653,367
+      "@vitejs/plugin-vue": 15,725,196
+      "@vueuse/core": 19,881,957
+      vue: 26,259,631
+      unstorage: 26,668,220
+      ofetch: 27,854,817
+      "@aws-sdk/s3-request-presigner": 37,147,480
+      "@electric-sql/pglite": 41,212,555
+      h3: 41,521,365
+      qrcode: 42,885,523
+      libphonenumber-js: 43,352,830
+      tw-animate-css: 48,194,010
+      wrangler: 49,102,994
+      "@supabase/supabase-js": 63,664,389
+      "@tailwindcss/vite": 69,177,027
+      "@aws-sdk/client-s3": 74,866,949
+      class-variance-authority: 82,234,296
+    9 figure:
+      tailwind-merge: 110,925,342
+      sharp: 163,237,891
+      clsx: 168,310,130
+      tailwindcss: 179,126,677
+      fast-glob: 196,719,231
+      vite: 280,768,397
+      fs-extra: 297,885,357
+      yaml: 316,625,805
+      nanoid: 383,124,944
+      typescript: 431,429,156
+      zod: 438,538,364
+    10 figure:
+      semver: 1,165,053,093
+modules:
+  "@auth/core":
+    homepage: https://authjs.dev
+    description: Authentication for the Web.
+    from: site
+    versions:
+      declared: ^0.41.2 on 2026apr14 7m old
+      installed: 0.41.2 on 2026apr14 7m old 🐣 Pre-1.0 version installed
+      current: 0.41.3 on 2026jul20 4m old
+      latest: 0.41.3 on 2026jul20 4m old
+    downloads:
+      weekly: 6,723,961
+      on: 2026dec3.2144.11773
+  "@aws-sdk/client-s3":
+    homepage: https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-s3
+    description: AWS SDK for JavaScript S3 Client for Node.js, Browser and React Native
+    note: "lambda: s3 storage; already on lambda, dev dep for local; presigner shares version"
+    from: net23
+    versions:
+      declared: ^3.1008.0 on 2026mar12 8m old
+      installed: 3.1076.0 on 2026jun29 5m old
+      current: 3.1185.0 on 2026dec04 0m old
+      latest: 3.1185.0 on 2026dec04 0m old
+    downloads:
+      weekly: 74,866,949
+      on: 2026dec3.2144.24964
+  "@aws-sdk/client-ses":
+    homepage: https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-ses
+    description: AWS SDK for JavaScript Ses Client for Node.js, Browser and React Native
+    note: "lambda: email sending; already on lambda, dev dep for local"
+    from: net23
+    versions:
+      declared: ^3.1008.0 on 2026mar12 8m old
+      installed: 3.1076.0 on 2026jun29 5m old
+      current: 3.1185.0 on 2026dec04 0m old
+      latest: 3.1185.0 on 2026dec04 0m old
+    downloads:
+      weekly: 5,807,868
+      on: 2026dec3.2144.24964
+  "@aws-sdk/client-sns":
+    homepage: https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-sns
+    description: AWS SDK for JavaScript Sns Client for Node.js, Browser and React Native
+    note: "lambda: sms sending; already on lambda, dev dep for local"
+    from: net23
+    versions:
+      declared: ^3.1008.0 on 2026mar12 8m old
+      installed: 3.1076.0 on 2026jun29 5m old
+      current: 3.1185.0 on 2026dec04 0m old
+      latest: 3.1185.0 on 2026dec04 0m old
+    downloads:
+      weekly: 8,134,341
+      on: 2026dec3.2144.24964
+  "@aws-sdk/s3-request-presigner":
+    homepage: https://github.com/aws/aws-sdk-js-v3/tree/main/packages/s3-request-presigner
+    description: "[![NPM version](https://img.shields.io/npm/v/@aws-sdk/s3-request-presigner/latest.svg)](https://www.npmjs.com/package/@aws-sdk/s3-request-presigner) [![NPM downloads](https://img.shields.io/npm/dm/@aws-sdk/s3-request-presigner.svg)](https://www.npmjs.com/"
+    note: "lambda: presigned upload urls; moves with the client-s3 group"
+    from: net23
+    versions:
+      declared: ^3.1008.0 on 2026mar12 8m old
+      installed: 3.1076.0 on 2026jun29 5m old
+      current: 3.1185.0 on 2026dec04 0m old
+      latest: 3.1185.0 on 2026dec04 0m old
+    downloads:
+      weekly: 37,147,480
+      on: 2026dec3.2144.24964
+  "@electric-sql/pglite":
+    homepage: https://pglite.dev
+    description: PGlite is a WASM Postgres build packaged into a TypeScript client library that enables you to run Postgres in the browser, Node.js and Bun, with no need to install any other dependencies. It is only 3.7mb gzipped.
+    note: "test: wasm postgres for local dev tests"
+    from: root
+    versions:
+      declared: ^0.3.15 on 2026jan15 10m old
+      installed: 0.3.16 on 2026mar10 8m old 🐣 Pre-1.0 version installed
+      current: 0.3.16 on 2026mar10 8m old
+      latest: 0.6.1 on 2026nov27 0m old
+    downloads:
+      weekly: 41,212,555
+      on: 2026dec3.2144.11773
+  "@nuxtjs/color-mode":
+    homepage: https://github.com/nuxt-modules/color-mode#readme
+    description: Dark and light mode for Nuxt with auto detection
+    note: "front: dark/light mode with auto detection"
+    from: site
+    versions:
+      declared: ^4.0.0 on 2025nov11 12m old 🏺 Declared release 6+ months earlier than installed
+      installed: 4.0.1 on 2026jun09 5m old
+      current: 4.2.0 on 2026dec04 0m old
+      latest: 4.2.0 on 2026dec04 0m old
+    downloads:
+      weekly: 1,250,548
+      on: 2026dec3.2149.33626
+  "@pinia/nuxt":
+    homepage: https://pinia.vuejs.org/ssr/nuxt.html
+    description: Nuxt Module for pinia
+    note: "nuxt: pinia integration module; exact pin from nuxi module add, pre-1.0"
+    from: site
+    versions:
+      declared: 0.11.3 on 2025nov05 12m old 📌 Exact version pinned
+      installed: 0.11.3 on 2025nov05 12m old 🕰️ Installed version 1+ year old 🐣 Pre-1.0 version installed
+      current: 0.11.3 on 2025nov05 12m old
+      latest: 1.0.3 on 2026oct14 1m old 🎁 Major new version available
+    downloads:
+      weekly: 1,348,492
+      on: 2026dec3.2149.33626
+  "@resvg/resvg-js":
+    homepage: https://github.com/yisibl/resvg-js#readme
+    description: A high-performance SVG renderer and toolkit, powered by Rust based resvg and napi-rs
+    note: "og: svg to png via native n-api for local dev; nuxt-og-image selects from nitro preset"
+    from: site
+    versions:
+      declared: ^2.6.2 on 2024mar26 32m old
+      installed: 2.6.2 on 2024mar26 32m old 🕰️ Installed version 1+ year old
+      current: 2.6.2 on 2024mar26 32m old
+      latest: 2.6.2 on 2024mar26 32m old
+    downloads:
+      weekly: 8,572,062
+      on: 2026dec3.2149.33626
+  "@resvg/resvg-wasm":
+    homepage: https://github.com/yisibl/resvg-js#readme
+    description: A high-performance SVG renderer and toolkit, powered by Rust based resvg and napi-rs
+    note: "og: svg to png via rust/wasm for production workers; largest artifact is 2.48mb"
+    from: site
+    versions:
+      declared: ^2.6.2 on 2024mar26 32m old
+      installed: 2.6.2 on 2024mar26 32m old 🕰️ Installed version 1+ year old
+      current: 2.6.2 on 2024mar26 32m old
+      latest: 2.6.2 on 2024mar26 32m old
+    downloads:
+      weekly: 7,231,557
+      on: 2026dec3.2149.33626
+  "@scure/bip39":
+    homepage: https://paulmillr.com/noble/#scure
+    description: Secure, audited & minimal implementation of BIP39 mnemonic phrases
+    note: "build: mnemonic phrases for seal"
+    from: root
+    versions:
+      declared: ^1.6.0 on 2025apr24 19m old
+      installed: 1.6.0 on 2025apr24 19m old 🕰️ Installed version 1+ year old
+      current: 1.6.0 on 2025apr24 19m old
+      latest: 2.4.0 on 2026aug28 3m old 🎁 Major new version available
+    downloads:
+      weekly: 13,519,816
+      on: 2026dec3.2144.11773
+  "@sendgrid/mail":
+    homepage: https://sendgrid.com
+    description: Twilio SendGrid NodeJS mail service
+    note: "lambda: twilio sendgrid email delivery from lambda"
+    from: net23
+    versions:
+      declared: ^8.1.6 on 2025sep19 14m old
+      installed: 8.1.6 on 2025sep19 14m old 🕰️ Installed version 1+ year old
+      current: 8.1.6 on 2025sep19 14m old
+      latest: 8.1.6 on 2025sep19 14m old
+    downloads:
+      weekly: 6,434,875
+      on: 2026dec3.2144.24964
+  "@supabase/supabase-js":
+    homepage: https://github.com/supabase/supabase-js/tree/master/packages/core/supabase-js
+    description: Isomorphic Javascript SDK for Supabase
+    note: "provider: database; works local and deployed, worker and lambda"
+    from: icarus
+    versions:
+      declared: ^2.95.3 on 2026feb06 9m old
+      installed: 2.108.2 on 2026jun15 5m old
+      current: 2.120.0 on 2026nov30 0m old
+      latest: 2.120.0 on 2026nov30 0m old
+    downloads:
+      weekly: 63,664,389
+      on: 2026dec3.2144.11773
+  "@tailwindcss/forms":
+    homepage: https://github.com/tailwindlabs/tailwindcss-forms#readme
+    description: A plugin that provides a basic reset for form styles that makes form elements easy to override with utilities.
+    note: "front: form control normalization plugin, loaded via @plugin in css"
+    from: site
+    versions:
+      declared: ^0.5.11 on 2025dec17 11m old
+      installed: 0.5.11 on 2025dec17 11m old 🐣 Pre-1.0 version installed
+      current: 0.5.11 on 2025dec17 11m old
+      latest: 0.5.11 on 2025dec17 11m old
+    downloads:
+      weekly: 6,221,345
+      on: 2026dec3.2149.33626
+  "@tailwindcss/vite":
+    homepage: https://tailwindcss.com
+    description: A utility-first CSS framework for rapidly building custom user interfaces.
+    note: "front: vite plugin registered in nuxt.config.js"
+    from: site
+    versions:
+      declared: ^4.1.18 on 2025dec11 11m old 🏺 Declared release 6+ months earlier than installed
+      installed: 4.3.2 on 2026jun29 5m old
+      current: 4.3.5 on 2026nov06 0m old
+      latest: 4.3.5 on 2026nov06 0m old
+    downloads:
+      weekly: 69,177,027
+      on: 2026dec3.2149.33626
+  "@unhead/vue":
+    homepage: https://unhead.unjs.io
+    description: Full-stack <head> manager built for Vue.
+    note: "og: head management peer dep; injected by nuxi module add, load-bearing for og-image"
+    from: site
+    versions:
+      declared: ^2.1.3 on 2026feb06 9m old
+      installed: 2.1.15 on 2026may08 6m old
+      current: 2.1.19 on 2026nov24 0m old ⏰ Current version 6+ months newer
+      latest: 3.5.5 on 2026dec01 0m old 🎁 Major new version available
+    downloads:
+      weekly: 7,070,703
+      on: 2026dec3.2149.33626
+  "@uppy/aws-s3":
+    homepage: https://uppy.io
+    description: Upload to Amazon S3 with Uppy
+    note: "widget: s3 upload destination via presigned urls, includes multipart"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^5.1.0 on 2025dec02 12m old
+      installed: 5.1.0 on 2025dec02 12m old 🕰️ Installed version 1+ year old
+      current: 5.1.0 on 2025dec02 12m old
+      latest: 6.3.1 on 2026nov03 1m old 🎁 Major new version available
+    downloads:
+      weekly: 1,206,747
+      on: 2026dec3.2144.11773
+  "@uppy/core":
+    homepage: https://uppy.io
+    description: "Core module for the extensible JavaScript file upload widget with support for drag&drop, resumable uploads, previews, restrictions, file processing/encoding, remote providers like Dropbox, Google Drive, S3 and more :dog:"
+    note: "widget: file upload orchestrator; state, events, restrictions, plugin system"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^5.2.0 on 2025dec02 12m old
+      installed: 5.2.0 on 2025dec02 12m old 🕰️ Installed version 1+ year old
+      current: 5.2.0 on 2025dec02 12m old
+      latest: 6.3.2 on 2026nov18 0m old 🎁 Major new version available
+    downloads:
+      weekly: 2,095,337
+      on: 2026dec3.2144.11773
+  "@uppy/dashboard":
+    homepage: https://uppy.io
+    description: Universal UI plugin for Uppy.
+    note: "widget: full-featured upload ui; drag-drop, progress, previews"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^5.1.1 on 2026feb03 10m old
+      installed: 5.1.1 on 2026feb03 10m old
+      current: 5.1.1 on 2026feb03 10m old
+      latest: 6.0.3 on 2026nov03 1m old 🎁 Major new version available
+    downloads:
+      weekly: 1,059,692
+      on: 2026dec3.2144.11773
+  "@vercel/nft":
+    homepage: https://github.com/vercel/nft#readme
+    description: Used to determine exactly which files (including `node_modules`) are necessary for the application runtime.
+    note: "build: node file trace to build lean net23.zip"
+    from: net23
+    versions:
+      declared: ^1.3.2 on 2026feb23 9m old
+      installed: 1.10.2 on 2026may28 6m old
+      current: 1.11.20 on 2026dec04 0m old ⏰ Current version 6+ months newer
+      latest: 1.11.20 on 2026dec04 0m old
+    downloads:
+      weekly: 13,653,367
+      on: 2026dec3.2144.24964
+  "@vitejs/plugin-vue":
+    homepage: https://github.com/vitejs/vite-plugin-vue/tree/main/packages/plugin-vue#readme
+    description: The official plugin for Vue SFC support in Vite.
+    note: "build: vue vite plugin in icarus TDD runner; held at v5, v6 arrives with vite 7 and nuxt 5"
+    from: icarus
+    versions:
+      declared: ^5.2.4 on 2025may09 18m old
+      installed: 5.2.4 on 2025may09 18m old 🕰️ Installed version 1+ year old
+      current: 5.2.4 on 2025may09 18m old
+      latest: 6.1.1 on 2026dec02 0m old 🎁 Major new version available
+    downloads:
+      weekly: 15,725,196
+      on: 2026dec3.2144.24964
+  "@vueuse/core":
+    homepage: https://github.com/vueuse/vueuse#readme
+    description: Collection of essential Vue Composition Utilities
+    note: "front: vue composition utilities collection"
+    from: site
+    versions:
+      declared: ^14.2.1 on 2026feb10 9m old
+      installed: 14.3.0 on 2026may01 7m old
+      current: 14.4.0 on 2026jul29 4m old
+      latest: 15.1.0 on 2026nov23 0m old 🎁 Major new version available
+    downloads:
+      weekly: 19,881,957
+      on: 2026dec3.2144.24964
+  "@wagmi/connectors":
+    homepage: null
+    description: Collection of connectors for Wagmi
+    note: "widget: wallet adapters for metamask, walletconnect, etc; moves with wagmi/core"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^7.1.6 on 2026feb01 10m old
+      installed: 7.2.1 on 2026feb18 9m old
+      current: 7.2.1 on 2026feb18 9m old
+      latest: 8.2.5 on 2026nov30 0m old 🎁 Major new version available
+    downloads:
+      weekly: 1,567,240
+      on: 2026dec3.2144.11773
+  "@wagmi/core":
+    homepage: null
+    description: VanillaJS library for Ethereum
+    note: "widget: wallet connection state management; moves with wagmi/connectors"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^3.3.2 on 2026feb01 10m old
+      installed: 3.5.5 on 2026jun25 5m old
+      current: 3.6.10 on 2026nov30 0m old
+      latest: 3.6.10 on 2026nov30 0m old
+    downloads:
+      weekly: 1,625,978
+      on: 2026dec3.2144.11773
+  "@walletconnect/ethereum-provider":
+    homepage: https://github.com/walletconnect/walletconnect-monorepo/
+    description: Ethereum Provider for WalletConnect Protocol
+    note: "widget: wagmi uses this on the walletconnect flow, our code doesn't directly"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^2.23.8 on 2026mar10 8m old
+      installed: 2.23.10 on 2026jun24 5m old
+      current: 2.26.1 on 2026nov26 0m old
+      latest: 2.26.1 on 2026nov26 0m old
+    downloads:
+      weekly: 2,014,260
+      on: 2026dec3.2149.33626
+  class-variance-authority:
+    homepage: https://github.com/joe-bell/cva#readme
+    description: Class Variance Authority 🧬
+    note: "front: variant styling for components; shadcn pattern, pre-1.0 but 15m weekly downloads"
+    from: site
+    versions:
+      declared: ^0.7.1 on 2024nov26 24m old
+      installed: 0.7.1 on 2024nov26 24m old 🕰️ Installed version 1+ year old 🐣 Pre-1.0 version installed
+      current: 0.7.1 on 2024nov26 24m old
+      latest: 0.7.1 on 2024nov26 24m old
+    downloads:
+      weekly: 82,234,296
+      on: 2026dec3.2144.24964
+  clsx:
+    homepage: https://github.com/lukeed/clsx#readme
+    description: A tiny (239B) utility for constructing className strings conditionally.
+    note: "front: classname conditional builder; shadcn pattern"
+    from: site
+    versions:
+      declared: ^2.1.1 on 2024apr23 31m old
+      installed: 2.1.1 on 2024apr23 31m old 🕰️ Installed version 1+ year old
+      current: 2.1.1 on 2024apr23 31m old
+      latest: 2.1.1 on 2024apr23 31m old
+    downloads:
+      weekly: 168,310,130
+      on: 2026dec3.2149.33626
+  credit-card-type:
+    homepage: https://github.com/braintree/credit-card-type
+    description: A library for determining credit card type
+    note: "validate: card brand detection from number"
+    from: icarus
+    versions:
+      declared: ^10.1.2 on 2026jan28 10m old
+      installed: 10.2.0 on 2026jun08 5m old
+      current: 10.3.1 on 2026oct13 1m old
+      latest: 10.3.1 on 2026oct13 1m old
+    downloads:
+      weekly: 1,991,419
+      on: 2026dec3.2144.11773
+  fast-glob:
+    homepage: https://github.com/mrmlnc/fast-glob#readme
+    description: It's a very fast and efficient glob library for Node.js
+    note: "build: used by pnpm seal"
+    from: root
+    versions:
+      declared: ^3.3.3 on 2025jan05 22m old
+      installed: 3.3.3 on 2025jan05 22m old 🕰️ Installed version 1+ year old
+      current: 3.3.3 on 2025jan05 22m old
+      latest: 3.3.3 on 2025jan05 22m old
+    downloads:
+      weekly: 196,719,231
+      on: 2026dec3.2144.11773
+  fs-extra:
+    homepage: https://github.com/jprichardson/node-fs-extra
+    description: fs-extra contains methods that aren't included in the vanilla Node.js fs package. Such as recursive mkdir, copy, and remove.
+    note: "build: used by build.js and size.js for net23.zip packaging"
+    from: net23
+    versions:
+      declared: ^11.3.4 on 2026mar03 9m old
+      installed: 11.3.5 on 2026may06 6m old
+      current: 11.4.1 on 2026sep22 2m old
+      latest: 11.4.1 on 2026sep22 2m old
+    downloads:
+      weekly: 297,885,357
+      on: 2026dec3.2144.24964
+  h3:
+    homepage: https://h3.dev
+    description: Minimal H(TTP) framework built for high performance and portability.
+    note: "nuxt: http framework; held at v1, v2 arrives with nitro v3 and nuxt 5; abstracted behind getWorker* functions"
+    from: icarus
+    versions:
+      declared: ^1.15.5 on 2026jan15 10m old
+      installed: 1.15.11 on 2026apr01 8m old
+      current: 1.15.11 on 2026apr01 8m old
+      latest: 2.0.8 on 2026oct22 1m old 🎁 Major new version available
+    downloads:
+      weekly: 41,521,365
+      on: 2026dec3.2144.11773
+  is-mobile:
+    homepage: https://github.com/juliangruber/is-mobile
+    description: Check if mobile browser.
+    note: "widget: browser detection; runs everywhere, only meaningful in browser"
+    from: icarus
+    versions:
+      declared: ^5.0.0 on 2024oct16 25m old
+      installed: 5.0.0 on 2024oct16 25m old 🕰️ Installed version 1+ year old
+      current: 5.0.0 on 2024oct16 25m old
+      latest: 5.0.0 on 2024oct16 25m old
+    downloads:
+      weekly: 4,078,448
+      on: 2026dec3.2144.11773
+  libphonenumber-js:
+    homepage: https://gitlab.com/catamphetamine/libphonenumber-js#readme
+    description: A simpler (and smaller) rewrite of Google Android's libphonenumber library in javascript
+    note: "validate: phone number parsing and validation"
+    from: icarus
+    versions:
+      declared: ^1.12.36 on 2026jan30 10m old
+      installed: 1.13.7 on 2026jun18 5m old
+      current: 1.13.18 on 2026dec03 0m old
+      latest: 1.13.18 on 2026dec03 0m old
+    downloads:
+      weekly: 43,352,830
+      on: 2026dec3.2144.11773
+  lucide-vue-next:
+    homepage: https://lucide.dev
+    description: A Lucide icon library package for Vue 3 applications.
+    note: "front: icon library for vue; pre-1.0 by convention"
+    from: site
+    versions:
+      declared: ^0.574.0 on 2026feb17 9m old
+      installed: 0.574.0 on 2026feb17 9m old 🐣 Pre-1.0 version installed 🪦 Installed version marked deprecated on npm
+      current: 0.574.0 on 2026feb17 9m old
+      latest: 1.0.0 on 2026mar23 8m old 🎁 Major new version available
+    downloads:
+      weekly: 1,499,270
+      on: 2026dec3.2149.33626
+  nanoid:
+    homepage: https://github.com/ai/nanoid#readme
+    description: A tiny (117 bytes), secure URL-friendly unique string ID generator
+    note: "test: url-friendly unique id generator"
+    from: root
+    versions:
+      declared: ^5.1.6 on 2025sep22 14m old
+      installed: 5.1.16 on 2026jun24 5m old
+      current: 5.1.16 on 2026jun24 5m old
+      latest: 6.0.2 on 2026oct05 1m old 🎁 Major new version available
+    downloads:
+      weekly: 383,124,944
+      on: 2026dec3.2144.11773
+  nitropack:
+    homepage: https://github.com/nitrojs/nitro-v2#readme
+    description: Build and Deploy Universal JavaScript Servers
+    note: "nuxt: server engine; bundles h3 v1, will bring h3 v2 with nitro v3"
+    from: site
+    versions:
+      declared: ^2.13.1 on 2026jan15 10m old
+      installed: 2.13.4 on 2026apr29 7m old
+      current: 2.14.0 on 2026nov23 0m old ⏰ Current version 6+ months newer
+      latest: 2.14.0 on 2026nov23 0m old
+    downloads:
+      weekly: 3,988,488
+      on: 2026dec3.2157.7524
+  nuxt:
+    homepage: https://nuxt.com
+    description: Nuxt is a free and open-source framework with an intuitive and extendable way to create type-safe, performant and production-grade full-stack web applications and websites with Vue.js.
+    note: "nuxt: web framework; annual upgrade cadence, sweet spot is midwinter"
+    from: site
+    versions:
+      declared: ^4.3.0 on 2026jan22 10m old
+      installed: 4.4.8 on 2026jun08 5m old
+      current: 4.7.1 on 2026nov30 0m old
+      latest: 4.7.1 on 2026nov30 0m old
+    downloads:
+      weekly: 3,622,682
+      on: 2026dec3.2149.33626
+  nuxt-og-image:
+    homepage: https://nuxtseo.com/og-image
+    description: Enlightened OG Image generation for Nuxt.
+    note: "og: social share cards; single maintainer; unpinned from 6.0.0-beta.15 to current v6 when nuxt 4.4.6's island-hash fix forced past the beta; v5 once broke nitro wasm bundling"
+    from: site
+    versions:
+      declared: ^6.7.0 on 2026jun24 5m old
+      installed: 6.7.0 on 2026jun24 5m old
+      current: 6.10.4 on 2026oct12 1m old
+      latest: 7.3.1 on 2026dec01 0m old 🎁 Major new version available
+    downloads:
+      weekly: 270,137
+      on: 2026dec3.2149.33626
+  ofetch:
+    homepage: https://github.com/unjs/ofetch#readme
+    description: A better fetch API. Works on node, browser and workers.
+    note: "nuxt: fetch wrapper; in icarus so lambda code can use it directly without nuxt"
+    from: icarus
+    versions:
+      declared: ^1.5.1 on 2025nov01 13m old
+      installed: 1.5.1 on 2025nov01 13m old 🕰️ Installed version 1+ year old
+      current: 1.5.1 on 2025nov01 13m old
+      latest: 1.5.1 on 2025nov01 13m old
+    downloads:
+      weekly: 27,854,817
+      on: 2026dec3.2144.11773
+  otpauth:
+    homepage: https://github.com/hectorm/otpauth
+    description: One Time Password (HOTP/TOTP) library for Node.js, Deno, Bun and browsers
+    note: "test: totp library; in root for fuzz tests in level1"
+    from: root
+    versions:
+      declared: ^9.5.0 on 2026feb04 9m old
+      installed: 9.5.1 on 2026apr25 7m old
+      current: 9.6.0 on 2026nov02 1m old ⏰ Current version 6+ months newer
+      latest: 9.6.0 on 2026nov02 1m old
+    downloads:
+      weekly: 4,120,973
+      on: 2026dec3.2144.11773
+  pinia:
+    homepage: https://pinia.vuejs.org
+    description: Intuitive, type safe and flexible Store for Vue
+    note: "nuxt: state management; paired with @pinia/nuxt"
+    from: site
+    versions:
+      declared: ^3.0.4 on 2025nov05 12m old
+      installed: 3.0.4 on 2025nov05 12m old 🕰️ Installed version 1+ year old
+      current: 3.0.4 on 2025nov05 12m old
+      latest: 4.1.0 on 2026oct14 1m old 🎁 Major new version available
+    downloads:
+      weekly: 7,641,411
+      on: 2026dec3.2149.33626
+  qrcode:
+    homepage: http://github.com/soldair/node-qrcode
+    description: QRCode / 2d Barcode api with both server side and client side support using canvas
+    note: "widget: qr code generation; works in node and browser, crashes in worker/ssr — guarded with client-only rendering"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^1.5.4 on 2024aug05 27m old
+      installed: 1.5.4 on 2024aug05 27m old 🕰️ Installed version 1+ year old
+      current: 1.5.4 on 2024aug05 27m old
+      latest: 1.5.4 on 2024aug05 27m old
+    downloads:
+      weekly: 42,885,523
+      on: 2026dec3.2144.24964
+  reka-ui:
+    homepage: https://github.com/unovue/reka-ui
+    description: Craft accessible web apps with Vue. Unstyled, accessible Vue components and primitives.
+    note: "front: radix primitives port for vue; shadcn-vue foundation"
+    from: site
+    versions:
+      declared: ^2.8.0 on 2026jan28 10m old
+      installed: 2.10.1 on 2026jun26 5m old
+      current: 2.12.0 on 2026nov27 0m old
+      latest: 2.12.0 on 2026nov27 0m old
+    downloads:
+      weekly: 3,418,406
+      on: 2026dec3.2149.33626
+  satori:
+    homepage: https://github.com/vercel/satori#readme
+    description: Enlightened library to convert HTML and CSS to SVG.
+    note: "og: html/css to svg by vercel; unpinned from 0.15.2 to current; 0.16+ once broke workers wasm; og-image 6.7.0 peers satori >=0.19.2"
+    from: site
+    versions:
+      declared: ^0.26.0 on 2026mar20 8m old
+      installed: 0.26.0 on 2026mar20 8m old 🐣 Pre-1.0 version installed
+      current: 0.26.0 on 2026mar20 8m old
+      latest: 0.64.3 on 2026dec01 0m old
+    downloads:
+      weekly: 8,023,871
+      on: 2026dec3.2149.33626
+  semver:
+    homepage: https://github.com/npm/node-semver#readme
+    description: The semantic version parser used by npm.
+    note: "build: used by sem.js"
+    from: root
+    versions:
+      declared: ^7.7.4 on 2026feb05 9m old
+      installed: 7.8.5 on 2026jun19 5m old
+      current: 7.8.6 on 2026nov02 1m old
+      latest: 7.8.6 on 2026nov02 1m old
+    downloads:
+      weekly: 1,165,053,093
+      on: 2026dec3.2144.11773
+  serverless:
+    homepage: https://github.com/serverless/serverless#readme
+    description: "[![Serverless Framework AWS Lambda AWS DynamoDB AWS API Gateway](https://github.com/serverless/serverless/assets/2752551/66a8c6a9-bc4a-4116-b139-90c12963337e)](https://serverless.com)"
+    note: "provider: framework cli for deploying to aws lambda"
+    from: net23
+    versions:
+      declared: ^4.33.0 on 2026feb19 9m old
+      installed: 4.38.1 on 2026jun19 5m old
+      current: 4.48.0 on 2026dec03 0m old
+      latest: 4.48.0 on 2026dec03 0m old
+    downloads:
+      weekly: 1,698,499
+      on: 2026dec3.2144.24964
+  serverless-offline:
+    homepage: https://github.com/dherault/serverless-offline
+    description: Emulate AWS λ and API Gateway locally when developing your Serverless project
+    note: "provider: local lambda emulator for dev"
+    from: net23
+    versions:
+      declared: ^14.5.0 on 2026feb24 9m old
+      installed: 14.7.4 on 2026jun23 5m old
+      current: 14.8.5 on 2026nov18 0m old
+      latest: 14.8.5 on 2026nov18 0m old
+    downloads:
+      weekly: 980,666
+      on: 2026dec3.2144.24964
+  sharp:
+    homepage: https://sharp.pixelplumbing.com
+    description: High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images
+    note: "lambda: image processing; needs native modules via build.js into net23.zip"
+    from: net23
+    versions:
+      declared: ^0.34.5 on 2025nov06 12m old
+      installed: 0.34.5 on 2025nov06 12m old 🕰️ Installed version 1+ year old 🐣 Pre-1.0 version installed
+      current: 0.34.5 on 2025nov06 12m old
+      latest: 0.35.6 on 2026nov28 0m old
+    downloads:
+      weekly: 163,237,891
+      on: 2026dec3.2144.24964
+  tailwind-merge:
+    homepage: https://github.com/dcastil/tailwind-merge
+    description: Merge Tailwind CSS classes without style conflicts
+    note: "front: merges classes without style conflicts; shadcn pattern"
+    from: site
+    versions:
+      declared: ^3.4.1 on 2026feb15 9m old
+      installed: 3.6.0 on 2026may10 6m old
+      current: 3.7.3 on 2026dec01 0m old ⏰ Current version 6+ months newer
+      latest: 3.7.3 on 2026dec01 0m old
+    downloads:
+      weekly: 110,925,342
+      on: 2026dec3.2157.7524
+  tailwindcss:
+    homepage: https://tailwindcss.com
+    description: A utility-first CSS framework for rapidly building custom user interfaces.
+    note: "front: v4 direct dependency, no longer through @nuxtjs/tailwindcss module"
+    from: site
+    versions:
+      declared: ^4.1.18 on 2025dec11 11m old 🏺 Declared release 6+ months earlier than installed
+      installed: 4.3.2 on 2026jun29 5m old
+      current: 4.3.5 on 2026nov06 0m old
+      latest: 4.3.5 on 2026nov06 0m old
+    downloads:
+      weekly: 179,126,677
+      on: 2026dec3.2149.33626
+  tw-animate-css:
+    homepage: https://github.com/Wombosvideo/tw-animate-css#readme
+    description: TailwindCSS v4.0 compatible replacement for `tailwindcss-animate`.
+    note: "front: v4 replacement for tailwindcss-animate"
+    from: site
+    versions:
+      declared: ^1.4.0 on 2025sep24 14m old
+      installed: 1.4.0 on 2025sep24 14m old 🕰️ Installed version 1+ year old
+      current: 1.4.0 on 2025sep24 14m old
+      latest: 1.4.0 on 2025sep24 14m old
+    downloads:
+      weekly: 48,194,010
+      on: 2026dec3.2149.33626
+  twilio:
+    homepage: https://github.com/twilio/twilio-node#readme
+    description: A Twilio helper library
+    note: "lambda: sms delivery from lambda"
+    from: net23
+    versions:
+      declared: ^5.13.0 on 2026mar12 8m old
+      installed: 5.13.1 on 2026mar24 8m old
+      current: 5.13.1 on 2026mar24 8m old
+      latest: 6.4.0 on 2026dec04 0m old 🎁 Major new version available
+    downloads:
+      weekly: 8,853,212
+      on: 2026dec3.2144.24964
+  typescript:
+    homepage: https://www.typescriptlang.org/
+    description: TypeScript is a language for application scale JavaScript development
+    note: "front: site devDependency"
+    from: site
+    versions:
+      declared: ^5.9.3 on 2025sep30 14m old
+      installed: 5.9.3 on 2025sep30 14m old 🕰️ Installed version 1+ year old
+      current: 5.9.3 on 2025sep30 14m old
+      latest: 7.0.2 on 2026jul08 4m old 🎁 Major new version available
+    downloads:
+      weekly: 431,429,156
+      on: 2026dec3.2149.33626
+  unstorage:
+    homepage: https://unstorage.unjs.io
+    description: Universal Storage Layer
+    note: "og: cache driver abstraction; injected by nuxi module add, now using lru-cache driver"
+    from: site
+    versions:
+      declared: ^1.17.4 on 2026jan15 10m old
+      installed: 1.17.5 on 2026mar26 8m old
+      current: 1.17.6 on 2026oct14 1m old ⏰ Current version 6+ months newer
+      latest: 2.0.0-beta.0 on 2026oct20 1m old 🎁 Major new version available
+    downloads:
+      weekly: 26,668,220
+      on: 2026dec3.2149.33626
+  vidstack:
+    homepage: https://github.com/vidstack/player#readme
+    description: Deprecated in favour of Video.js 10 (https://videojs.org); security fixes only until January 2028. UI component library for building high-quality, accessible video and audio experiences on the web.
+    note: "widget: video player; latest tag is behind installed, riding post-1.0 channel"
+    from: site
+    versions:
+      declared: ^1.12.13 on 2025feb16 21m old 🏺 Declared release 6+ months earlier than installed
+      installed: 1.15.6 on 2026jun10 5m old 🪦 Installed version marked deprecated on npm
+      current: 1.15.7 on 2026oct06 1m old
+      latest: 1.15.7 on 2026oct06 1m old
+    downloads:
+      weekly: 140,918
+      on: 2026dec3.2149.33626
+  viem:
+    homepage: https://viem.sh
+    description: TypeScript Interface for Ethereum
+    note: "validate: ethereum interface; in icarus and site for address validation, adds 10mb to net23.zip"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^2.45.1 on 2026jan29 10m old
+      installed: 2.53.1 on 2026jun20 5m old
+      current: 2.58.10 on 2026dec04 0m old
+      latest: 2.58.10 on 2026dec04 0m old
+    downloads:
+      weekly: 9,482,872
+      on: 2026dec3.2144.24964
+  vite:
+    homepage: https://vite.dev
+    description: Native-ESM powered web dev build tool
+    note: "build: held at v6, nuxt 4 constraint; icarus and oauth declare directly for their own builds"
+    from: icarus
+    versions:
+      declared: ^6.4.1 on 2025oct20 13m old
+      installed: 6.4.3 on 2026jun01 6m old
+      current: 6.4.6 on 2026nov09 0m old
+      latest: 8.4.1 on 2026dec02 0m old 🎁 Major new version available
+    downloads:
+      weekly: 280,768,397
+      on: 2026dec3.2144.24964
+  vue:
+    homepage: https://vuejs.org/
+    description: The progressive JavaScript framework for building modern web UI.
+    note: "nuxt: ui framework; also in icarus for TDD"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^3.5.27 on 2026jan19 10m old
+      installed: 3.5.39 on 2026jun25 5m old
+      current: 3.5.47 on 2026dec03 0m old
+      latest: 3.5.47 on 2026dec03 0m old
+    downloads:
+      weekly: 26,259,631
+      on: 2026dec3.2144.24964
+  vue-router:
+    homepage: https://router.vuejs.org
+    description: null
+    note: "nuxt: routing; held at v4, v5 is a major rewrite that nuxt must adopt first"
+    from:
+      - icarus
+      - site
+    versions:
+      declared: ^4.6.4 on 2025dec11 11m old
+      installed: 4.6.4 on 2025dec11 11m old
+      current: 4.6.5 on 2026nov13 0m old ⏰ Current version 6+ months newer
+      latest: 5.6.1 on 2026dec02 0m old 🎁 Major new version available
+    downloads:
+      weekly: 13,406,720
+      on: 2026dec3.2144.24964
+  wrangler:
+    homepage: https://github.com/cloudflare/workers-sdk#readme
+    description: Command-line interface for all things Cloudflare Workers
+    note: "provider: cloudflare cli; oauth and site workspaces"
+    from: site
+    versions:
+      declared: ^4.63.0 on 2026feb05 9m old
+      installed: 4.105.0 on 2026jun25 5m old
+      current: 4.171.0 on 2026dec03 0m old
+      latest: 4.171.0 on 2026dec03 0m old
+    downloads:
+      weekly: 49,102,994
+      on: 2026dec3.2144.11773
+  yaml:
+    homepage: https://eemeli.org/yaml/
+    description: JavaScript parser and stringifier for YAML
+    note: "build: used by sem.js to read and write sem.yaml"
+    from: root
+    versions:
+      declared: ^2.8.2 on 2025nov30 12m old
+      installed: 2.9.0 on 2026may11 6m old
+      current: 2.9.1 on 2026sep11 2m old
+      latest: 2.9.1 on 2026sep11 2m old
+    downloads:
+      weekly: 316,625,805
+      on: 2026dec3.2144.11773
+  zod:
+    homepage: https://zod.dev
+    description: TypeScript-first schema declaration and validation library with static type inference
+    note: "validate: email validation with zod mini"
+    from: icarus
+    versions:
+      declared: ^4.3.6 on 2026jan22 10m old
+      installed: 4.4.3 on 2026may04 7m old
+      current: 4.6.7 on 2026oct12 1m old
+      latest: 4.6.7 on 2026oct12 1m old
+    downloads:
+      weekly: 438,538,364
+      on: 2026dec3.2144.24964
