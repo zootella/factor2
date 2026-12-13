@@ -10,15 +10,15 @@ The items below are what remains, in the order we plan to take them.
 
 ## Vault
 
-The secrets system came over from cold3 with icarus and is here already: the code that drives it is in `icarus/level0.js` and `icarus/level2.js`, `wrap.js` calls into it, and `.env.keys` sits at the root, where the `.gitignore` keeps it out of git, which matters more than anything else about it. It has no formal name yet; the code and notes call it secrets and keys in different places. The developer names it *vault*, so that the word means this system and nothing else.
+*Vault* is the name of the secrets system, and the word means this system and nothing else. The vault is the file `.env.vault` at the root, which holds every key the application defines, public and secret, and which the `.gitignore` keeps out of git. `pnpm wrap` packs it into `icarus/wrapper.js` as `vaultPublic`, encoded, and `vaultSecret`, encrypted with the one key that lives outside the repository, `ACCESS_K10_SECRET`. Code reads a key with `Key()`. A key is still a key: the vault is where the keys are kept.
 
 What vault gives us: secrets kept secure and in one place, and a layer between our secrets and each vendor, so no provider's own secrets feature holds them.
 
-First we confirm that it's all here and works. Then the name goes into the code and the notes.
+The audit found it all here and working. Still to look at: the vault holds keys for parts of cold3 that haven't come over, like the OAuth providers, and the Lambda build names cold3's entry in AWS Secrets Manager.
 
 ## KeysToToml
 
-`.env.keys` is in a format the developer made up, and icarus holds the code that parses it. We look at whether it could be TOML, so a standard parser reads it and icarus doesn't have to. This one is an exploration: the developer may look at what it would take and decide the format we have is working well and stays.
+`.env.vault` is in a format the developer made up, and icarus holds the code that parses it, `parseVault` and `parseVaultBlock`. We look at whether it could be TOML, so a standard parser reads it and icarus doesn't have to. This one is an exploration: the developer may look at what it would take and decide the format we have is working well and stays.
 
 ## Xray
 

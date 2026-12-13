@@ -48,8 +48,8 @@ import { // from level0
 	test,
 	toss,
 	toStringOrBlank,
-	parseKeyFile,
-	parseKeyBlock,
+	parseVault,
+	parseVaultBlock,
 	lookupKey,
 	listAllKeyValues,
 	sameIgnoringCase,
@@ -323,7 +323,7 @@ export function sayFloppy(wrapper) {
 //           |___/
 
 export function Key(search) {
-	loadKeys()
+	loadVault()
 
 	checkText(search)
 	let value = lookupKey(_keys, search)
@@ -332,17 +332,17 @@ export function Key(search) {
 }
 let _keys = [], _redactions = [], _alreadyLoaded, _alreadyDecrypted // only decrypt once, on door open; only load public once, on first search with Key()
 
-function loadKeys() {
+function loadVault() { // read the vault's public keys from the wrapper, which any code can do, a page included
 	if (_alreadyLoaded) return
 	_alreadyLoaded = true
 
-	let block = Data({base62: cutAfterLast(wrapper.publicKeys, '_').replaceAll(' ', '')}).text()
-	_keys.push(...parseKeyBlock(block))
+	let block = Data({base62: cutAfterLast(wrapper.vaultPublic, '_').replaceAll(' ', '')}).text()
+	_keys.push(...parseVaultBlock(block))
 }
 
 const [switch_off, switch_on] = [false, true] // Switches for code kept in place but off: lead a block with if (switch_off), and change it to switch_on to run it.
 
-export async function decryptKeys(sender, sources) {
+export async function decryptVault(sender, sources) { // decrypt the vault's secret keys with the access key a server finds in its environment, so Key() can return them too
 	if (_alreadyDecrypted) return
 	_alreadyDecrypted = true
 
@@ -365,9 +365,9 @@ export async function decryptKeys(sender, sources) {
 
 	let block = (await decryptData(
 		Data({base62: cutAfterLast(key, '_').replaceAll(' ', '')}),
-		Data({base62: cutAfterLast(wrapper.secretKeys, '_').replaceAll(' ', '')}),
+		Data({base62: cutAfterLast(wrapper.vaultSecret, '_').replaceAll(' ', '')}),
 	)).text()
-	let list = parseKeyBlock(block)
+	let list = parseVaultBlock(block)
 	_keys.push(...list)
 	_redactions = [key, ...listAllKeyValues(list)] // treat all decrypted values as sensitive to redact them from logs
 }
@@ -826,7 +826,7 @@ async function doorWorkerOpen({method, workerEvent}) {
 		let c = useRuntimeConfig(workerEvent)
 		if (c) sources.push({note: 'w50', environment: c}) // seeing flow reach here local and cloud
 	} // seeing w50 never, which is ironic as this is the correct Nuxt way to do things! ttd december2025 probably because you aren't setting nuxt.config.js configuration.runtimeConfig.name1 = process.env.name1 so you could do that
-	await decryptKeys('worker', sources)
+	await decryptVault('worker', sources)
 
 	let door = _doorWorkerHeaders({workerEvent}) // make door object to bundle everything together about this request we're doing, starting with what the headers say
 
@@ -852,7 +852,7 @@ async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
 	if (defined(typeof process) && process.env) {
 		sources.push({note: 'l10', environment: process.env})
 	} // seeing l10 both local and cloud; must be built into server bundle because there is no dashboard source
-	await decryptKeys('lambda', sources)
+	await decryptVault('lambda', sources)
 
 	let door = {} // our object that bundles together everything about this incoming request
 	door.from = from
@@ -896,7 +896,7 @@ async function doorWorkerLiteOpen({workerEvent}) {
 	if (workerEvent.context?.cloudflare?.env) {
 		sources.push({note: 'e20', environment: workerEvent.context.cloudflare.env})
 	} // the Cloudflare runtime env Nitro hangs on the request event
-	await decryptKeys('lite', sources)
+	await decryptVault('lite', sources)
 
 	let door = _doorWorkerHeaders({workerEvent}) // make door object to bundle everything together about this request we're doing, starting with what the headers say
 

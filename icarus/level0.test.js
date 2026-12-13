@@ -7,8 +7,8 @@ import {
 	isExpired,
 	cutRandomWords,
 	dayToTick,
-	parseKeyFile,
-	parseKeyBlock,
+	parseVault,
+	parseVaultBlock,
 	lookupKey,
 	sameIgnoringCase,
 	sameIgnoringTrailingSlash,
@@ -91,7 +91,7 @@ test.skip('', () => {
 
 test('', () => {
 	let contents = `
-here's an example key file
+here's an example vault file
 a comment is just a line that *doesn't* begin with double equals!
 
 == key1               == value1
@@ -99,7 +99,7 @@ a comment is just a line that *doesn't* begin with double equals!
 == key1, public, page == value3
 == key4, public, page == value4`
 
-	let blocks = parseKeyFile(contents)
+	let blocks = parseVault(contents)
 	ok(blocks.publicBlock.includes('value3') && blocks.publicBlock.includes('value4'))
 	ok(blocks.secretBlock.includes('value1') && blocks.secretBlock.includes('value2'))
 	ok(!blocks.publicBlock.includes('value1'))
@@ -113,8 +113,8 @@ test('', () => {
 == tag4, public, page == value4
 == with space, tag2   == value5`
 
-	let blocks = parseKeyFile(contents)
-	let list = parseKeyBlock(blocks.publicBlock + blocks.secretBlock) // fine to just add blocks together because they always end \n
+	let blocks = parseVault(contents)
+	let list = parseVaultBlock(blocks.publicBlock + blocks.secretBlock) // fine to just add blocks together because they always end \n
 
 	ok(lookupKey(list, 'tag1') == 'value1') // basic use
 	ok(lookupKey(list, 'tag2, tag3') == 'value2') // two tags, both required, order doesn't matter

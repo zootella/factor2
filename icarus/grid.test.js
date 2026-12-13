@@ -17,7 +17,7 @@ import {defined, hashObject, makeObject, makeText} from './core.js'
 import {Now, ageNow, enterSimulationMode, isExpired, isInSimulationMode} from './level0.js'
 import {Limit, validateEmail, validateEmailOrPhone, pgliteDynamicImport} from './level1.js'
 import {
-	decryptKeys,
+	decryptVault,
 	getDatabase,
 	sqlList,
 	setTestDatabase,
@@ -2313,7 +2313,7 @@ beforeAll(async () => { // once, before the first grid test
 	if (defined(typeof process) && process.env) { // Node can access the local .env file, and from that, decrypt wrapper's secret keys 🔑
 		sources.push({note: 'g10', environment: process.env})
 	}
-	await decryptKeys('grid', sources) // grid() tests can use public and secret keys with Key()
+	await decryptVault('grid', sources) // grid() tests can use public and secret keys with Key()
 
 	await setupTestDatabase() // stand up PGlite and park it in level2 before any test calls getDatabase()
 })

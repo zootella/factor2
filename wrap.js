@@ -1,5 +1,5 @@
 import {Time, Data, tickToText, encryptData, cutAfterLast} from '@zootella/ergo'
-import {wrapper, sayFloppy, log, look, Now, parseKeyFile, cutRandomWords, prefix39} from 'icarus'
+import {wrapper, sayFloppy, log, look, Now, parseVault, cutRandomWords, prefix39} from 'icarus'
 import {promises as fs} from 'fs'
 import crypto from 'crypto'
 import glob from 'fast-glob'
@@ -10,7 +10,7 @@ wrap.js wraps this version of the project: it gives the version an identity, and
 
 It lists the project's files, hashes each one, and writes the list as wrapper.txt, the manifest. The hash of the manifest is the hash of the version: change one byte of any file on the list, and the version has a new hash. That is the wrapper hash. From it, wrap makes the wrapper label, a short form a person can say and remember, a word and a few digits, which opens the message of the commit that follows.
 
-Then it writes wrapper.js, a module the running code imports, with the project's name, the wrapper hash and label, the time of the wrap, and the counts the diskette shows. wrapper.js also carries the contents of .env.keys, the one place where we add and edit the keys the application defines, public and secret. The public keys go in encoded, for every bundle to read. The secret keys go in encrypted with a symmetric key that stays out of the repository. Wrap reads that key from .env, and each place the code runs is given the same key in that platform's own way of holding a secret. A bundle for the browser never has it, and so can't read the secrets it carries.
+Then it writes wrapper.js, a module the running code imports, with the project's name, the wrapper hash and label, the time of the wrap, and the counts the diskette shows. wrapper.js also carries the vault. The vault is .env.vault, the one place where we add and edit the keys the application defines, public and secret. The public keys go in encoded, for every bundle to read. The secret keys go in encrypted with a symmetric key that stays out of the repository. Wrap reads that key from .env, and each place the code runs is given the same key in that platform's own way of holding a secret. A bundle for the browser never has it, and so can't read the secrets it carries.
 
 Last, wrap draws the diskette at the top of README.md.
 
@@ -26,7 +26,7 @@ Each list of files in this project asks its own question about a file, and that 
 .gitignore asks whether we keep and share the file. It keeps out what a tool can make again, like node_modules and build output, and the secrets, which must never reach the public repository.
 
 hash_skip, the wrapper hash list, is below, and asks whether the file is part of the system. The purpose of the wrapper hash is to know exactly which version of the project is deployed: where the hash is the same, the system is the same, byte for byte, its secrets included. Wrap hashes every file under the root that hash_skip doesn't match, and lists each in wrapper.txt.
-git ignored BUT in wrapper.txt: the files that hold secrets, like .env and .env.keys (secrets are part of identity)
+git ignored BUT in wrapper.txt: the files that hold secrets, like .env and the vault, .env.vault (secrets are part of identity)
 committed to git BUT excluded from wrapper.txt: the files wrap writes, like wrapper.txt and wrapper.js (can't hash themselves), and the manual, our working notes, which change without changing the system and which git versions on its own
 
 size_skip, the wrapper size list, is below that, and asks whether someone taking over the project would have to read the file. The diskette measures the weight of the project to a new owner, a person or an agent: all that we wrote which they must read, understand and answer for before they can change the system safely. That isn't the size of what runs, since the modules we install run and aren't ours to maintain. Code and configuration count, and so do the notes written by hand that sit beside the code. What a tool wrote doesn't count, like a lockfile or a report, and neither does what nobody reads as text, like an image. Documents we draft together in markdown don't count. Tests don't count either: they check the system and aren't the system, and more of them are welcome at any size. The diskette holds that weight against a fixed budget, one floppy disk, so we see growth while it's still small.
@@ -149,7 +149,7 @@ async function writeReadme(o) {
 	await fs.writeFile(pathReadme, s)
 }
 
-const envKeysFileName = '.env.keys'
+const pathVault = '.env.vault' // the vault, every key the application defines, which git ignores
 async function finishWrapper(properties, manifest, counted) {
 	// total up the files, counting those that are something we wrote or created, versus everything
 	let codeFiles = 0, codeSize = 0, totalFiles = 0, totalSize = 0
@@ -165,9 +165,9 @@ async function finishWrapper(properties, manifest, counted) {
 	// compute the wrapper hash of this version snapshot right now, which is the hash of wrapper.txt
 	let hash = Data({array: crypto.createHash('sha256').update(manifest).digest()})
 
-	// encrypt the secrets in .env.keys
-	let envKeysContents = await fs.readFile(envKeysFileName, 'utf8')
-	let blocks = parseKeyFile(envKeysContents)
+	// encrypt the secret keys in the vault
+	let vaultContents = await fs.readFile(pathVault, 'utf8')
+	let blocks = parseVault(vaultContents)
 	let cipherData = await encryptData(
 		Data({base62: cutAfterLast(process.env.ACCESS_K10_SECRET, '_')}), // key data is beyond tracer prefix
 		Data({text: blocks.secretBlock}),
@@ -184,8 +184,8 @@ async function finishWrapper(properties, manifest, counted) {
 	o.codeSize = codeSize
 	o.totalFiles = totalFiles
 	o.totalSize = totalSize
-	o.secretKeys = 'FujiTracer' + 'S10_' + cutRandomWords(cipherData.base62(), 10, 20) // secrets available only to server bundles
-	o.publicKeys = 'FujiTracer' + 'P10_' + cutRandomWords(publicData.base62(), 10, 20) // intentionally, acceptably, and necessarily public factory presets and client side bundle keys, still politely obscured
+	o.vaultSecret = 'FujiTracer' + 'S10_' + cutRandomWords(cipherData.base62(), 10, 20) // the vault's secret keys, encrypted, which only a server can decrypt
+	o.vaultPublic = 'FujiTracer' + 'P10_' + cutRandomWords(publicData.base62(), 10, 20) // the vault's public keys: intentionally, acceptably, and necessarily public factory presets and client side bundle keys, still politely obscured
 
 	await writeWrapper(o) // overwrite wrapper.js, which tells running code the version information like name, date, and hash
 	await writeReadme(o) // overwrite the top of README.md with the current disk with this information for github.com

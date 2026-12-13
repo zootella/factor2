@@ -150,7 +150,7 @@ functions that use parts of the larger application and environment
 export {
 
 Sticker, stickerParts, isLocal, isCloud,
-Key, decryptKeys,
+Key, decryptVault,
 doorWorker, doorLambda, doorWorkerLite, getDoor,
 checkForwardedSecure, checkOriginOmittedOrValid, checkOriginOmitted, checkOriginValid,
 headerCount, headerGet, headerGetOne,
@@ -255,7 +255,7 @@ cutRandomWords,
 dayToTick,
 sayTimePage, sayWhenPage, sayWhenFeed,
 
-parseKeyFile, parseKeyBlock, lookupKey, listAllKeyValues,
+parseVault, parseVaultBlock, lookupKey, listAllKeyValues,
 sequentialShared, sequentialSeparate,
 
 sameIgnoringCase, sameIgnoringTrailingSlash,

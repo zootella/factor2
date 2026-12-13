@@ -461,7 +461,7 @@ noop(() => {
 // |_|\_\___|\__, |___/
 //           |___/
 
-export function parseKeyFile(contents) { // given file contents, split and prepare into public and secret blocks
+export function parseVault(contents) { // given the contents of the vault file, split and prepare into public and secret blocks
 	let o = {publicBlock: '', secretBlock: ''}
 	let lines = contents.split(/\r?\n/) // works with both Windows style \r\n and Mac and server style just \n
 	for (let line of lines) {
@@ -475,7 +475,7 @@ export function parseKeyFile(contents) { // given file contents, split and prepa
 	}
 	return o
 }
-export function parseKeyBlock(block) { // given a public or secret block, parse into a list for easy lookups
+export function parseVaultBlock(block) { // given a public or secret block of the vault, parse into a list of keys for easy lookups
 	let list = []
 	let lines = block.split(/\r?\n/)
 	for (let line of lines) {
