@@ -18,10 +18,6 @@ What we know before starting: `icarus/wrapper.js` here is the one cold3 sealed, 
 
 `wrapper.js` sits inside `icarus`, and the developer wanted it at the root beside `wrapper.txt`. In cold3 something stood in the way, perhaps hot module replacement or how Nuxt resolved a local path, and the developer accepted the place it has rather than find the cause. We see whether it can move to the root here. If a good reason keeps it in `icarus`, we learn the reason and write it where the file is.
 
-## Diffy
-
-`diffy` is a shell alias on this computer for `./diffy.py`, and cold3 has `diffy.py` at its root, tracked in git. factor2 has none. The developer wants to look at it and at its defaults, and it's a small one.
-
 ## Vault
 
 The secrets system came over from cold3 with icarus and is here already: the code that drives it is in `icarus/level0.js` and `icarus/level2.js`, `seal.js` calls into it, and `.env.keys` sits at the root, where the `.gitignore` keeps it out of git, which matters more than anything else about it. It has no formal name yet; the code and notes call it secrets and keys in different places. The developer names it *vault*, so that the word means this system and nothing else.
