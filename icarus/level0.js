@@ -461,16 +461,28 @@ noop(() => {
 // |_|\_\___|\__, |___/
 //           |___/
 
+/*
+The vault is a text file in a format of our own. A line that begins with == is a key, written == tags == value, where the tags are a comma list that names the key and says whether it's public. Every other line is a note. So the file is mostly prose, about where each key came from and how to replace it, written with no comment marks at all.
+
+We weighed the standard formats and kept this one. TOML fit best: a quoted key could hold our tag phrases, and only wrap would need a parser for it. But in TOML, as in dotenv and YAML, the notes are what a writer has to mark, with a # on every line, and our file is more notes than keys. JSON has no comments at all. No other program reads the vault, so a standard format would gain us familiarity and values of several lines, and we don't need those yet. A key whose value won't fit on one line, like a certificate, is the reason to look at TOML again.
+*/
+function _vaultLine(line) { // the tags and value of one line of the vault file or of a block, or false for a line that isn't a key; a key line starts with == at its very first character
+	let c = cut2(line, '==', '==') // cuts at the first two == only, so a value may hold == of its own, as base64 often does at its end
+	if (c.found && c.before == '' && isText(c.middle.trim()) && isText(c.after.trim())) {
+		return {tags: c.middle.trim(), value: c.after.trim()}
+	}
+	return false
+}
 export function parseVault(contents) { // given the contents of the vault file, split and prepare into public and secret blocks
 	let o = {publicBlock: '', secretBlock: ''}
 	let lines = contents.split(/\r?\n/) // works with both Windows style \r\n and Mac and server style just \n
 	for (let line of lines) {
-		let c = cut2(line, '==', '==')
-		if (c.found && c.before == '' && isText(c.middle.trim()) && isText(c.after.trim())) {
-			let t = c.middle.split(',').map(tag => tag.trim()).sort() // array of tags
-			let l = `==${t.join(',')}==${c.after.trim()}\n` // line composed for block
+		let k = _vaultLine(line)
+		if (k) {
+			let t = k.tags.split(',').map(tag => tag.trim()).sort() // array of tags
+			let l = `==${t.join(',')}==${k.value}\n` // line composed for block
 			if (t.includes('public') && !t.includes('server') && !t.includes('secret')) o.publicBlock += l
-			else o.secretBlock += l
+			else o.secretBlock += l // everything else is secret, so a key reaches a page only when its tags say exactly that
 		}
 	}
 	return o
@@ -479,12 +491,8 @@ export function parseVaultBlock(block) { // given a public or secret block of th
 	let list = []
 	let lines = block.split(/\r?\n/)
 	for (let line of lines) {
-		let c = cut2(line, '==', '==')
-		if (c.found && c.before == '' && isText(c.middle.trim()) && isText(c.after.trim())) {
-			let tags = c.middle.trim()
-			let value = c.after.trim()
-			list.push([tags, value])
-		}
+		let k = _vaultLine(line)
+		if (k) list.push([k.tags, k.value])
 	}
 	return list
 }

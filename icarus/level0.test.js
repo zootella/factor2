@@ -126,6 +126,52 @@ test('', () => {
 	ok(!lookupKey(list, 'tag5')) // not in use at all
 })
 
+test('parseVault puts a key in the public block only when its tags say public and say neither secret nor server', () => {
+	let blocks = parseVault(`
+== a, public         == value1
+== b, public, secret == value2
+== c, public, server == value3
+== d                 == value4
+== e, Public         == value5
+== publicity         == value6`)
+
+	ok(blocks.publicBlock == '==a,public==value1\n') // the one key a page may have
+	for (let v of ['value2', 'value3', 'value4', 'value5', 'value6']) {
+		ok(!blocks.publicBlock.includes(v)) // a capital P or a longer word isn't the public tag, and secret or server overrules it
+		ok(blocks.secretBlock.includes(v))
+	}
+})
+
+test('parseVault reads only a line that starts with == and has both tags and a value, and takes every other line as a note', () => {
+	let blocks = parseVault([
+		'a note about the key below',
+		'a note with == marks == inside it',
+		' == indented == value1', // one space before the marks makes this a note
+		'== == value2', // no tags
+		'== tags ==', // no value
+		'== tags ==   ',
+		'',
+		'== real, key == value3',
+	].join('\r\n')) // Windows line endings, which leave nothing behind on a value
+
+	ok(blocks.publicBlock == '')
+	ok(blocks.secretBlock == '==key,real==value3\n') // tags sorted, spaces trimmed, one line to a key
+})
+
+test('a vault value keeps equals signs of its own, through the file and through a block', () => {
+	let blocks = parseVault(`
+== padded       == abc==
+== several      == a==b==c
+== spaced       == x == y
+== single       == a=b`)
+	let list = parseVaultBlock(blocks.secretBlock)
+
+	ok(lookupKey(list, 'padded') == 'abc==') // the way base64 often ends
+	ok(lookupKey(list, 'several') == 'a==b==c')
+	ok(lookupKey(list, 'spaced') == 'x == y')
+	ok(lookupKey(list, 'single') == 'a=b')
+})
+
 test('', () => {
 	ok(sameIgnoringCase('origin', 'Origin'))
 	ok(sameIgnoringTrailingSlash('https://example.com/', 'https://example.com'))

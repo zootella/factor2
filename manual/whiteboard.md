@@ -10,15 +10,11 @@ The items below are what remains, in the order we plan to take them.
 
 ## Vault
 
-*Vault* is the name of the secrets system, and the word means this system and nothing else. The vault is the file `.env.vault` at the root, which holds every key the application defines, public and secret, and which the `.gitignore` keeps out of git. `pnpm wrap` packs it into `icarus/wrapper.js` as `vaultPublic`, encoded, and `vaultSecret`, encrypted with the one key that lives outside the repository, `ACCESS_K10_SECRET`. Code reads a key with `Key()`. A key is still a key: the vault is where the keys are kept.
+*Vault* is the name of the secrets system, and the word means this system and nothing else. The vault is the file `vault.env` at the root, which holds every key the application defines, public and secret, and which the `.gitignore` keeps out of git. `pnpm wrap` packs it into `icarus/wrapper.js` as `vaultPublic`, encoded, and `vaultSecret`, encrypted with the one key that lives outside the repository, `ACCESS_K10_SECRET`. Code reads a key with `Key()`. A key is still a key: the vault is where the keys are kept.
 
 What vault gives us: secrets kept secure and in one place, and a layer between our secrets and each vendor, so no provider's own secrets feature holds them.
 
 The audit found it all here and working. Still to look at: the vault holds keys for parts of cold3 that haven't come over, like the OAuth providers, and the Lambda build names cold3's entry in AWS Secrets Manager.
-
-## KeysToToml
-
-`.env.vault` is in a format the developer made up, and icarus holds the code that parses it, `parseVault` and `parseVaultBlock`. We look at whether it could be TOML, so a standard parser reads it and icarus doesn't have to. This one is an exploration: the developer may look at what it would take and decide the format we have is working well and stays.
 
 ## Xray
 
