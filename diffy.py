@@ -15,7 +15,7 @@ Both points have defaults: omit the second for the working tree, and omit both f
 
 Here's what diffy does that plain git diff doesn't.
 
-It takes wrapper hashes. A wrapper hash is the label seal stamps on a commit, the first word of the commit's message, like Addr96 or Crun39. diffy looks up the commit whose message starts with that word. A point that's no commit's label goes to git as it is, so a SHA, a branch or HEAD~3 works too.
+It takes wrapper labels. A wrapper label is the short form of the wrapper hash that pnpm wrap makes, a word and digits like Addr96 or Crun39, and we open a commit's message with it. diffy looks up the commit whose message starts with that word. A point that's no commit's label goes to git as it is, so a SHA, a branch or HEAD~3 works too.
 
 It skips files by name. The skip list below always applies: pnpm-lock.yaml is tracked on purpose, but its diff is huge and machine-generated and never worth reading. Words after -skip add more, for this run only.
 
@@ -38,21 +38,21 @@ def git(*args): # run git in the current folder, the repository's root, or bail 
 		sys.exit(f"diffy: git {args[0]} failed: {r.stderr.strip()}")
 	return r.stdout
 
-def find_label(label): # wrapper hash -> commit SHA, or None with the labels we saw, to suggest from
+def find_label(label): # wrapper label -> commit SHA, or None with the labels we saw, to suggest from
 	seen = []
 	for line in git('log', '--format=%H %s').splitlines():
 		sha, _, subject = line.partition(' ') # Each line is "<sha> <subject>".
 		words = subject.split()
 		if not words:
 			continue
-		if words[0] == label: # The wrapper hash is the subject's first word.
+		if words[0] == label: # The wrapper label is the subject's first word.
 			return sha, seen
 		if len(words[0]) == 6 and words[0].isalnum() and not words[0].isalpha():
 			seen.append(words[0]) # collect label-shaped words (6 characters, letters and digits) to suggest
 	return None, seen
 
 def resolve(point): # a point from the command line -> a commit SHA git can diff
-	sha, seen = find_label(point) # a wrapper hash first, since that's what we type most
+	sha, seen = find_label(point) # a wrapper label first, since that's what we type most
 	if sha:
 		return sha
 	r = subprocess.run(['git', 'rev-parse', '--verify', '--quiet', point + '^{commit}'], capture_output=True, text=True) # then whatever git itself takes for a commit: HEAD, a SHA, a branch

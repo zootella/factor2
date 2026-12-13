@@ -7,7 +7,7 @@ const p2 = 'size/net23.zip' // this script copies it to here
 const p3 = 'size/net23previous.zip' // but only after moving the previous one here!
 
 async function main() { // copy out the net23.zip file that Serverless Framework just built and show its size
-	await fs.ensureDir('size') // Note that git ignores "size", and seal doesn't include zips in wrapper.
+	await fs.ensureDir('size') // Note that git ignores "size", and wrap doesn't include zips in wrapper.
 	await fs.remove(p3)
 	if (await fs.pathExists(p2)) await fs.rename(p2, p3)
 	await fs.copy(p1, p2) // We've shifted the files p1 -> p2 -> p3.

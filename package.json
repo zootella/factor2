@@ -13,7 +13,7 @@
 		"test": "vitest run",
 		"format": "dprint fmt",
 		"lint": "oxlint",
-		"seal": "node seal.js && vitest run",
+		"wrap": "node wrap.js && vitest run",
 		"sem": "node sem.js",
 		"wash": "node wash.js",
 		"upgrade-wash": "node wash.js upgrade"

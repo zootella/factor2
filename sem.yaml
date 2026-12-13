@@ -2,10 +2,10 @@ summary:
   generated: 2026dec12.1942.57332
   notes:
     build:
-      "@scure/bip39": "build: mnemonic phrases for seal"
+      "@scure/bip39": "build: mnemonic phrases for wrap"
       "@vercel/nft": "build: node file trace to build lean net23.zip"
       "@vitejs/plugin-vue": "build: vue vite plugin in icarus TDD runner; held at v5, v6 arrives with vite 7 and nuxt 5"
-      fast-glob: "build: used by pnpm seal"
+      fast-glob: "build: used by pnpm wrap"
       fs-extra: "build: used by build.js and size.js for net23.zip packaging"
       semver: "build: used by sem.js"
       vite: "build: held at v6, nuxt 4 constraint; icarus and oauth declare directly for their own builds"
@@ -234,7 +234,7 @@ modules:
   "@scure/bip39":
     homepage: https://paulmillr.com/noble/#scure
     description: Secure, audited & minimal implementation of BIP39 mnemonic phrases
-    note: "build: mnemonic phrases for seal"
+    note: "build: mnemonic phrases for wrap"
     from: root
     versions:
       declared: ^1.6.0 on 2025apr24 19m old
@@ -414,7 +414,7 @@ modules:
   fast-glob:
     homepage: https://github.com/mrmlnc/fast-glob#readme
     description: It's a very fast and efficient glob library for Node.js
-    note: "build: used by pnpm seal"
+    note: "build: used by pnpm wrap"
     from: root
     versions:
       declared: ^3.3.3 on 2025jan05 23m old

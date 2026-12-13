@@ -500,7 +500,7 @@ export function listAllKeyValues(list) {
 	return list.map(([k, v]) => v)
 } // make an array of just the values
 
-// ttd december2025, you could make this simpler to not split up tags, block double spaces, and only sort public names that end ", public"; you don't need to have tags where you can reverse order, you do want seal to block setting a duplicate
+// ttd december2025, you could make this simpler to not split up tags, block double spaces, and only sort public names that end ", public"; you don't need to have tags where you can reverse order, you do want wrap to block setting a duplicate
 
 
 

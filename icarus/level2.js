@@ -120,10 +120,10 @@ export function stickerParts() {
 	let sticker = {}
 
 	// from wrapper
-	sticker.sealed = textToTick(wrapper.tick) // 1750962934957, when the shrinkwrap was sealed
-	sticker.sealedText = sayTick(sticker.sealed, 'YYYYmmmDD') // "2025jun26", the UTC day that tick happened in
+	sticker.wrapped = textToTick(wrapper.tick) // 1750962934957, when this version was wrapped
+	sticker.wrappedText = sayTick(sticker.wrapped, 'YYYYmmmDD') // "2025jun26", the UTC day that tick happened in
 	sticker.hash = wrapper.hash // "PKM3EYYNZLNJHSQLOI67R6BLEY77EUNDDLQV2MX6PJ3RLX2BS5GQ" ‹52›
-	sticker.hashText = wrapper.label // "Word12" short human-readable form of the wrapper hash, computed by seal
+	sticker.label = wrapper.label // "Word12" the wrapper label, the short human-readable form of the wrapper hash, computed by wrap
 
 	// about this Sticker we're making right now
 	sticker.tag = Tag() // "9GkRWuj1CU2ButpEh0lly" a Sticker includes a new unique tag which may be useful
@@ -136,7 +136,7 @@ export function stickerParts() {
 	sticker.where = e.where // "LocalVite" from those, where we think this is we're running
 
 	// "LocalVite.2025jun26.Word12.Fri10:21a59.370s.9GkRWuj1CU2ButpEh0lly", or assemble the parts above how you want
-	sticker.all = [sticker.where, sticker.sealedText, sticker.hashText, sticker.nowText, sticker.tag].join('.')
+	sticker.all = [sticker.where, sticker.wrappedText, sticker.label, sticker.nowText, sticker.tag].join('.')
 	return sticker
 }
 
@@ -249,8 +249,8 @@ process.env.NUXT_ENV to be set, and process.env.NODE_ENV to 'development' or 'pr
 
 
 // The challenge this little drawing keeps: build the whole application without filling one retro floppy disk 💾
-// codeSize is the bytes of code and configuration a reader is acutely responsible for--the seal counts it, leaving out what's hashed as identity but isn't reader weight, like lockfiles, generated reports, and tests.
-// The point isn't to save every word or keystroke; it's to keep one steady eye on bloat, which has killed many, many software projects--a number glanced at on every seal is a number that never quietly gets away from you.
+// codeSize is the bytes of code and configuration a reader is acutely responsible for--wrap counts it, leaving out what's hashed as identity but isn't reader weight, like lockfiles, generated reports, and tests.
+// The point isn't to save every word or keystroke; it's to keep one steady eye on bloat, which has killed many, many software projects--a number glanced at on every wrap is a number that never quietly gets away from you.
 
 const floppy_capacity = 1_474_560 // 1.44 MB capacity of a 3.5" floppy disk
 const floppy_width = 16
@@ -1551,7 +1551,7 @@ async function prepareLog(status, type, label, headline, watch) {
 		// Datadog recommended
 		// not sending: hostname: k.where,//hostname where the log came from; not required and additionally redundant
 		status: status, // the severity level of what happened, like "debug", "info", "warn", "error", "critical"
-		tags: [type, 'where:' + sticker.where, 'what:' + sticker.sealedText + sticker.hashText], // set tags to categorize and filter logs, array of "key:value" strings
+		tags: [type, 'where:' + sticker.where, 'what:' + sticker.wrappedText + sticker.label], // set tags to categorize and filter logs, array of "key:value" strings
 
 		// and then add our custom stuff
 		tag: sticker.tag, // tag this log entry so if you see it two places you know it's the same one, not a second identical one
@@ -1565,7 +1565,7 @@ async function prepareLog(status, type, label, headline, watch) {
 	d.watch = watch // machine parsable; human readable is later lines of message using look() below
 	d.message = `${
 		sayStamp(sticker.now)
-	} [${label}] ${headline} ${sticker.where}.${sticker.sealedText}.${sticker.hashText} ${sticker.tag} ‹SIZE›\n${
+	} [${label}] ${headline} ${sticker.where}.${sticker.wrappedText}.${sticker.label} ${sticker.tag} ‹SIZE›\n${
 		look(watch)
 	}`
 
