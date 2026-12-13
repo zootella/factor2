@@ -1,7 +1,6 @@
-import {Time, Data, Tag, tickToText, randomBetween, encryptData, cutAfterLast} from '@zootella/ergo'
+import {Time, Data, tickToText, encryptData, cutAfterLast} from '@zootella/ergo'
 import {wrapper, sayFloppy, log, look, Now, parseKeyFile, cutRandomWords, prefix39} from 'icarus'
 import {promises as fs} from 'fs'
-import path from 'path'
 import crypto from 'crypto'
 import glob from 'fast-glob'
 process.loadEnvFile() // put .env properties on process.env
@@ -14,87 +13,102 @@ process.loadEnvFile() // put .env properties on process.env
 //                                                 |_|
 
 /*
-	a summary of how this script encrypts secrets and generates the shrinkwrap seal wrapper
+Seal gives this version of the project an identity, and packs the project's keys for the running code to carry.
 
-	./.env.keys           add and edit application defined public keys and sensitive server secrets in one place
+It lists the project's files, hashes each one, and writes the list as wrapper.txt, the manifest. The hash of the manifest is the hash of the version: change one byte of any file on the list, and the version has a new hash. From the hash, seal makes a short label a person can say and remember, a word and a few digits.
 
-	./.env                store secret symmetric encryption key here for Node
-	./.dev.vars           and also here for Cloudflare Wrangler to make available to Nitro in Nuxt
-	./net23/.env          and also here for Serverless Framework to use locally and deploy to lambda
-												and also set it in the Cloudflare dashboard
-												icarus using Vite is front-end and correctly can't reach it
+Then it writes wrapper.js, a module the running code imports, with the project's name, the hash and its label, the time of the seal, and the counts the diskette shows. wrapper.js also carries the contents of .env.keys, the one place where we add and edit the keys the application defines, public and secret. The public keys go in encoded, for every bundle to read. The secret keys go in encrypted with a symmetric key that stays out of the repository. Seal reads that key from .env, and each place the code runs is given the same key in that platform's own way of holding a secret. A bundle for the browser never has it, and so can't read the secrets it carries.
 
-	./seal.js             $ npm run seal to generate the next two files:
-	./wrapper.txt         first, a file manifest
-	./icarus/wrapper.js   from that, hash and date of the manifest, versioning the code
-												and including the contents of .env.keys with secrets encrypted with the server symmetric key
-	./icarus/level0.js    level0.js imports wrapper.js, adding environment detection, a tick and tag
+Last, seal draws the diskette at the top of README.md.
+
+Run it with pnpm seal, which seals and then runs the tests on what it sealed.
 */
 const pathWrapperTxt = 'wrapper.txt'
 const pathWrapperJs = 'icarus/wrapper.js'
 const pathReadme = 'README.md' // github.com renders as cover
+
+/*
+Each list of files in this project asks its own question about a file, and that question decides where a new file belongs.
+
+.gitignore asks whether we keep and share the file. It keeps out what a tool can make again, like node_modules and build output, and the secrets, which must never reach the public repository.
+
+hash_skip, the wrapper hash list, is below, and asks whether the file is part of the system. The purpose of the wrapper hash is to know exactly which version of the project is deployed: where the hash is the same, the system is the same, byte for byte, its secrets included. Seal hashes every file under the root that hash_skip doesn't match, and lists each in wrapper.txt.
+git ignored BUT in wrapper.txt: the files that hold secrets, like .env and .env.keys (secrets are part of identity)
+committed to git BUT excluded from wrapper.txt: the files seal writes, like wrapper.txt and wrapper.js (can't hash themselves), and the manual, our working notes, which change without changing the system and which git versions on its own
+
+size_skip, the wrapper size list, is below that, and asks whether someone taking over the project would have to read the file. The diskette measures the weight of the project to a new owner, a person or an agent: all that we wrote which they must read, understand and answer for before they can change the system safely. That isn't the size of what runs, since the modules we install run and aren't ours to maintain. Code and configuration count, and so do the notes written by hand that sit beside the code. What a tool wrote doesn't count, like a lockfile or a report, and neither does what nobody reads as text, like an image. Documents we draft together in markdown don't count. Tests don't count either: they check the system and aren't the system, and more of them are welcome at any size. The diskette holds that weight against a fixed budget, one floppy disk, so we see growth while it's still small.
+
+So the lists nest. A file can be hashed and not counted, and nothing counts that isn't hashed. Seal reads neither .gitignore nor any other list of files in the project; each list is its own, written for its own job.
+
+Both lists here are glob patterns, read by fast-glob.
+*/
+
+// FindWord FileList: the wrapper hash list, glob patterns seal excludes from the files it hashes
+const hash_skip = [
+	'**/.git',
+	'**/node_modules',
+	// Note we include .env to be hashed in wrapper.txt, while .gitignore critically keeps secrets out of the repository.
+
+	'**/*.d.ts', // TypeScript declaration files; type info for IDEs, no runtime effect; wrangler generates worker-configuration.d.ts
+	'**/.wrangler', // Cloudflare tooling, the working files wrangler leaves where a workspace runs it
+	'**/.vitest', // screenshots Vitest saves when a test in a browser fails
+	'**/.serverless', // Serverless Framework deployment state; net23/.serverless
+	'**/.temp', // machine-local tooling state by name; the Supabase CLI caches versions of its hosted services in supabase/.temp, refreshed on connect
+	'**/.branches', // Supabase CLI local branch state
+	'**/.nuxt', // Nuxt dev server cache; site/.nuxt
+	'**/.output', // Nuxt production build; site/.output
+	'**/.vite-inspect', // Vite inspector plugin output, site/size/.vite-inspect
+	'**/dist', // build output folders; net23/dist from serverless, site/.nuxt/dist (covered by .nuxt/**)
+	'net23/size/**', // net23 deployment zips from build.js
+
+	'**/*.diff', // meant to be ephemeral, local, for development, and track changes rather than being part of changes
+	'**/diff*.txt',
+	'**/*.log',
+	'fresh*/**', // folders like fresh1, fresh2 at root; reference scaffolds for comparing dependency versions
+
+	'manual/**', // our notes, sprintdocs and design documents, with the VitePress setup that shows them; they describe the system and aren't part of it
+
+	'**/.DS_Store', // Mac Finder metadata files; they are everywhere
+	'**/.claude', // Claude Code settings; machine-specific tooling, not application
+
+	// Also leave out the files that this script generates; less blockchain-ey, but possible to return to the hash before a change. These absolutely get checked into git, though!
+	pathWrapperTxt,
+	pathWrapperJs,
+	pathReadme,
+]
+
+// FindWord FileList: the wrapper size list, glob patterns seal excludes from the code it counts for the diskette
+const size_skip = [
+	'**/package-lock.json', // lockfiles
+	'**/yarn.lock',
+	'**/*.yaml', // the lockfile pnpm-lock.yaml and our semantic version report sem.yaml
+	'**/*.gif', // images
+	'**/*.jpg',
+	'**/*.png',
+	'**/*.woff2', // fonts
+	'**/*.md', // markdown documents, human-readable and responsible but generated by Claude 🖍
+	'**/*.test.js', // tests, hashed as identity but not counted: the count watches how much code it takes to make the system work, and more tests are welcome at any size
+	'**/site/size/**', // rollup visualizer reports
+	'supabase/**', // CLI scaffolding and applied migration history; the readable schema truth is the SQL() registry in level2 and level3
+]
+
 async function main() {
-	let list = await listFiles()
-	let properties = await hashFiles(list)
+	let hashed = await listFiles(hash_skip)
+	let counted = await listFiles([...hash_skip, ...size_skip]) // the second list builds on the first
+	let properties = await hashFiles(hashed)
 	let manifest = await composeWrapper(properties)
-	await affixSeal(properties, manifest)
+	await affixSeal(properties, manifest, new Set(counted))
 }
 main().catch(e => {
 	log('🚧 Error:', look(e))
 	process.exit(1)
 })
 
-/*
-Several tiers of file exclusion in this project:
-
-(1) .gitignore - Keep out of repository and public GitHub
-like node_modules, build artifacts, secrets
-
-(2) listFiles() - Exclude files from wrapper.txt hash manifest
-wrapper.txt defines the deployed system's identity
-git ignored BUT in wrapper.txt: .env, .env.keys, .dev.vars (secrets are part of identity)
-committed to git BUT excluded from wrapper.txt: wrapper.txt, wrapper.js (can't hash themselves)
-
-(3) affixSeal() - Exclude files we don't expect a person to read or code
-everything in wrapper.txt, minus binary, generated or automated content
-lockfiles, images, and generated reports committed and hashed, but don't count towards metrics about this project's mental weight
-
-additionally, $ yarn wash and $ yarn upgrade-wash have lists of files they delete to start module dependencies afresh
-*/
-
-async function listFiles() {
-	// list all the files that are a part of this project in its current form; configuration, code, and notes
+async function listFiles(skip) {
+	// list all the files that are a part of this project in its current form, configuration, code, and notes, leaving out those a pattern in skip matches
 	let paths = await glob('**/*', {
 		dot: true, // include Unix-style hidden files like .hidden
-		ignore: [ // exclude these folders and files from getting listed and hashed in wrapper.txt
-			'**/.git',
-			'**/node_modules',
-			// Note we include .env to be hashed in wrapper.txt, while .gitignore critically keeps secrets out of the repository.
-
-			'**/*.d.ts', // TypeScript declaration files; type info for IDEs, no runtime effect; wrangler generates worker-configuration.d.ts
-			'**/.wrangler', // Cloudflare tooling in site
-			'**/.serverless', // Serverless Framework deployment state; net23/.serverless
-			'**/.temp', // machine-local tooling state by name; the Supabase CLI caches versions of its hosted services in supabase/.temp, refreshed on connect
-			'**/.branches', // Supabase CLI local branch state
-			'**/.nuxt', // Nuxt dev server cache; site/.nuxt
-			'**/.output', // Nuxt production build; site/.output
-			'**/.vite-inspect', // Vite inspector plugin output, site/size/.vite-inspect
-			'**/dist', // build output folders; net23/dist from serverless, site/.nuxt/dist (covered by .nuxt/**)
-			'net23/size/**', // net23 deployment zips from build.js
-
-			'**/*.diff', // meant to be ephemeral, local, for development, and track changes rather than being part of changes
-			'**/diff*.txt',
-			'**/*.log',
-			'fresh*/**', // folders like fresh1, fresh2 at root; reference scaffolds for comparing dependency versions
-
-			'**/.DS_Store', // Mac Finder metadata files; they are everywhere
-			'**/.claude', // Claude Code settings; machine-specific tooling, not application
-
-			// Also leave out the files that this script generates; less blockchain-ey, but possible to return to the hash before a change. These absolutely get checked into git, though!
-			pathWrapperTxt,
-			pathWrapperJs,
-			pathReadme,
-		],
+		ignore: skip,
 	})
 	return paths.sort() // alphabetize, unfortunately does not keep folders grouped together like they look in File Manager
 }
@@ -143,25 +157,13 @@ async function writeReadme(o) {
 }
 
 const envKeysFileName = '.env.keys'
-async function affixSeal(properties, manifest) {
+async function affixSeal(properties, manifest, counted) {
 	// total up the files, counting those that are something we wrote or created, versus everything
 	let codeFiles = 0, codeSize = 0, totalFiles = 0, totalSize = 0
 	for (let f of properties) {
 		totalFiles++
 		totalSize += f.size
-		if (
-			!f.path.endsWith('package-lock.json') && // lockfiles
-			!f.path.endsWith('yarn.lock') &&
-			!f.path.endsWith('.yaml') && // the lockfile pnpm-lock.yaml and our semantic version report sem.yaml
-			!f.path.endsWith('.gif') && // images
-			!f.path.endsWith('.jpg') &&
-			!f.path.endsWith('.png') &&
-			!f.path.endsWith('.woff2') && // fonts
-			!f.path.endsWith('.md') && // markdown documents, human-readable and responsible but generated by Claude 🖍
-			!f.path.endsWith('grid.js') && // the grid integration suite, hashed as identity but not counted as reader weight; it grows and grows, and gets a different level of scrutiny than code and the unit tests inline beside it
-			!f.path.includes('site/size/') && // rollup visualizer reports
-			!f.path.startsWith('supabase/')
-		) { // CLI scaffolding and applied migration history; the readable schema truth is the SQL() registry in level2 and level3
+		if (counted.has(f.path)) {
 			codeFiles++
 			codeSize += f.size
 		}

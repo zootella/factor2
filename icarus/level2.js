@@ -249,7 +249,7 @@ process.env.NUXT_ENV to be set, and process.env.NODE_ENV to 'development' or 'pr
 
 
 // The challenge this little drawing keeps: build the whole application without filling one retro floppy disk 💾
-// codeSize is the bytes of code and configuration a reader is acutely responsible for--the seal counts it, leaving out what's hashed as identity but isn't reader weight, like lockfiles, markdown, generated reports, and the grid suite.
+// codeSize is the bytes of code and configuration a reader is acutely responsible for--the seal counts it, leaving out what's hashed as identity but isn't reader weight, like lockfiles, generated reports, and tests.
 // The point isn't to save every word or keystroke; it's to keep one steady eye on bloat, which has killed many, many software projects--a number glanced at on every seal is a number that never quietly gets away from you.
 
 const floppy_capacity = 1_474_560 // 1.44 MB capacity of a 3.5" floppy disk

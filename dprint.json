@@ -21,6 +21,7 @@
 	"malva": {
 		"quotes": "preferSingle"
 	},
+	// FindWord FileList: glob patterns the formatter, dprint, excludes
 	"excludes": [
 		"**/node_modules",
 		"**/*-lock.json",

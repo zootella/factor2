@@ -1,4 +1,6 @@
 
+# FindWord FileList: git's ignore patterns, for files that stay out of the repository
+
 # Node
 node_modules
 

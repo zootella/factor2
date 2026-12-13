@@ -9,6 +9,7 @@ import {nodeFileTrace} from '@vercel/nft'
 async function main() { // build a lean net23/dist/.serverless/net23.zip with the right native binaries for Lambda
 	await rm('dist', {recursive: true, force: true, maxRetries: 10, retryDelay: 100}) // With the retries the removal at the end of this function has, and for its reason: something else can still be writing into the tree as we empty it, like Docker, when a container has just run over dist.
 	await fs.ensureDir('dist') // empty the dist folder
+	// FindWord FileList: paths in net23 the Lambda build includes in dist, what a function ships
 	await fs.copy('.env', 'dist/.env') // copy lambda source files, persephone library files, serverless.yml and .env
 	await fs.copy('src', 'dist/src')
 	await fs.copy('persephone', 'dist/persephone') // Other files in the net23 folder are left behind; note net23.zip will gain pnpm-lock.yaml from pnpm install; it's not too big and having the exact dependency versions locked in the deployed artifact could be valuable for debugging.
@@ -63,6 +64,7 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 	await fs.remove('dist/node_modules/@img/sharp-linuxmusl-arm64')
 	await fs.remove('dist/node_modules/@img/sharp-libvips-linuxmusl-arm64') // sharp ships two sets of linux-arm64 native binaries: glibc (for Amazon Linux, Ubuntu, Debian) and musl (for Alpine). pnpm ignores the libc filter and installs both (~17 MB each), so as a workaround, we manually delete musl.
 
+	// FindWord FileList: file names in icarus and ergo the Lambda build includes in dist, their code without their tests
 	// Now that we have node_modules populated, copy in the icarus .js files.
 	await fs.ensureDir('dist/node_modules/icarus') // as though there's a node module named "icarus"
 	let files = await fs.readdir('../icarus')

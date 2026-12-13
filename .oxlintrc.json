@@ -2,6 +2,7 @@
 	"plugins": ["unicorn", "typescript", "oxc", "import"],
 	"env": {"browser": true, "node": true},
 	"globals": {"setResponseStatus": "readonly", "useRuntimeConfig": "readonly", "useNuxtApp": "readonly", "$fetch": "readonly"},
+	// FindWord FileList: glob patterns the linter, oxlint, excludes
 	"ignorePatterns": ["icarus/wrapper.js", "side/portable/plant/**"],
 	"rules": {
 		"curly": ["warn", "multi-line"],

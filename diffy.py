@@ -15,7 +15,7 @@ Both points have defaults: omit the second for the working tree, and omit both f
 
 Here's what diffy does that plain git diff doesn't.
 
-It takes wrapper hashes. A wrapper hash is the label seal stamps on a commit, the first word of the commit's message, like Addr96 or Crun39. diffy looks up the commit whose message starts with that word. A point that's no commit's label goes to git as it is, so a sha, a branch or HEAD~3 works too.
+It takes wrapper hashes. A wrapper hash is the label seal stamps on a commit, the first word of the commit's message, like Addr96 or Crun39. diffy looks up the commit whose message starts with that word. A point that's no commit's label goes to git as it is, so a SHA, a branch or HEAD~3 works too.
 
 It skips files by name. The skip list below always applies: pnpm-lock.yaml is tracked on purpose, but its diff is huge and machine-generated and never worth reading. Words after -skip add more, for this run only.
 
@@ -25,83 +25,85 @@ A skip term can be as broad or as targeted as you like. It matches a file when i
 
 The keep list is the exception to skipping. README.md is always part of the diff, even under `-skip md`, because it's short and it introduces the repository whose changes follow.
 """
-import sys, subprocess, difflib, re  # difflib powers the "did you mean" hint on a mistyped label; re splits names into words for skip matching
+import sys, subprocess, difflib, re # The "did you mean" hint on a mistyped label comes from difflib, and re splits names into words for skip matching.
 
-skip = ['pnpm-lock.yaml']  # the always-on skips, spoken in the same terms as -skip; add more machine-generated noise here
-keep = ['README.md']  # never skipped, no matter what matches
+# FindWord FileList: skip terms, words in a file's name that make diffy exclude it from every diff
+skip = ['pnpm-lock.yaml'] # the always-on skips, spoken in the same terms as -skip; add more machine-generated noise here
+# FindWord FileList: keep paths, files diffy includes in a diff even when a skip term matches
+keep = ['README.md'] # never skipped, no matter what matches
 
-def git(*args):  # run git in the current folder, the repository's root, or bail with its error
+def git(*args): # run git in the current folder, the repository's root, or bail with its error
 	r = subprocess.run(['git', *args], capture_output=True, text=True)
 	if r.returncode != 0:
 		sys.exit(f"diffy: git {args[0]} failed: {r.stderr.strip()}")
 	return r.stdout
 
-def find_label(label):  # wrapper hash -> commit sha, or None with the labels we saw, to suggest from
+def find_label(label): # wrapper hash -> commit SHA, or None with the labels we saw, to suggest from
 	seen = []
 	for line in git('log', '--format=%H %s').splitlines():
-		sha, _, subject = line.partition(' ')  # each line is "<sha> <subject>"
+		sha, _, subject = line.partition(' ') # Each line is "<sha> <subject>".
 		words = subject.split()
 		if not words:
 			continue
-		if words[0] == label:  # the wrapper hash is the subject's first word
+		if words[0] == label: # The wrapper hash is the subject's first word.
 			return sha, seen
 		if len(words[0]) == 6 and words[0].isalnum() and not words[0].isalpha():
-			seen.append(words[0])  # collect label-shaped words (6 characters, letters and digits) to suggest
+			seen.append(words[0]) # collect label-shaped words (6 characters, letters and digits) to suggest
 	return None, seen
 
-def resolve(point):  # a point from the command line -> a commit sha git can diff
-	sha, seen = find_label(point)  # a wrapper hash first, since that's what we type most
+def resolve(point): # a point from the command line -> a commit SHA git can diff
+	sha, seen = find_label(point) # a wrapper hash first, since that's what we type most
 	if sha:
 		return sha
-	r = subprocess.run(['git', 'rev-parse', '--verify', '--quiet', point + '^{commit}'], capture_output=True, text=True)  # then whatever git itself takes for a commit: HEAD, a sha, a branch
+	r = subprocess.run(['git', 'rev-parse', '--verify', '--quiet', point + '^{commit}'], capture_output=True, text=True) # then whatever git itself takes for a commit: HEAD, a SHA, a branch
 	if r.returncode == 0:
 		return r.stdout.strip()
-	near = difflib.get_close_matches(point, seen)  # a mistyped Addr69 -> Addr96
+	near = difflib.get_close_matches(point, seen) # a mistyped Addr69 -> Addr96
 	hint = f"; did you mean {', '.join(near)}?" if near else ''
 	sys.exit(f"diffy: no commit whose message starts with '{point}', and git knows no commit by that name{hint}")
 
-def path_terms(path):  # everything a skip term can match: the whole path, each segment, and each segment's whole words
+def path_terms(path): # everything a skip term can match: the whole path, each segment, and each segment's whole words
 	terms = {path.lower()}
-	for segment in path.lower().split('/'):  # a directory name or the filename
+	for segment in path.lower().split('/'): # a directory name or the filename
 		terms.add(segment)
-		terms.update(w for w in re.split(r'[._-]', segment) if w)  # and its words, split on dots, dashes, and underscores
+		terms.update(w for w in re.split(r'[._-]', segment) if w) # and its words, split on dots, dashes, and underscores
 	return terms
 
 def main():
 	args = sys.argv[1:]
-	skips = list(skip)  # every run starts with the always-on skips,
-	if '-skip' in args:  # and words after -skip join them, this run only
+	skips = list(skip) # Every run starts with the always-on skips,
+	if '-skip' in args: # and words after -skip join them, this run only.
 		i = args.index('-skip')
 		skips += [s.lower() for s in args[i+1:]]
 		args = args[:i]
 		if len(skips) == len(skip):
 			sys.exit("diffy: -skip needs one or more words after it")
-	skips = list(dict.fromkeys(skips))  # dedupe, keeping order
-	if len(args) > 2:  # fail fast on misuse; full usage is in the block up top
+	skips = list(dict.fromkeys(skips)) # dedupe, keeping order
+	if len(args) > 2: # fail fast on misuse; full usage is in the block up top
 		sys.exit("diffy: [from] [to|.] [-skip word ...]")
-	from_arg = args[0] if len(args) >= 1 else 'HEAD'  # default from: the newest commit, like git diff
-	to_arg = args[1] if len(args) >= 2 else '.'  # default to: the working tree
-	points = [resolve(from_arg)]  # the shas git will diff: one for commit -> working tree, two for commit -> commit
+	from_arg = args[0] if len(args) >= 1 else 'HEAD' # default from: the newest commit, like git diff
+	to_arg = args[1] if len(args) >= 2 else '.' # default to: the working tree
+	points = [resolve(from_arg)] # the SHAs git will diff: one for commit -> working tree, two for commit -> commit
 	if to_arg == '.':
 		to_desc = 'working tree'
 	else:
 		points.append(resolve(to_arg))
 		to_desc = f"{to_arg} ({points[1][:10]})"
 
-	def skipped(path):  # a skip term matches this path, and the keep list doesn't hold it in; keep shines through every skip
+	def skipped(path): # true when a skip term matches this path and the keep list doesn't hold it, since keep shines through every skip
 		return bool(path_terms(path) & set(skips)) and path not in keep
 
-	names = git('diff', '--name-only', *points).splitlines()  # the diff's files first, deleted ones included, so skips reach those too
-	dropped = [p for p in names if skipped(p)]  # match skip terms here, because git pathspecs can't match whole words
-	diff = git('diff', *points, '--', '.', *[f':(exclude){p}' for p in dropped])  # and exclude the matches by exact path
-	sys.stdout.write(diff)  # the diff -> stdout, so '>' or '|' can capture it
+	names = git('diff', '--name-only', *points).splitlines() # the diff's files first, deleted ones included, so skips reach those too
+	dropped = [p for p in names if skipped(p)] # match skip terms here, because git pathspecs can't match whole words
+	diff = git('diff', *points, '--', '.', *[f':(exclude){p}' for p in dropped]) # and exclude the matches by exact path
+	sys.stdout.write(diff) # the diff -> stdout, so '>' or '|' can capture it
 
-	status = f"diffy: {from_arg} ({points[0][:10]}) -> {to_desc}; skipped {', '.join(p.split('/')[-1] for p in dropped) or 'nothing'}"  # just the filenames, of only the files that had changes to hide
+	status = f"diffy: {from_arg} ({points[0][:10]}) -> {to_desc}; skipped {', '.join(p.split('/')[-1] for p in dropped) or 'nothing'}" # just the filenames, of only the files that had changes to hide
 	if to_arg == '.':
-		untracked = [p for p in git('ls-files', '--others', '--exclude-standard').splitlines() if not skipped(p)]  # new files git doesn't track or ignore, which git diff can't show
+		untracked = [p for p in git('ls-files', '--others', '--exclude-standard').splitlines() if not skipped(p)] # new files git doesn't track or ignore, which git diff can't show
 		if untracked:
 			status += f"; untracked and not in the diff: {', '.join(untracked)}"
-	print(status, file=sys.stderr)  # status -> stderr, never into the file
+	print(status, file=sys.stderr) # status -> stderr, never into the file
 
 if __name__ == '__main__':
 	main()

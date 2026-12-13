@@ -14,10 +14,11 @@ This file imports only what Node has built in, and calls console.log and throws 
 import fs from 'fs'
 import path from 'path'
 import {execFileSync} from 'child_process'
-import {setTimeout as wait} from 'timers/promises'
+import {rm} from 'fs/promises'
 
 const root = import.meta.dirname // this file's own folder, the repository's root, so the paths below mean the same thing wherever the command runs from
 
+// FindWord FileList: paths pnpm wash deletes, the folders that installing and building made
 const wash_paths = [
 	'node_modules', // what pnpm install put here and in each workspace; pnpm install brings them back
 	'icarus/node_modules',
@@ -31,6 +32,7 @@ const wash_paths = [
 	'.vitest', // a screenshot Vitest saves when a test in a browser fails
 ]
 
+// FindWord FileList: one more path pnpm upgrade-wash deletes, the lockfile
 const upgrade_paths = [
 	'pnpm-lock.yaml', // the versions the last install resolved; git tracks it, and deleting it lets pnpm install choose every version again
 ]
@@ -52,25 +54,15 @@ function checkUntracked(local) {
 /*
 Delete the file or folder at local, with everything in it.
 
-On a Mac, Finder can write a new .DS_Store into a folder while we're emptying it, and then the folder isn't empty when Node goes to remove it. Node's own maxRetries option doesn't help: it tries again to remove the folder, and never deletes the new file inside. So we start the whole delete over, which finds the new file and deletes it too.
+On a Mac, Finder can write a new .DS_Store into a folder while we're emptying it, and then the folder isn't empty when Node goes to remove it. With maxRetries, Node's rm empties the folder again and tries once more. It has to be this rm, the one that returns a promise: rmSync takes the same option, and only tries the same removal again without deleting the new file, so it fails every time.
 */
-const tries_max = 10 // after this many, stop the wash with Node's error
-const tries_pause = 200 // milliseconds between tries, to let Finder finish
 async function remove(local) {
 	let target = path.join(root, local)
 	if (!fs.existsSync(target)) {
 		console.log(`not here  ${local}`)
 		return
 	}
-	for (let tries = 1;; tries++) {
-		try {
-			fs.rmSync(target, {recursive: true})
-			break
-		} catch (e) {
-			if (e.code != 'ENOTEMPTY' || tries == tries_max) throw e // any other trouble, or this one too many times, stops the wash
-			await wait(tries_pause)
-		}
-	}
+	await rm(target, {recursive: true, maxRetries: 10, retryDelay: 100})
 	console.log(`deleted   ${local}`)
 }
 
