@@ -1,5 +1,6 @@
 
 # workspaces for pnpm
+# FindWord FileList: folders that are workspaces, which pnpm installs and sem reads
 packages:
   - icarus # shared isomorphic library, package name icarus, copied from cold3's icarus
   - net23 # Lambda functions to use AWS and heavyweight Node modules, Serverless Framework, brought from cold3's net23

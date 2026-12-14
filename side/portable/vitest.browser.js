@@ -3,6 +3,7 @@
 import {defineConfig} from 'vitest/config'
 import {playwright} from '@vitest/browser-playwright'
 
+// FindWord FileList: glob patterns for the test files the browser check includes, and below, the ones it excludes
 let include = ['icarus/**/*.test.js']
 if (process.env.PORTABLE_PLANT) include = [process.env.PORTABLE_PLANT] // portable.js names one planted test here, to see that a test which can only fail in a browser does.
 

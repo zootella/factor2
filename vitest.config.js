@@ -10,6 +10,7 @@ const diskette = {
 
 export default defineConfig({
 	test: {
+		// FindWord FileList: glob patterns for the test files pnpm test includes
 		include: ['icarus/**/*.test.js'], // name the folders that hold tests, rather than letting Vitest search everything under the root
 		reporters: ['default', diskette], // Vitest's usual report, and then ours
 	},

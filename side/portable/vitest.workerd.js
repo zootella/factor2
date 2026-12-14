@@ -4,6 +4,7 @@
 import {defineConfig} from 'vitest/config'
 import {cloudflareTest} from '@cloudflare/vitest-plugin'
 
+// FindWord FileList: glob patterns for the test files the workerd check includes
 let include = ['icarus/**/*.test.js']
 if (process.env.PORTABLE_PLANT) include = [process.env.PORTABLE_PLANT] // portable.js names one planted test here, to see that a test which can only fail in workerd does.
 

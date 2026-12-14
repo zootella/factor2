@@ -42,6 +42,7 @@ const hash_skip = [
 	'**/node_modules',
 	// Note we include .env to be hashed in wrapper.txt, while .gitignore critically keeps secrets out of the repository.
 
+	// Some entries here and in the list below are for frameworks and services this project doesn't hold right now, like Nuxt and Supabase. They stay for when one arrives, and are worth checking then against what its build really writes to disk.
 	'**/*.d.ts', // TypeScript declaration files; type info for IDEs, no runtime effect; wrangler generates worker-configuration.d.ts
 	'**/.wrangler', // Cloudflare tooling, the working files wrangler leaves where a workspace runs it
 	'**/.vitest', // screenshots Vitest saves when a test in a browser fails
