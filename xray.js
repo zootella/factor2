@@ -90,14 +90,17 @@ function show(text) {
 		return
 	}
 	let total = 0
+	let lines = [`"${text}" appears in:`] // gather the whole census, to log it once under one timestamp
 	for (let f of files) {
 		total += f.count
-		log(`${(f.count + '').padStart(4)}  ${f.path}`)
+		lines.push(`${f.count} in "${f.path}"`)
 	}
+	lines.push(`${total} in ${files.length} files`)
 	let zip = 'net23/dist/.serverless/net23.zip'
-	log(
-		`${total} in ${files.length} files; a search can't see into a compressed archive like the Lambda zip, so stream that separately, like $ unzip -p ${zip} | rg -F -c "${text}"`,
+	lines.push(
+		`A search can't see into a compressed archive like the Lambda zip, so stream that separately, like $ unzip -p ${zip} | rg -F -c "${text}"`,
 	)
+	log(lines.join('\n'))
 }
 
 // search for every tracer and compare what we find with the map above; true when all of it is as the map says
@@ -113,19 +116,19 @@ function audit() {
 			let said = place.path || place.folder + '/'
 			if (here.length > 0) {
 				let files_note = ''
-				if (place.folder) files_note = `  (${here.length} files)`
-				lines.push(`🔎 expected    ${said}${files_note}`)
+				if (place.folder) files_note = ` (${here.length} files)` // for a folder, how many of its files hold the tracer
+				lines.push(`🔎 expected "${said}"${files_note}`)
 			} else if (place.always) {
-				lines.push(`❌ missing     ${said}  should hold this tracer and doesn't`)
+				lines.push(`❌ missing "${said}" should hold this tracer and doesn't`)
 				clean = false
-			} else lines.push(`⚪ not there   ${said}  which holds it only after a build or a run`)
+			} else lines.push(`⚪ not there "${said}" which holds it only after a build or a run`)
 		}
 		for (let f of files) {
 			if (tracer.places.some(place => inPlace(f.path, place))) continue
 			if (isRootDiff(f.path) && tracer.places.some(place => place.diffs)) {
-				lines.push(`📋 set aside   ${f.path}  a diff for review, which git ignores and no build reads`)
+				lines.push(`📋 set aside "${f.path}" a diff for review, which git ignores and no build reads`)
 			} else {
-				lines.push(`🚨 unexpected  ${f.path}`)
+				lines.push(`🚨 unexpected "${f.path}"`)
 				clean = false
 			}
 		}
