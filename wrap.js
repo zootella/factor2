@@ -165,7 +165,7 @@ async function finishWrapper(properties, manifest, counted) {
 	// compute the wrapper hash of this version snapshot right now, which is the hash of wrapper.txt
 	let hash = Data({array: crypto.createHash('sha256').update(manifest).digest()})
 
-	// encrypt the secret keys in the vault
+	// FindWord VaultSystem: wrap, packing the vault into wrapper.js, its secret keys encrypted with the access key from .env
 	let vaultContents = await fs.readFile(pathVault, 'utf8')
 	let blocks = parseVault(vaultContents)
 	let cipherData = await encryptData(
@@ -184,6 +184,7 @@ async function finishWrapper(properties, manifest, counted) {
 	o.codeSize = codeSize
 	o.totalFiles = totalFiles
 	o.totalSize = totalSize
+	// Each tracer below is built from two pieces on purpose. No file of ours then holds a real tracer whole, so when xray searches for one, every hit is a real value and none is the code that made it.
 	o.vaultSecret = 'FujiTracer' + 'S10_' + cutRandomWords(cipherData.base62(), 10, 20) // the vault's secret keys, encrypted, which only a server can decrypt
 	o.vaultPublic = 'FujiTracer' + 'P10_' + cutRandomWords(publicData.base62(), 10, 20) // the vault's public keys: intentionally, acceptably, and necessarily public factory presets and client side bundle keys, still politely obscured
 

@@ -43,6 +43,7 @@ vite.config.ts.timestamp-*
 .branches
 
 # secrets
+# FindWord VaultSystem: the rule that keeps the vault file out of git
 # the vault, every key the application defines, in plain text; *.env below covers it too, and it's named here so the rule outlasts a change to that one
 vault.env
 .env

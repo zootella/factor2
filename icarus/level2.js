@@ -312,9 +312,6 @@ export function sayFloppy(wrapper) {
 
 
 
-
-
-
 //  _
 // | | _____ _   _ ___
 // | |/ / _ \ | | / __|
@@ -322,6 +319,17 @@ export function sayFloppy(wrapper) {
 // |_|\_\___|\__, |___/
 //           |___/
 
+/*
+FindWord VaultSystem: the overview, and Key, how code reads a key from the vault
+
+Every key the application defines is in one file on the workstation, the vault, vault.env at the root. Wrap packs it into wrapper.js, the public keys encoded and the secret keys encrypted, and wrapper.js rides in every bundle. So a server and a page carry the same text, and what separates them is one more key, the access key, which decrypts the secret keys and which code finds in its environment as ACCESS_K10_SECRET. A server is given the access key by its platform, opens the vault at its door, and from then on Key() answers for any key by name. A page never has the access key, and holds the encrypted text as dead weight.
+
+We could have filed each secret in each provider's own secrets service, and chose not to. Several dashboards are several places to update, each with its own rules about how many values and how long, and they fail in ways we met early: a deploy that needs a new key while a dashboard still holds the old one, or a value that differs between two providers, or between this workstation and the cloud. A system that looks more secure can be less secure when a mistake is easier to make than an attack. So each provider holds one value, the access key, which stays the same from version to version, and each version carries as many secrets as it needs.
+
+Two things follow from packing the vault into the wrapper. The vault is one of the files wrap hashes, so a changed key gives a new wrapper hash, and a running version can't hold keys other than the ones its hash names. And every value decryptVault decrypts is remembered, so that a secret on its way into a log is blacked out first.
+
+To add a key, write its line in vault.env, run pnpm wrap, and ask for it with Key() by its tags.
+*/
 export function Key(search) {
 	loadVault()
 
@@ -372,6 +380,7 @@ export async function decryptVault(sender, sources) { // decrypt the vault's sec
 	_redactions = [key, ...listAllKeyValues(list)] // treat all decrypted values as sensitive to redact them from logs
 }
 
+// FindWord VaultSystem: redaction, which blacks out every decrypted value before a log line is written
 function redactBeforeLogging(s) { // replace any decrypted values in s with black magic marker like "X#X#X#X#X#X#"
 	for (let v of _redactions) s = s.replaceAll(v, 'X#'.repeat(v.length).slice(0, v.length))
 	return s
@@ -809,6 +818,7 @@ function _doorWorkerHeaders({workerEvent}) { // The start of a door any worker r
 }
 
 async function doorWorkerOpen({method, workerEvent}) {
+	// FindWord VaultSystem: a worker's door, gathering the places its platform may have put the access key
 	let sources = [] // collect possible sources of environment variables; there are a lot of them 😓
 	if (defined(typeof process) && process.env) {
 		sources.push({note: 'w10', environment: process.env})
@@ -848,6 +858,7 @@ async function doorWorkerOpen({method, workerEvent}) {
 	return door
 }
 async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
+	// FindWord VaultSystem: a Lambda function's door, which finds the access key in its environment
 	let sources = [] // Unlike the Cloudflare code above, the lambda event and context objects do not contain environment variables.
 	if (defined(typeof process) && process.env) {
 		sources.push({note: 'l10', environment: process.env})
@@ -889,6 +900,7 @@ async function doorLambdaOpen({from, method, lambdaEvent, lambdaContext}) {
 	return door
 }
 async function doorWorkerLiteOpen({workerEvent}) {
+	// FindWord VaultSystem: a worker's lighter door, which looks for the access key in the same places
 	let sources = [] // the same Nuxt worker as doorWorkerOpen, so the same places its environment variables may be, under this door's own codes, so a log says which door decrypted, and so the two can differ the day a hosted module's entry point finds keys somewhere else
 	if (defined(typeof process) && process.env) {
 		sources.push({note: 'e10', environment: process.env})

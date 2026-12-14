@@ -16,7 +16,8 @@
 		"wrap": "node wrap.js && vitest run",
 		"sem": "node sem.js",
 		"wash": "node wash.js",
-		"upgrade-wash": "node wash.js upgrade"
+		"upgrade-wash": "node wash.js upgrade",
+		"xray": "node xray.js"
 	},
 	"dependencies": {
 		"@zootella/ergo": "link:../ergo/javascript",

@@ -462,6 +462,8 @@ noop(() => {
 //           |___/
 
 /*
+FindWord VaultSystem: the vault file's format, and the functions that read it
+
 The vault is a text file in a format of our own. A line that begins with == is a key, written == tags == value, where the tags are a comma list that names the key and says whether it's public. Every other line is a note. So the file is mostly prose, about where each key came from and how to replace it, written with no comment marks at all.
 
 We weighed the standard formats and kept this one. TOML fit best: a quoted key could hold our tag phrases, and only wrap would need a parser for it. But in TOML, as in dotenv and YAML, the notes are what a writer has to mark, with a # on every line, and our file is more notes than keys. JSON has no comments at all. No other program reads the vault, so a standard format would gain us familiarity and values of several lines, and we don't need those yet. A key whose value won't fit on one line, like a certificate, is the reason to look at TOML again.

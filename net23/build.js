@@ -10,13 +10,22 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 	await rm('dist', {recursive: true, force: true, maxRetries: 10, retryDelay: 100}) // With the retries the removal at the end of this function has, and for its reason: something else can still be writing into the tree as we empty it, like Docker, when a container has just run over dist.
 	await fs.ensureDir('dist') // empty the dist folder
 	// FindWord FileList: paths in net23 the Lambda build includes in dist, what a function ships
-	await fs.copy('.env', 'dist/.env') // copy lambda source files, persephone library files, serverless.yml and .env
+	await fs.copy('.env', 'dist/.env') // copy lambda source files, persephone library files, serverless.yml and .env; this copy holds the access key, and stays on this disk, since Serverless Framework leaves .env files out of the zip it uploads
 	await fs.copy('src', 'dist/src')
 	await fs.copy('persephone', 'dist/persephone') // Other files in the net23 folder are left behind; note net23.zip will gain pnpm-lock.yaml from pnpm install; it's not too big and having the exact dependency versions locked in the deployed artifact could be valuable for debugging.
 
 	let c = await fs.readFile('serverless.yml', 'utf8')
 	c = c.split(/\r?\n/).filter(line => !line.includes('BuildRemove')).join('\n') // Strip lines marked BuildRemove; they let serverless-offline emulate API Gateway-style; we deploy to Lambda Function URLs instead.
-	c = c.replace('${env:ACCESS_K10_SECRET}', "'{{resolve:secretsmanager:cold3/k10}}'") // Local code gets the key from .env; deployed, it comes from AWS Secrets Manager; the key is not in the zip file nor sent to Amazon as part of the deploy.
+	/*
+	FindWord VaultSystem: the Lambda build, which hands AWS a reference to the access key and never the key
+
+	The line below swaps the access key's place in serverless.yml for a reference to AWS Secrets Manager. Local code gets the key from .env. Deployed, the deploy carries only the reference, and CloudFormation reads the key from Secrets Manager during the stack update and writes it into the function's configuration, where the running code finds it as an ordinary environment variable. The key is not in the zip, and no part of the deploy sends it to Amazon.
+
+	We don't let the framework read the key from .env for the deploy, the way it reads the other values in that file. It resolves a value like that when it packages, and writes the value itself into the compiled template, its state file and the deployment bucket, which its own documentation warns are less protected places.
+
+	The reference only works once someone has stored the key in Secrets Manager, by hand, one time: in the AWS console, in the region of the stack, store a new secret of the type for other secrets, as plaintext rather than key and value, pasting the whole value with its tracer and nothing around it, under the name the reference gives. $ aws secretsmanager describe-secret --secret-id <that name> shows that it's there without fetching it.
+	*/
+	c = c.replace('${env:ACCESS_K10_SECRET}', "'{{resolve:secretsmanager:cold3/k10}}'")
 	await fs.writeFile('dist/serverless.yml', c)
 
 	// make a package.json for dist based on net23's, with icarus's dependencies merged in
