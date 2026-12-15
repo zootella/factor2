@@ -185,8 +185,8 @@ async function checkBrowsers(browsers) {
 }
 
 // net23/build.js assembles dist, the files a deploy would send to Lambda, and net23/src/portable.js in it has to load and answer in the image Amazon publishes for the runtime our functions ask for, which Docker runs here on the same kind of chip. Each plant changes what the image sees in one way, and has to fail with the words given here.
-const lambda_image = 'public.ecr.aws/lambda/nodejs:22' // Amazon's own image for Node 22 on Amazon Linux, with the program inside it that invokes a handler the way Lambda does
-const lambda_expects = {node: 'v22.', platform: 'linux', chip: 'arm64'} // what the function has to find itself running on
+const lambda_image = 'public.ecr.aws/lambda/nodejs:26' // Amazon's own image for Node 26 on Amazon Linux, with the program inside it that invokes a handler the way Lambda does
+const lambda_expects = {node: 'v26.', platform: 'linux', chip: 'arm64'} // what the function has to find itself running on
 const lambda_plants = [
 	{
 		name: 'a stale import',

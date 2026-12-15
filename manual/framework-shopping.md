@@ -24,7 +24,7 @@ A car is totaled when repairing it costs more than the car is worth. A repair of
 
 The waste of throwing a site away is the smaller cost. The same complexity and coupling that totaled it were there all along, and the team paid for them in every sprint, in changes that took longer and broke more than they should have.
 
-So we hold each candidate up to one concrete picture. Two years from now we change something large: the framework itself, or the host we deploy to, or one of the major modules inside the site, like the store for shared state or the library of components. We want the framework with which each of those is a set of edits, and the car is still worth repairing. The published accounts suggest that is within reach. Lovable moved about 400 routes from one framework to another a group at a time, with both running side by side, and its engineer called an earlier all-at-once rewrite "one of my big professional regrets". A good choice now makes it less likely we'll need to start over, and makes it cheaper if we do. The values below are different views of that one aim.
+So we hold each candidate up to one concrete picture. Two years from now we change something large: the framework itself, or the host we deploy to, or one of the major modules inside the site, like the store for shared state or the library of components. We want the framework with which each of those is a set of edits, and the car is still worth repairing. The published accounts suggest that is within reach. Lovable moved a large site from one framework to another a group of routes at a time, as the section on flexibility tells, and its engineer called an earlier all-at-once rewrite "one of my big professional regrets". A good choice now makes it less likely we'll need to start over, and makes it cheaper if we do. The values below are different views of that one aim.
 
 ### General use case
 
@@ -32,7 +32,7 @@ We evaluate each framework against one kind of site: a standard social media web
 
 Such a site has users, content and a feed. A user proves who they are in one of several ways, secures the account in ways they choose, and stays signed in between visits. They write posts and upload pictures and other media, and the site shows posts in a feed. Permissions are granular: a user manages their own content and decides whether each thing is public or visible only to certain other users, and staff administer the users.
 
-It is a destination where people have identities and their data persists, and the whole site is ours to build. A brochure for a client is a different kind of site, and so is one feature added to a large web property that other teams run, and a framework that serves either of those well may serve this one less well.
+It is a destination where people have identities and their data persists, and the whole site is ours to build. The section on comprehensive frameworks says which other kinds of site a framework may have been made for instead.
 
 We keep the use case this general. Designing the accounts, the permissions and the feed is beyond this exploration, which only has to hold them in mind: a candidate has to be a good place to build all of that.
 
@@ -44,9 +44,12 @@ They come in kinds:
 
 - **The pipeline** turns our source into what ships: the bundler, the compilers, and the processing of styles. Vite, Rollup and its successor Rolldown, esbuild, webpack, Turbopack and PostCSS are examples.
 - **The front end** is what a page is written in and built from: the interface library, like Vue, React or Svelte, with its router, its store for shared state, its library of components and its styling.
-- **The runtime** is what answers a request on the server: the server engine, the HTTP layer beneath it, and the adapter for a host.
+- **The runtime** is what answers a request on the server: the server engine and the HTTP layer beneath it.
+- **The host adapter** stands between a framework and a host, and turns what the framework builds into what that host runs. When the framework's own makers write it, it is part of the framework. When someone else writes it, because the framework was made for a different host, it is a principal module in the fullest sense: a separate project, with its own maintainers, versions and gaps, that every deploy depends on.
 
-In cold3's site, on Nuxt, the principal modules are Vue, Vue Router, Pinia and Tailwind on the front end, Vite in the pipeline, and Nitro and h3 in the runtime.
+In cold3's site, on Nuxt, the principal modules are Vue, Vue Router, Pinia and Tailwind on the front end, Vite in the pipeline, and Nitro and h3 in the runtime. Its host adapter is a preset inside Nitro, so it comes from the framework's own team.
+
+Next.js on Cloudflare shows the other case, twice over. OpenNext is an independent project that takes the output of a Next.js build and converts it for hosts other than the one Next.js was made for. vinext, from Cloudflare, goes further and doesn't use that build at all: it is a plugin for Vite that reimplements the Next.js API, so a Next.js application builds without Next.js's own build. Cloudflare's documentation now recommends vinext for new projects and says it "is in beta", and keeps OpenNext for applications that can't yet move. A site on either depends on a second team keeping pace with the framework, and with vinext it runs on a reimplementation of that framework by a company other than its makers.
 
 A principal module is a project of its own. It has its own maintainers, its own funding, its own roadmap and its own major versions, and several frameworks often share one: Nitro is the server engine under Nuxt and, in whole or in part, under others. So a framework can look settled at its surface while a part beneath it is brand new, or is about to change a great deal. A framework can also fall behind one of its own parts. cold3's notes on its packages record this: its HTTP layer, its bundler and its router each held at an old major version because Nuxt hadn't yet taken the new one. A site in that position waits either way. The old version of the part may stop getting fixes, since its maintainers point everyone to the new one, and when the framework does move, the site moves with it, through whatever the part changed.
 
@@ -82,7 +85,7 @@ The measure of flexibility is how much of our code stays ours. Every line that c
 
 Teams in the survey named this from the other side. In State of JS 2025, lock-in drew 107 mentions among the troubles with full stack frameworks, and too opinionated and lack of flexibility drew 73 and 66. Several of the published accounts turn on a framework that had one kind of application in mind. Railway passed over a newer router because it "leans heavily into server-first patterns, and our product is intentionally client-driven", and SingleStore wrote that "our application is different from the types of applications Next.js is designed for". A framework's opinions are part of its value, since they are decisions we don't have to make. What matters is what happens when we disagree with one: whether there is a supported way to do it differently, or only a fight.
 
-A flexible framework also keeps the choice open. A change of framework can go anywhere from a set of light, mechanical edits to throwing the code away and carrying over only the requirements, and how much of the code is plain JavaScript decides where on that range a project lands. Daniel Roe, who leads Nuxt's core team, wrote in the survey's conclusion that with agents a project can now migrate easily, and that framework authors "can't count on inertia". We'd rather choose a framework that doesn't count on it.
+A flexible framework also keeps the choice open, which is the picture the introduction ends on: how much of a site is plain JavaScript decides whether a change of framework is a set of edits or a second build. Daniel Roe, who leads Nuxt's core team, wrote in the survey's conclusion that with agents a project can now migrate easily, and that framework authors "can't count on inertia". We'd rather choose a framework that doesn't count on it.
 
 Flexibility is partly the framework's and partly ours. Most frameworks leave more room than their tutorials use, and whichever we choose, we'll use it with intent: taking the power that is simple and efficient, and keeping our logic in files the framework never sees. So of each candidate we ask what it does when used that way: how it behaves when we decline a piece of it, how much it insists on owning, and how it gets along with pnpm, the host's tools and the current versions of what sits beside it.
 
@@ -108,11 +111,11 @@ A popular framework puts us in a crowd, and a crowd protects the people in it. W
 
 Popularity thins out quickly as a project moves away from the framework's core. A framework is the most used thing in its own ecosystem, and its principal modules, with the others a real site needs around them, like a sign-in library or a maker of sharing cards, are each used one or two orders of magnitude less. Under the most popular framework, a module two steps down still has a large community. Under a framework ten times smaller, the same two steps arrive at a module with tens of thousands of downloads a week, a handful of maintainers, and too few users for anyone to be sure a bug gets noticed, let alone fixed. A principal module also inherits the scale of what it serves: Pinia will never have Zustand's numbers, because Vue is smaller than React. So we look at a candidate's popularity where we'd actually stand, among the modules we'd depend on, and `pnpm sem` already reports weekly downloads for whatever we install.
 
-The same thinning happens where a framework meets a host. The most popular framework on the third most popular host is still a big crowd. A smaller framework on that host is a small one, and a problem there turns up a couple of search results and an open pull request. It works the other way as well: a framework's numbers say little about how many of its users deploy where we do. Pluslide, which runs on Cloudflare, left the most used framework of all, writing that "if you are not on Vercel, you are a second-class citizen", and that the adapter it depended on kept it from taking new versions of the framework as they came out. So we ask of each candidate how many people run it on our host, and who maintains the piece that connects the two.
+The same thinning happens where a framework meets a host. The most popular framework on the third most popular host is still a big crowd. A smaller framework on that host is a small one, and a problem there turns up a couple of search results and an open pull request. It works the other way as well: a framework's numbers say little about how many of its users deploy where we do. Pluslide, which runs on Cloudflare, left the most used framework of all, writing that "if you are not on Vercel, you are a second-class citizen". So we ask of each candidate how many people run it on our host, and who maintains the piece that connects the two.
 
 Configuration thins the crowd a third way. Many frameworks can be set up to render in several different ways, and only one of those is what most of its users choose. A very popular framework configured in a way few of its users pick can leave us in a smaller crowd than a less popular framework used the way nearly everyone uses it. We want universal rendering, as the challenges below describe it, so for each candidate we ask whether that is its mainstream configuration or a side road.
 
-A crowd also brings selection. For any need, a larger ecosystem offers more modules to choose among, and React's is the largest: there are more sign-in libraries for it, and more sets of well-made controls with light and dark modes, than for any other. Having several to choose from matters when we apply the tests in our briefing on portability, since most candidates for a job fail one of them.
+A crowd also brings selection. For any need, a larger ecosystem offers more modules to choose among, and React's is the largest: there are more sign-in libraries for it, and more sets of well-made controls with light and dark modes, than for any other. Having several to choose from matters when we apply the tests in our briefing on portability, since most of the modules offered for a job fail one of them.
 
 Popularity matters to an agent the way it matters to a person, up to a point. Claude has read more code, more questions and more answers for a widely used framework than for a niche one, and the writing on choosing a framework in 2026 counts that as a criterion, alongside the size of the pool of people to hire. Two things temper it. The advantage levels off: past the point where there is enough written about a framework to work in it fluently, more adds little, much as a developer who has read twenty books on a subject isn't four times as able as one who has read five. And nobody has published a measurement. The pieces we read argue from the volume of training data, and none reports a controlled comparison of agents working in different frameworks. A popular framework with a long history also carries its older generations into that training, as the section on settled frameworks describes.
 
@@ -143,9 +146,9 @@ Platform companies know this is the fear, and they answer it in writing. When th
 
 A right to fork isn't sovereignty unless someone could use it. When the company behind Rome wound down, the maintainers had the code, under an open license, and still had to start over under a new name, because they held no access to the package's name on npm, its editor extension or its community's chat. So we ask who holds a project's keys: who can publish its package, who owns its name and its domain, and what its governance document says happens when a maintainer leaves.
 
-For a site, the plainest sign of sovereignty is how a framework treats hosts. In State of JS 2025, lock-in drew 107 mentions among the troubles with full stack frameworks, deployment 99, and one host by name 57. For years Next.js had no formal contract with any platform but its maker's, and a separate project, OpenNext, had to work out its build output from outside to run it anywhere else. In March 2026 Next.js shipped a stable adapter interface designed together with OpenNext, Cloudflare, Netlify, Google Cloud and AWS, which is a move toward sovereignty made under pressure from its users. Of each candidate we ask the same things: whether the project itself builds and tests for each host or leaves that to outsiders, and whether a new version works on our host the day it's released or months after.
+For a site, the plainest sign of sovereignty is how a framework treats hosts. In State of JS 2025, one host, by name, drew 57 mentions among the troubles with full stack frameworks, beside the counts for lock-in and deployment that other sections give. For years Next.js had no formal contract with any platform but its maker's, and a separate project, OpenNext, had to work out its build output from outside to run it anywhere else. In March 2026 Next.js shipped a stable adapter interface designed together with OpenNext, Cloudflare, Netlify, Google Cloud and AWS, which is a move toward sovereignty made under pressure from its users. Of each candidate we ask the same things: whether the project itself builds and tests for each host or leaves that to outsiders, and whether a new version works on our host the day it's released or months after.
 
-Money decides much of this, which is why this value sits beside the last. A project grows popular, its core contributors want to work on it for a living, and investors ask how it will become a business that keeps its customers. An honest answer is hard to find, and the easy one is to make the free tool the entrance to a paid service. Our briefing on portability tells one such story from our own stack: the library that runs our sign-in passed to another team, which keeps it patched for security and builds its own product forward, and that team has since been acquired by a host. The far end of that road is a service that holds something a site can't afford to lose, like its users' identities, and we don't build on one of those at any price.
+Money decides much of this, which is why this value sits beside the last. A project grows popular, its core contributors want to work on it for a living, and investors ask how it will become a business that keeps its customers. An honest answer is hard to find, and the easy one is to make the free tool the entrance to a paid service. Our briefing on portability tells one such story from our own stack: the library behind our OAuth flow passed to another team, which keeps it patched for security and builds its own product forward, and that team has since been acquired by a host. The far end of that road is a service that holds something a site can't afford to lose, like its users' identities, and we don't build on one of those at any price.
 
 Any framework may come to this in time. So we look for the ones farthest from it today: a project with balanced governance, more than one employer among its maintainers, the money it needs without a debt to a single patron, and each host treated as a first-class target. And we keep watching after we choose.
 
@@ -185,13 +188,13 @@ Before maturity, a framework isn't finished. Its version is below 1.0 or only ju
 
 After maturity, a framework ages. It carries its history: an older bundler, an older module format, and a second way of doing each thing kept so that old projects still run. A Next.js project scaffolded a few years ago and still building with webpack is an example. Next.js 16 made a new bundler the default in October 2025, and a project with a custom webpack setup now has to opt out of it to build at all. An aging framework's documentation describes two generations, its community spends its effort on migration, and the teams that maintain sites on it do so while looking elsewhere. The survey found this of the most used framework, which lost satisfaction as it gained use.
 
+Dan McKinley's essay [Choose Boring Technology](https://mcfunley.com/choose-boring-technology) is the usual argument for the stretch between those two. A team has a small supply of what he calls innovation tokens, about three, and anything new and little understood spends one, so a team should spend them on what makes its product different and build the rest from technology whose failures are well known. A web framework isn't where we want to spend one. The essay's critics add the other half: a boring technology that has stopped improving costs a token too, since the team pays to stay on it.
+
 The third way to miss is the hardest to see coming. The field is open again: satisfaction with the long-time leader has fallen, and a generation of newer frameworks has arrived, several of them loved by the people who use them. Suppose one of those is truly good. Its makers had our complaints and our values and did excellent work, it scores well on nearly everything in this document, and it has just become mature enough to trust. Choosing it is a bet that it keeps growing: that in a year more hosts support it officially, many more teams run it and find its bugs before we do, and enough is written about it that the next coding models know it well. An established framework has all of that already. The risk is that the growth never comes. The framework stays celebrated and small, indefinitely, the hosts that had it on their list never make it a first-class target, and we are left where the section on popularity says a small crowd leaves us.
 
 Being loved doesn't predict being adopted. In the State of JS surveys one interface library has had the highest satisfaction of any for five years running, and about a tenth of respondents use it. In the same years another framework went, in the survey's words, "from virtually unknown to serious contender". Both were admired early, and one crossed over. Geoffrey Moore's book *Crossing the Chasm* is the standard account of that gap, between the enthusiasts who adopt a technology because it is good and the majority who adopt it because others have.
 
 No measure settles which side of the gap a framework will end on, and some of this is judgment. We can still make it a judgment we could be wrong about in a checkable way. We judge a candidate at the size it is today, and ask whether we'd still choose it if it never grew; when the answer leans on growth, we say that we're making a bet. We read its direction as well as its size: weekly downloads over the past two years, its share in each year's survey, how many hosts document it as a supported target, which companies run it in production and have written about it, and how many people from how many employers maintain it. And we write down, when we choose, what we expect those to be a year on, so that a later session can look.
-
-Dan McKinley's essay [Choose Boring Technology](https://mcfunley.com/choose-boring-technology) is the usual argument for the middle. A team has a small supply of what he calls innovation tokens, about three, and anything new and little understood spends one, so a team should spend them on what makes its product different and build the rest from technology whose failures are well known. A web framework isn't where we want to spend one. The essay's critics add the other half: a boring technology that has stopped improving costs a token too, since the team pays to stay on it.
 
 So of each candidate we ask how long it has been past 1.0, how long its current major line has been out, who runs it in production at scale and has written about it, and whether its principal modules are themselves released versions. The section on modern frameworks asks whether it has kept up, and the two together describe the stretch we want.
 
@@ -275,7 +278,7 @@ In the evaluation we run it in each candidate's fresh project, and it gives us t
 
 ## Challenges for evaluation
 
-These are the paces we put each candidate through. Each is small and chosen because it exercises a great deal, and we build the same ones the same way in every candidate and record the same facts, so the results can sit side by side. They run in this order, each on top of the one before.
+These are the paces we put each candidate through. Research comes first and is cheap: we read about the whole field against the values above, and that narrows it to a short list. Building is dearer, so only the short list gets these. Each is small and chosen because it exercises a great deal, and we build the same ones the same way in every candidate and record the same facts, so the results can sit side by side. They run in this order, each on top of the one before.
 
 ### Hello World
 
@@ -364,3 +367,116 @@ This one also passes or fails first: a person completes the flow or they don't. 
 ## Candidates
 
 (also, i have a secret short list of pre-approved candidates, ill explain)
+
+This is the wider list, from which a short list comes next. Everything here was read on December 15, 2026: versions, dates and weekly downloads from the npm registry, stars from GitHub, and the rest from each project's own pages and each host's documentation. Downloads are npm's raw weekly count, which includes automated installs, so they show scale and not exact use.
+
+### How we searched
+
+We wanted a list no single source decided, so we drew names from several and noted which sources named each.
+
+- **Hosts' own lists.** Which frameworks each serverless host documents as supported: Cloudflare, Netlify, Vercel, AWS Amplify, Deno Deploy and Firebase App Hosting. Cloudflare's has two parts, the framework guides, whose order reflects in part what Cloudflare promotes, and the plainer list of frameworks its tool detects and configures unaided.
+- **Surveys.** State of JS for 2024, 2025 and 2026, the last released on December 10, 2026, with State of React 2025 and the Stack Overflow surveys of 2025 and 2026. The percentages below are computed from State of JS's public data: usage is the share of respondents who have used a framework, and satisfaction is the share of those users who would use it again. The 2026 edition had 2,627 respondents against 13,002 the year before, so its figures for small frameworks are rough.
+- **npm.** Weekly downloads, current version, first release and the date of 1.0 for about fifty packages.
+- **Each project's own pages,** for what it says it is for, how it renders, what it is built on, who maintains it and how it reaches Workers.
+- **The edges of the field.** Server frameworks, the batteries-included frameworks in the manner of Rails, HTML over the wire, and what launched in 2025 and 2026, so that nothing was left out unseen.
+- **Coverage by family.** For each interface library we named its full stack frameworks: React, Vue, Svelte, Solid, Angular, Qwik and Preact.
+
+A framework is a candidate when it is open source, alive and released, takes a site from the page to the server, can render universally as the counter challenge defines it, and reaches Cloudflare Workers and other serverless hosts by a supported path.
+
+| Candidate | Interface | Weekly downloads | Used, 2026 | Satisfied, 2026 | 1.0 | Current major since | Other hosts listing it, of five | Maintainers employed by |
+|---|---|---|---|---|---|---|---|---|
+| Next.js | React | 95.3M | 60.4% | 49.9% | Oct 2016 | Oct 2025 | 5 | Vercel |
+| Astro | any, as islands | 13.9M | 34.6% | 95.6% | Aug 2022 | Jun 2026 | 4 | Cloudflare |
+| Nuxt | Vue | 3.8M | 24.0% | 76.6% | Jan 2018 | Jul 2025 | 5 | Vercel |
+| SvelteKit | Svelte | 5.4M | 20.9% | 89.1% | Dec 2022 | Oct 2026 | 4 | the Svelte team, in part at Vercel |
+| TanStack Start | React, Solid | 18.2M | 14.8% | 90.4% | Oct 2026, declared stable | Oct 2026 | 3 | independent, sponsored |
+| React Router | React | 4.7M for its framework package | not tracked | not tracked | Nov 2024 as a framework | Jun 2026 | 2 | Shopify |
+| Solid 2 | Solid | 285K for SolidStart | 4.4% for SolidStart | 78.1% | May 2024 for SolidStart | Nov 2026 | 3 | volunteers, sponsored |
+
+The survey's direction over three years is as telling as its level. Next.js's use rose from 54.5% to 60.4% while its satisfaction fell from 68.7% to 49.9%, so that half of the people who have used it now would not choose it again. Astro's use rose from 23.0% to 34.6% with satisfaction steady near 95%. SvelteKit rose from 16.6% to 20.9% and Nuxt from 22.7% to 24.0%, with Nuxt's satisfaction slipping from 81.6% to 76.6%. TanStack Start entered the survey in 2026 already at 14.8%, after leading the write-in answers the year before. State of JS has never listed React Router as a framework; under its old name, Remix, satisfaction fell from 80.2% to 56.8%, and in State of React 2025 React Router itself had 82.7%.
+
+### Candidates this round
+
+#### Nuxt
+
+[nuxt.com](https://nuxt.com) · [GitHub](https://github.com/nuxt/nuxt) · [npm](https://www.npmjs.com/package/nuxt)
+
+"The Full-Stack Vue Framework", and the one cold3 runs on. Version 4.7.1, with 4.0 released in July 2025 and Nuxt 3 at the end of its support since July 2026. Universal rendering is its default and its mainstream use. It is built on Vite, Nitro and h3, with Vue Router, and Pinia is the store Vue recommends. Its host adapter is a preset inside Nitro, kept by the same team, and Nitro has presets for some two dozen hosts. Every host we checked lists Nuxt, though Firebase lists it as community supported. Its team joined Vercel in July 2025, with a written promise of the MIT license, open governance and a vendor-neutral Nitro.
+
+To watch: Nuxt 5 is scheduled, estimated for the end of 2026 and not yet released, and it is built on Nitro 3, still a release candidate, and h3 2. That move changes server APIs and the syntax of route rules, and it lands inside our two years. Its documentation is in TypeScript. Cloudflare lists it below the fold in its guides and fourth among the frameworks its tool configures unaided.
+
+#### SvelteKit
+
+[svelte.dev](https://svelte.dev/docs/kit) · [GitHub](https://github.com/sveltejs/kit) · [npm](https://www.npmjs.com/package/@sveltejs/kit)
+
+"A framework for rapidly developing robust, performant web applications using Svelte." Version 3.5.3, with 3.0 released in October 2026 and 1.0 in December 2022. The server renders first and then a client router "takes over subsequent navigations", which is universal rendering as its default. It is built on Vite with its own server runtime and router, and state is Svelte's own runes with no separate store. The Svelte team maintains its Cloudflare adapter. Its documentation shows JavaScript and TypeScript both. Four of the five other hosts list it.
+
+To watch: 3.0 is ten weeks old. Remote functions and asynchronous components, which the team calls its top priority, are still experimental behind flags, so its way of fetching data may be about to gain a second generation. Svelte 5 itself changed how components declare reactivity in 2024. Some of its core team has worked at Vercel, which we couldn't confirm for 2026.
+
+#### Next.js
+
+[nextjs.org](https://nextjs.org) · [GitHub](https://github.com/vercel/next.js) · [npm](https://www.npmjs.com/package/next)
+
+"A React framework for building full-stack web applications", and the most used by a wide margin. Version 16.5.2. Its default is the App Router, built on server components. The older Pages Router does classic universal rendering and is "still supported and being improved". It is built on Turbopack with its own server and router, and Vercel maintains it.
+
+To watch: it is the hardest candidate to square with our slice. Its own documentation lists only Vercel and Bun as verified adapters and says Cloudflare and Netlify are working on theirs. On Workers today it runs through [OpenNext](https://opennext.js.org/cloudflare), a community adapter, or [vinext](https://github.com/cloudflare/vinext), Cloudflare's reimplementation of its API on Vite, which Cloudflare recommends and whose own notes say to use it in production with caution. Universal rendering as we mean it is its older, second road. It was at the center of the severe server components vulnerability of December 2025 and has had a monthly security release since July 2026. It stays a candidate because it is the mainstream, and every other candidate is measured against the crowd it has.
+
+#### React Router
+
+[reactrouter.com](https://reactrouter.com) · [GitHub](https://github.com/remix-run/react-router) · [npm](https://www.npmjs.com/package/react-router) · [npm, framework package](https://www.npmjs.com/package/@react-router/dev)
+
+"A multi-strategy router for React. You can use it maximally as a React framework or as minimally as you want." In framework mode it is what Remix became: Remix 1 and 2 were merged into React Router 7 in November 2024. Version 8.5.4, with 8.0 released in June 2026. Server render with client navigation, through loaders and actions, is its default, and server components are marked unstable, so universal rendering is its main road. It is a Vite plugin with its own router, and the server is ours to choose. On Workers it uses Cloudflare's Vite plugin, with a template and guide that Cloudflare maintains. The Remix team at Shopify maintains it, under open governance since June 2025.
+
+To watch: the library has 85 million weekly downloads, most of them as a router inside other things, and its framework package has 4.7 million, which is the fairer measure. Only two of the five other hosts list it by name. Its own team's attention is now divided with Remix 3.
+
+#### TanStack Start
+
+[tanstack.com/start](https://tanstack.com/start) · [GitHub](https://github.com/TanStack/router) · [npm](https://www.npmjs.com/package/@tanstack/react-start)
+
+"A full-stack framework for React and Solid", grown from TanStack Router. Full server render with client navigation is its main model, with server components optional and experimental; its documentation says "You do not need React Server Components to use Start's server functions or SSR." It is built on Vite and its own router, with server functions, and recommends TanStack Query for data. Cloudflare is an official hosting partner and both sides document the Workers path. Its makers are independent and funded by sponsors, Cloudflare, Vercel and Netlify among them. It is where several of the teams in the published accounts went.
+
+To watch: it was declared stable on October 13, 2026, two months ago, which makes it the bet the section on maturity describes. Its 18 million weekly downloads look high beside its age and we haven't explained them. Its typed routing is the feature it is proudest of, so it is likely at the intended level for TypeScript. It had a cross-site scripting vulnerability in September 2026.
+
+#### Astro
+
+[astro.build](https://astro.build) · [GitHub](https://github.com/withastro/astro) · [npm](https://www.npmjs.com/package/astro)
+
+"The web framework for content-driven websites." Version 7.5.2, with 1.0 in August 2022. It is the second most used full stack framework in the survey and the best liked, and it takes components from any interface library as islands in a page. Its team maintains its Cloudflare adapter, and since January 2026 its team works at Cloudflare.
+
+To watch: its model is not ours. A page is static by default, with server rendering by request, and its client router fetches the next page's HTML and swaps it in, where universal rendering fetches only data and renders in the browser. Its own documentation sets it apart from frameworks for signed-in applications. It is a candidate because of its size and its standing on our host, and the question for the short list is whether a destination site with accounts is on its main road at all.
+
+#### Solid 2
+
+[solidjs.com](https://www.solidjs.com) · [docs](https://docs.solidjs.com) · [GitHub](https://github.com/solidjs/solid) · [npm](https://www.npmjs.com/package/solid-js) · [SolidStart on npm](https://www.npmjs.com/package/@solidjs/start)
+
+Solid has had the highest satisfaction of any interface library in the State of JS surveys for years, 91.5% in 2026, with 13.9% of respondents having used it. Its full stack framework was SolidStart, 1.0 in May 2024. Solid 2.0 became stable in November 2026 and folded the framework in: "Fullstack is now built in. Everything SolidStart did ships with Solid 2." It builds on Vite, with Nitro optional, and reaches Workers through Cloudflare's Vite plugin. Volunteers maintain it, funded by sponsors.
+
+To watch: it has been through two major transitions in four months, its ecosystem is still moving to version 2, and Cloudflare's own guide still describes version 1 and calls its support beta. It is the smallest crowd on this list by far, and the plainest case of loved and not adopted: SolidStart's use in the survey went from 3.0% to 4.4% in three years.
+
+### Identified and not included
+
+Each of these is a real full stack option that we looked at and left out this round, with the reason. The closest calls come first.
+
+- **[Remix 3](https://remix.run)** ([GitHub](https://github.com/remix-run/remix), [npm](https://www.npmjs.com/package/remix)). A new framework from the React Router team at Shopify, "a cohesive stack built on Web APIs", and no longer React: it has its own interface runtime. 3.0 shipped on October 1, 2026. Left out because it is ten weeks old, its interface runtime has no ecosystem yet, and it has no first-party path to Workers; Cloudflare's guide relies on a third-party plugin. Worth another look in a year.
+- **[Vike](https://vike.dev)** ([GitHub](https://github.com/vikejs/vike), [npm](https://www.npmjs.com/package/vike)). A flexible alternative that works with React, Vue or Solid and embeds in any server, with universal rendering as its main road. Left out because it is still before 1.0, has about 163,000 weekly downloads, and plans to move its npm package to a proprietary license with a fee for larger organizations, which would take it out of our slice.
+- **Assembling it ourselves**, with Vite, a server like [Hono](https://hono.dev), and an interface library. Hono is excellent on Workers, with 128 million weekly downloads, and its author works at Cloudflare. Left out because Cloudflare's guides for React, Vue and Hono each set up a client-only page beside an API, with no server render, so universal rendering on this road means writing the server entry, the hydration and the handoff of data by hand. [HonoX](https://github.com/honojs/honox), Hono's own full stack layer, calls itself alpha.
+- **[Analog](https://analogjs.org)** ([npm](https://www.npmjs.com/package/@analogjs/platform)), the full stack framework for Angular. Left out because it has about 43,000 weekly downloads, Angular requires TypeScript, and it already depends on the release candidate of Nitro 3.
+- **[Waku](https://waku.gg)** ([npm](https://www.npmjs.com/package/waku)), "the minimal React framework". Left out because it is at a release candidate with no stable 1.0, and it is built on server components with no mode without them.
+- **[Qwik](https://qwik.dev)** ([npm](https://www.npmjs.com/package/@builder.io/qwik)). Left out because version 2 is at a release candidate, version 1 has about 52,000 weekly downloads, and its governance since its sponsor stepped back is unclear.
+- **[RedwoodSDK](https://rwsdk.com)** ([npm](https://www.npmjs.com/package/rwsdk)), "a React framework for Cloudflare". Left out because it runs on Cloudflare alone, which is outside our slice, and it is built on server components.
+- **[Void](https://github.com/voidzero-dev/void)**, launched in October 2026 by the company behind Vite, which our research reports has joined Cloudflare; we haven't confirmed that ourselves. Left out because it deploys to Cloudflare alone and is two months old.
+- **[One](https://onestack.dev)**. Left out because its site calls it alpha and its purpose is one codebase for web and native apps, which we don't need.
+- **[Fresh](https://usefresh.dev)**, from Deno, on Preact. Left out because it is made for Deno first and renders islands with no client router.
+- **[Marko Run](https://markojs.com)**. Left out because it is in beta, has about 3,000 weekly downloads and no adapter for Cloudflare.
+
+### Easily excluded
+
+These came up in the search and are outside what we're choosing, each for a plain reason.
+
+- **Made for documentation and static sites:** Docusaurus, Gatsby, VitePress, Eleventy, Hugo and the other static generators the hosts list. Our own manual runs on one. A social site with accounts isn't what they are for.
+- **Server frameworks with no page side:** NestJS, Elysia, Express, Fastify, and Nitro used alone. Each could be the server half of something, and none is a full stack framework.
+- **Batteries-included frameworks that need a long-lived server:** AdonisJS, Wasp, Meteor, Sails, and the original RedwoodJS. None targets Workers.
+- **Not frameworks:** EmDash is a content management system on Astro; fate is a data client; HTMX and Inertia are ways of building, to be paired with a server; Ripple is an interface library; Vinxi is a toolkit its users have left; Lit's server rendering is an experimental library.
+- **Not ready:** Foldkit is at version 0 and tells people to wait for its successor, Effect UI, which isn't released.
+- **Dormant or gone:** Blitz, Enhance, Brisa, Nue, Rakkas, and `@lazarv/react-server`, whose repository was archived in September 2026.
+- **For another job:** Expo, for mobile apps; Hydrogen, for Shopify stores; rari, which needs a Rust server.

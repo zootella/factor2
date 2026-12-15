@@ -48,6 +48,7 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 		},
 		onlyBuiltDependencies: ['sharp'], // pnpm 10 blocks postinstall scripts by default; sharp needs theirs to set up its native binaries.
 	}
+	p1.packageManager = JSON.parse(await fs.readFile('../package.json')).packageManager // dist is a project of its own, so name the pnpm the repository pins; without this the pnpm installed on the workstation runs here at its own version, and a newer one no longer reads the settings above
 	await fs.writeFile('dist/package.json', JSON.stringify(p1, null, '\t'))
 
 	// also place npmrc and pnpm workspace files alongside package.json in dist
