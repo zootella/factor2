@@ -189,7 +189,7 @@ async function main() {
 	}
 
 	// read pnpm-lock.yaml for the version installed to satisfy each declared range
-	let lockfile = yaml.parse(fs.readFileSync('pnpm-lock.yaml', 'utf8'))
+	let lockfile = yaml.parseAllDocuments(fs.readFileSync('pnpm-lock.yaml', 'utf8')).at(-1).toJS() // the lockfile can hold more than one YAML document: when the project pins pnpm, a short document about pnpm itself comes first, and the project's own is last
 	let versionMap = new Map()
 	for (let [, data] of Object.entries(lockfile.importers || {})) {
 		let allDeps = {...data.dependencies, ...data.devDependencies}

@@ -40,28 +40,21 @@ async function main() { // build a lean net23/dist/.serverless/net23.zip with th
 	} // and additionally the icarus dependencies
 	delete p1.dependencies.icarus // but not the icarus workspace dependency "*"; we have icarus' dependencies and its code is coming
 	delete p1.dependencies['@zootella/ergo'] // nor the link to ergo, which means nothing off this workstation; its code is coming too
-	p1.pnpm = { // pnpm can't fake platform from the CLI; it reads supportedArchitectures from package.json.
-		supportedArchitectures: { // install optional deps for Lambda's platform, not the build machine's
-			os: ['linux'], // Amazon Linux 2023
-			cpu: ['arm64'], // Graviton
-			libc: ['glibc'], // pnpm ignores this and installs musl too; we delete musl after install.
-		},
-		onlyBuiltDependencies: ['sharp'], // pnpm 10 blocks postinstall scripts by default; sharp needs theirs to set up its native binaries.
-	}
-	p1.packageManager = JSON.parse(await fs.readFile('../package.json')).packageManager // dist is a project of its own, so name the pnpm the repository pins; without this the pnpm installed on the workstation runs here at its own version, and a newer one no longer reads the settings above
+	p1.packageManager = JSON.parse(await fs.readFile('../package.json')).packageManager // dist is a project of its own, so name the pnpm the repository pins; without this the pnpm installed on the workstation runs here at its own version
 	await fs.writeFile('dist/package.json', JSON.stringify(p1, null, '\t'))
 
-	// also place npmrc and pnpm workspace files alongside package.json in dist
-	await fs.writeFile(
-		'dist/.npmrc',
-		deindent`
-		node-linker=hoisted #flat layout so vercel nft doesn't trace into .pnpm symlink farm
-	`,
-	)
+	// place a pnpm workspace file alongside package.json in dist; it holds the settings for this install, and its presence stops pnpm from looking further upwards to the monorepo above
 	await fs.writeFile(
 		'dist/pnpm-workspace.yaml',
 		deindent`
-		#we place a blank file here to stop pnpm from looking further upwards to the monorepo above
+		nodeLinker: hoisted #flat layout so vercel nft doesn't trace into .pnpm symlink farm
+		supportedArchitectures: #install optional deps for Lambda's platform, not the build machine's; pnpm can't take these from the command line
+		  os: [linux] #Amazon Linux 2023
+		  cpu: [arm64] #Graviton
+		  libc: [glibc] #we delete musl after install, in case pnpm installs it too
+		allowBuilds: #pnpm runs an install script only for a package named true here, and fails the install over one that isn't named
+		  sharp: true #sharp needs its script to set up its native binaries
+		  '@reown/appkit': false #its script only compares versions of its own packages and prints advice
 	`,
 	)
 

@@ -7,8 +7,11 @@ packages:
   - side/portable # The early warning system for portability, which checks before a deploy that what we have will load and run at a provider; side holds tools beside the main workspaces, each a workspace in a folder of its own.
   - manual # our notes, sprintdocs and design documents, which VitePress shows on this machine and never publishes
 
-# esbuild's install script only swaps its Node launcher for the native binary, which arrives anyway as @esbuild/<platform>, so the manual's Vite runs without it, and naming it here keeps pnpm from asking.
-ignoredBuiltDependencies:
-  - esbuild
-  - workerd # Its install script only checks for the native binary, which arrives anyway as @cloudflare/workerd-<platform>, so wrangler runs workerd without it.
-  - sharp # Its install script only checks for the native binary, which arrives anyway as @img/sharp-<platform>, so persephone's sharp runs without it.
+# pnpm runs a package's install script only when it is named here as true, and fails the install over one that isn't named at all. Each of these is false: we know the script and don't need it run.
+allowBuilds:
+  esbuild: false # Its install script only swaps its Node launcher for the native binary, which arrives anyway as @esbuild/<platform>, so the manual's Vite runs without it.
+  workerd: false # Its install script only checks for the native binary, which arrives anyway as @cloudflare/workerd-<platform>, so wrangler runs workerd without it.
+  sharp: false # Its install script only checks for the native binary, which arrives anyway as @img/sharp-<platform>, so persephone's sharp runs without it.
+  dprint: false # Its install script only sets up the native binary ahead of time, which arrives anyway as @dprint/<platform>, and the formatter finds it there.
+  serverless: false # Its install script downloads the framework's binary ahead of time, and the command downloads it on first use when that hasn't happened.
+  '@reown/appkit': false # Its install script only compares versions of its own packages and prints advice. It reaches us through the wallet modules icarus declares.
