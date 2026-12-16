@@ -1,5 +1,5 @@
 summary:
-  generated: 2026dec15.2356.30211
+  generated: 2026dec16.0010.33169
   notes:
     build:
       "@scure/bip39": "build: mnemonic phrases for wrap"
@@ -60,11 +60,21 @@ summary:
     - "@aws-sdk/client-ses"
     - "@aws-sdk/client-sns"
     - "@aws-sdk/s3-request-presigner"
+    - "@supabase/supabase-js"
     - "@vercel/nft"
+    - "@wagmi/core"
+    - "@walletconnect/ethereum-provider"
+    - credit-card-type
     - fs-extra
+    - libphonenumber-js
+    - otpauth
     - semver
     - serverless
     - serverless-offline
+    - viem
+    - vue
+    - yaml
+    - zod
   📌 Exact version pinned:
     - dprint
     - oxlint
@@ -81,15 +91,10 @@ summary:
     - qrcode
     - sharp
     - vitepress
-    - vue-router
   🐣 Pre-1.0 version installed:
     - "@electric-sql/pglite"
     - dprint
     - sharp
-  ⏰ Current version 6+ months newer:
-    - "@supabase/supabase-js"
-    - otpauth
-    - vue-router
   🎁 Major new version available:
     - "@scure/bip39"
     - "@uppy/aws-s3"
@@ -162,7 +167,7 @@ modules:
     from: net23
     versions:
       declared: ^3.1008.0 on 2026mar12 9m old 🏺 Declared release 6+ months earlier than installed
-      installed: 3.1189.0 on 2026dec10 0m old
+      installed: 3.1190.0 on 2026dec14 0m old
       current: 3.1191.0 on 2026dec15 0m old
       latest: 3.1191.0 on 2026dec15 0m old
     downloads:
@@ -175,7 +180,7 @@ modules:
     from: net23
     versions:
       declared: ^3.1008.0 on 2026mar12 9m old 🏺 Declared release 6+ months earlier than installed
-      installed: 3.1189.0 on 2026dec10 0m old
+      installed: 3.1190.0 on 2026dec14 0m old
       current: 3.1191.0 on 2026dec15 0m old
       latest: 3.1191.0 on 2026dec15 0m old
     downloads:
@@ -188,7 +193,7 @@ modules:
     from: net23
     versions:
       declared: ^3.1008.0 on 2026mar12 9m old 🏺 Declared release 6+ months earlier than installed
-      installed: 3.1189.0 on 2026dec10 0m old
+      installed: 3.1190.0 on 2026dec14 0m old
       current: 3.1191.0 on 2026dec15 0m old
       latest: 3.1191.0 on 2026dec15 0m old
     downloads:
@@ -201,7 +206,7 @@ modules:
     from: net23
     versions:
       declared: ^3.1008.0 on 2026mar12 9m old 🏺 Declared release 6+ months earlier than installed
-      installed: 3.1189.0 on 2026dec10 0m old
+      installed: 3.1190.0 on 2026dec14 0m old
       current: 3.1191.0 on 2026dec15 0m old
       latest: 3.1191.0 on 2026dec15 0m old
     downloads:
@@ -264,9 +269,9 @@ modules:
     note: "provider: database; works local and deployed, worker and lambda"
     from: icarus
     versions:
-      declared: ^2.95.3 on 2026feb06 10m old
-      installed: 2.108.2 on 2026jun15 6m old
-      current: 2.120.1 on 2026dec15 0m old ⏰ Current version 6+ months newer
+      declared: ^2.95.3 on 2026feb06 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 2.120.0 on 2026nov30 0m old
+      current: 2.120.1 on 2026dec15 0m old
       latest: 2.120.1 on 2026dec15 0m old
     downloads:
       weekly: 63,664,389
@@ -317,7 +322,7 @@ modules:
     from: net23
     versions:
       declared: ^1.3.2 on 2026feb23 9m old 🏺 Declared release 6+ months earlier than installed
-      installed: 1.11.22 on 2026dec07 0m old
+      installed: 1.11.23 on 2026dec14 0m old
       current: 1.11.23 on 2026dec14 0m old
       latest: 1.11.23 on 2026dec14 0m old
     downloads:
@@ -367,8 +372,8 @@ modules:
     note: "widget: wallet connection state management; moves with wagmi/connectors"
     from: icarus
     versions:
-      declared: ^3.3.2 on 2026feb01 10m old
-      installed: 3.5.5 on 2026jun25 5m old
+      declared: ^3.3.2 on 2026feb01 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 3.6.10 on 2026nov30 0m old
       current: 3.6.10 on 2026nov30 0m old
       latest: 3.6.10 on 2026nov30 0m old
     downloads:
@@ -380,8 +385,8 @@ modules:
     note: "widget: wagmi uses this on the walletconnect flow, our code doesn't directly"
     from: icarus
     versions:
-      declared: ^2.23.8 on 2026mar10 9m old
-      installed: 2.23.10 on 2026jun24 5m old
+      declared: ^2.23.8 on 2026mar10 9m old 🏺 Declared release 6+ months earlier than installed
+      installed: 2.26.2 on 2026dec14 0m old
       current: 2.26.2 on 2026dec14 0m old
       latest: 2.26.2 on 2026dec14 0m old
     downloads:
@@ -393,8 +398,8 @@ modules:
     note: "validate: card brand detection from number"
     from: icarus
     versions:
-      declared: ^10.1.2 on 2026jan28 10m old
-      installed: 10.2.0 on 2026jun08 6m old
+      declared: ^10.1.2 on 2026jan28 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 10.3.1 on 2026oct13 2m old
       current: 10.3.1 on 2026oct13 2m old
       latest: 10.3.1 on 2026oct13 2m old
     downloads:
@@ -470,8 +475,8 @@ modules:
     note: "validate: phone number parsing and validation"
     from: icarus
     versions:
-      declared: ^1.12.36 on 2026jan30 10m old
-      installed: 1.13.7 on 2026jun18 5m old
+      declared: ^1.12.36 on 2026jan30 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 1.13.18 on 2026dec03 0m old
       current: 1.13.18 on 2026dec03 0m old
       latest: 1.13.18 on 2026dec03 0m old
     downloads:
@@ -521,9 +526,9 @@ modules:
     note: "test: totp library; in root for fuzz tests in level1"
     from: root
     versions:
-      declared: ^9.5.0 on 2026feb04 10m old
-      installed: 9.5.1 on 2026apr25 7m old
-      current: 9.6.0 on 2026nov02 1m old ⏰ Current version 6+ months newer
+      declared: ^9.5.0 on 2026feb04 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 9.6.0 on 2026nov02 1m old
+      current: 9.6.0 on 2026nov02 1m old
       latest: 9.6.0 on 2026nov02 1m old
     downloads:
       weekly: 4,120,973
@@ -636,8 +641,8 @@ modules:
     note: "validate: ethereum interface; in icarus and site for address validation, adds 10mb to net23.zip"
     from: icarus
     versions:
-      declared: ^2.45.1 on 2026jan29 10m old
-      installed: 2.53.1 on 2026jun20 5m old
+      declared: ^2.45.1 on 2026jan29 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 2.58.13 on 2026dec11 0m old
       current: 2.58.13 on 2026dec11 0m old
       latest: 2.58.13 on 2026dec11 0m old
     downloads:
@@ -650,7 +655,7 @@ modules:
     from: icarus
     versions:
       declared: ^6.4.1 on 2025oct20 13m old
-      installed: 6.4.3 on 2026jun01 6m old
+      installed: 6.4.6 on 2026nov09 1m old
       current: 6.4.6 on 2026nov09 1m old
       latest: 8.4.4 on 2026dec15 0m old 🎁 Major new version available
     downloads:
@@ -688,8 +693,8 @@ modules:
     note: "nuxt: ui framework; also in icarus for TDD"
     from: icarus
     versions:
-      declared: ^3.5.27 on 2026jan19 10m old
-      installed: 3.5.39 on 2026jun25 5m old
+      declared: ^3.5.27 on 2026jan19 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 3.5.47 on 2026dec03 0m old
       current: 3.5.47 on 2026dec03 0m old
       latest: 3.5.47 on 2026dec03 0m old
     downloads:
@@ -702,8 +707,8 @@ modules:
     from: icarus
     versions:
       declared: ^4.6.4 on 2025dec11 12m old
-      installed: 4.6.4 on 2025dec11 12m old 🕰️ Installed version 1+ year old
-      current: 4.6.5 on 2026nov13 1m old ⏰ Current version 6+ months newer
+      installed: 4.6.5 on 2026nov13 1m old
+      current: 4.6.5 on 2026nov13 1m old
       latest: 5.7.1 on 2026dec11 0m old 🎁 Major new version available
     downloads:
       weekly: 13,406,720
@@ -727,8 +732,8 @@ modules:
     note: "build: used by sem.js to read and write sem.yaml"
     from: root
     versions:
-      declared: ^2.8.2 on 2025nov30 12m old
-      installed: 2.9.0 on 2026may11 7m old
+      declared: ^2.8.2 on 2025nov30 12m old 🏺 Declared release 6+ months earlier than installed
+      installed: 2.9.1 on 2026sep11 3m old
       current: 2.9.1 on 2026sep11 3m old
       latest: 2.9.1 on 2026sep11 3m old
     downloads:
@@ -740,8 +745,8 @@ modules:
     note: "validate: email validation with zod mini"
     from: icarus
     versions:
-      declared: ^4.3.6 on 2026jan22 10m old
-      installed: 4.4.3 on 2026may04 7m old
+      declared: ^4.3.6 on 2026jan22 10m old 🏺 Declared release 6+ months earlier than installed
+      installed: 4.6.7 on 2026oct12 2m old
       current: 4.6.7 on 2026oct12 2m old
       latest: 4.6.7 on 2026oct12 2m old
     downloads:

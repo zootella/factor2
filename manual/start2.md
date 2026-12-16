@@ -51,7 +51,7 @@ Some things the code doesn't show:
 - **The manual runs on this machine.** The developer starts it with `pnpm local` in `manual` and leaves it running across sessions, and its `about.md` says how it works.
 - **A switched-off tool or demonstration stays in the source,** under a comment line beginning `// 🔧 tool:` or `// 🔧 demonstration:`. To run one, change its `noop` to `test` and run `node test.js`.
 - **The grid tests share one database and run in the order written,** so a failure there can show as several, and the first one listed is the one to read.
-- **Each command does its one job, and none runs another,** except that wrapping ends by running the tests. A deliberate exception to the linter carries a disable comment in the code that says why.
+- **Each script we write does its one job, and none of ours runs another,** except that wrapping ends by running the tests. A deliberate exception to the linter carries a disable comment in the code that says why.
 
 ## Starting tasks
 
