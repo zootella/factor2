@@ -150,6 +150,23 @@ For a site, the plainest sign of sovereignty is how a framework treats hosts. In
 
 Money decides much of this, which is why this value sits beside the last. A project grows popular, its core contributors want to work on it for a living, and investors ask how it will become a business that keeps its customers. An honest answer is hard to find, and the easy one is to make the free tool the entrance to a paid service. Our briefing on portability tells one such story from our own stack: the library behind our OAuth flow passed to another team, which keeps it patched for security and builds its own product forward, and that team has since been acquired by a host. The far end of that road is a service that holds something a site can't afford to lose, like its users' identities, and we don't build on one of those at any price.
 
+A company behind a framework isn't the problem. We can't build only on software nobody pays for, as the section on funding says, and what protects us is balance: several companies, in competition, each holding a part. If one host employs the people behind half of these projects and a rival employs the people behind the other half, each is held in check by the other. The thing to stay out of is the fenced field of a single provider, where the framework, the tools and the host all belong to one company. Google's Firebase is the plain example of that, a platform that was proprietary from the start.
+
+These are the companies invested in serverless hosting for JavaScript, and what each holds in this field, as of December 2026.
+
+| Company | Its serverless product | What it holds |
+|---|---|---|
+| Cloudflare | Workers | Astro's team; VoidZero, the makers of Vite, Vitest and Rolldown; Hono's author as an employee; vinext |
+| Vercel | Vercel Functions | Next.js and Turbopack; the team behind Nuxt and Nitro; part of Svelte's team; the team behind Auth.js; the file tracer and the card renderer cold3 uses |
+| Netlify | Netlify Functions | Gatsby; a sponsor of TanStack and Solid |
+| Amazon | Lambda and Amplify | no framework, and its own SDKs |
+| Google | Firebase App Hosting and Cloud Run | Angular |
+| Microsoft | Azure Functions | TypeScript, Playwright, and GitHub and npm themselves |
+| Deno | Deno Deploy | the Deno runtime and Fresh |
+| Shopify | Oxygen, for its own stores | the team behind React Router and Remix |
+
+Our candidates are spread across them. Next.js and Nuxt are with Vercel, Astro is with Cloudflare, React Router is with Shopify, and TanStack Start and Solid are independent, with several of these hosts sponsoring each at once. The holdings also cross: Vite, now Cloudflare's, is the bundler under Nuxt, which is Vercel's, so neither company can turn its piece against the other without hurting its own. The arrangement to watch for is one company holding a framework, the bundler beneath it and the host it runs on, all together. Next.js on Vercel is that, and since June 2026 so is Astro on Cloudflare.
+
 Any framework may come to this in time. So we look for the ones farthest from it today: a project with balanced governance, more than one employer among its maintainers, the money it needs without a debt to a single patron, and each host treated as a first-class target. And we keep watching after we choose.
 
 ### Compatible
