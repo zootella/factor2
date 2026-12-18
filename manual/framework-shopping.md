@@ -51,7 +51,7 @@ In cold3's site, on Nuxt, the principal modules are Vue, Vue Router, Pinia and T
 
 Next.js on Cloudflare shows the other case, twice over. OpenNext is an independent project that takes the output of a Next.js build and converts it for hosts other than the one Next.js was made for. vinext, from Cloudflare, goes further and doesn't use that build at all: it is a plugin for Vite that reimplements the Next.js API, so a Next.js application builds without Next.js's own build. Cloudflare's documentation now recommends vinext for new projects and says it "is in beta", and keeps OpenNext for applications that can't yet move. A site on either depends on a second team keeping pace with the framework, and with vinext it runs on a reimplementation of that framework by a company other than its makers.
 
-A principal module is a project of its own. It has its own maintainers, its own funding, its own roadmap and its own major versions, and several frameworks often share one: Nitro is the server engine under Nuxt and, in whole or in part, under others. So a framework can look settled at its surface while a part beneath it is brand new, or is about to change a great deal. A framework can also fall behind one of its own parts. cold3's notes on its packages record this: its HTTP layer, its bundler and its router each held at an old major version because Nuxt hadn't yet taken the new one. A site in that position waits either way. The old version of the part may stop getting fixes, since its maintainers point everyone to the new one, and when the framework does move, the site moves with it, through whatever the part changed.
+A principal module is a project of its own. It has its own maintainers, its own funding, its own roadmap and its own major versions, and several frameworks often share one: Nitro is the server engine under Nuxt and, in whole or in part, under others. So a framework can look settled at its surface while a part beneath it is brand new, or is about to change a great deal. A framework can also fall behind one of its own parts. cold3's notes on its packages record this: its HTTP layer, its bundler and its router each held at an old major version because Nuxt hadn't yet taken the new one. A fresh Nuxt scaffold in December 2026 brings Vite 8 and Vue Router 5, so two of those holds have since lifted, and the third, on the HTTP layer, waits for Nuxt 5. A site in that position waits either way. The old version of the part may stop getting fixes, since its maintainers point everyone to the new one, and when the framework does move, the site moves with it, through whatever the part changed.
 
 So when we scaffold each candidate, we record its principal modules of each kind: which they are, the version the framework brings, how old that version is, whether a newer major exists that the framework hasn't taken, whether any is a pre-release, and who maintains it. `pnpm sem` reports much of this for whatever is installed. Each value below applies to the principal modules as it does to the framework, since a site depends on them just as much.
 
@@ -165,7 +165,7 @@ These are the companies invested in serverless hosting for JavaScript, and what 
 | Deno | Deno Deploy | the Deno runtime and Fresh |
 | Shopify | Oxygen, for its own stores | the team behind React Router and Remix |
 
-Our candidates are spread across them. Next.js and Nuxt are with Vercel, Astro is with Cloudflare, React Router is with Shopify, and TanStack Start and Solid are independent, with several of these hosts sponsoring each at once. The holdings also cross: Vite, now Cloudflare's, is the bundler under Nuxt, which is Vercel's, so neither company can turn its piece against the other without hurting its own. The arrangement to watch for is one company holding a framework, the bundler beneath it and the host it runs on, all together. Next.js on Vercel is that, and since June 2026 so is Astro on Cloudflare.
+The frameworks we evaluated are spread across them. Next.js and Nuxt are with Vercel, Astro is with Cloudflare, React Router is with Shopify, and TanStack Start and Solid are independent, with several of these hosts sponsoring each at once. The holdings also cross: Vite, now Cloudflare's, is the bundler under Nuxt, which is Vercel's, so neither company can turn its piece against the other without hurting its own. The arrangement to watch for is one company holding a framework, the bundler beneath it and the host it runs on, all together. Next.js on Vercel is that, and since June 2026 so is Astro on Cloudflare.
 
 Any framework may come to this in time. So we look for the ones farthest from it today: a project with balanced governance, more than one employer among its maintainers, the money it needs without a debt to a single patron, and each host treated as a first-class target. And we keep watching after we choose.
 
@@ -253,6 +253,20 @@ factor2 is written in JavaScript, and we want to know what each candidate expect
 - **Intended.** JavaScript works, and TypeScript is what the makers had in mind. The documentation and nearly every example are in TypeScript, and the features the framework is proudest of, like a router that knows every route's parameters, pay off only with it. A JavaScript project here has stepped out of the mainstream, with what the section on popularity says follows: fewer people have met our errors, and less of what a coding agent learned applies.
 - **Required.** The framework can't reasonably be used without it.
 
+Scaffolding each candidate gave a first reading, which the scaffolding notes record in full.
+
+| Candidate | At the scaffolder | Builds as plain JavaScript |
+|---|---|---|
+| SvelteKit | asks; TypeScript is the default, and plain JavaScript is an answer | yes, as scaffolded |
+| Next.js | asks; TypeScript is the default, and plain JavaScript is an answer | yes, as scaffolded |
+| Solid 2 | asks, and plain JavaScript is an answer | yes, as scaffolded |
+| Nuxt | doesn't ask; the template is TypeScript | yes, after renaming one file and deleting one |
+| Astro | doesn't ask; the template is TypeScript | yes, after deleting one file |
+| React Router | doesn't ask; the template is TypeScript | yes, after converting six files |
+| TanStack Start | doesn't ask; the template is TypeScript | yes, though it writes one generated TypeScript file back into the source folder |
+
+So none of the seven requires TypeScript. Three are indifferent at the door, and four intend it, with TanStack Start, whose typed routes are its proudest feature, the furthest along that way. We scaffold and evaluate in plain JavaScript wherever a candidate allows it: factor2 is JavaScript, tests are how we confirm that things work, and an agent pays in tokens for every extra file, check and error message. We also don't use the middle road of types written in comments, since it would put a second job on comments that our style guide already gives one.
+
 A candidate's level shows in a few places: whether its scaffolder offers JavaScript, whether its documentation can show its examples that way, what language its own source is in, and which of its features stop working without types.
 
 There is a real case for types in the framework's layer, and we should weigh it fairly. Three of the six teams that published accounts of changing frameworks named typed routing among what they wanted. And writers on agents argue that a build which checks types gives an agent errors it can act on before anything runs, a second loop of feedback beside the tests. Our style guide answers the same need another way, with guards that check a function's inputs while it runs, against the actual data of the call. The two aren't rivals. Types check how code fits together before it runs, and guards check the values when it does.
@@ -270,6 +284,71 @@ Picture two templating languages, one more complex than the other. Suppose we ca
 There is some evidence this happens, and no measurement. Lovable and Pluslide both reported agents giving advice from the wrong generation of a framework. A writer in the Angular community noted that an agent "will write things the old way" and nothing warns you. React's page on Effects it says you might not need is, in effect, its own documentation correcting what is typical. None of the writing we found reports a controlled comparison of what agents produce in different frameworks.
 
 We have counterweights whichever we choose. The style guide states what we want, the linter enforces part of it, and the code already in the repository is the strongest influence of all, since an agent matches the text in front of it. And we can look. In each candidate, a session with a plain description of the components and the counter, and our style guide, writes a first draft, and we read what arrived that nobody asked for. One draft is a single sample, and we treat it as a hint.
+
+### Where rendering happens
+
+Rendering has swung between the server and the browser, and the candidates sit at different points of that swing, so this cuts across all of them.
+
+Twenty years ago only the server could render. Nobody praised PHP for rendering on the server, since there was no other place to do it. Then browsers grew powerful, and for about a decade the advice was to render everything in the browser: the server sent an empty page and a large script. That left out anything that can't or won't run script, like a crawler, or the service that fetches a preview when a link is pasted into a chat. Universal rendering answered that. The server renders the first page a visitor requests, and the browser renders after that. Now the brochure sites of the newer frameworks present rendering on the server as a selling point again, under names like server-first.
+
+**Why the swing back is partly earned.** The years of rendering in the browser overshot for most sites. The powerful browser was the developer's own. A median phone takes seconds to download and run a megabyte of script, and shows a blank page while it does. Most of the web is content that a person reads once and leaves, and shipping a framework to redraw what a server could have sent as HTML is pure cost there. And around 2021 Google began to count how fast a page appears and how quickly it responds as a factor in search ranking, so a slow page now costs a business visitors directly.
+
+**What universal rendering costs.** The first view is the same either way, since both send finished HTML. The cost comes after, in hydration, the step where the browser attaches behavior to the page the server drew.
+
+- The page's data crosses the wire twice, once as HTML and once embedded as raw data, so that the browser's code can rebuild the page and confirm it matches.
+- The code for every component on the page arrives, including the parts that will never change.
+- The browser runs all of it on its one main thread, and until it finishes, a button that is drawn may not yet respond, and a slow phone scrolls unevenly.
+
+Google's measures include how quickly a page responds to a tap, so heavy hydration can count against a site. The cost scales with how much script a page ships. For a lean page it is a small fraction of a second, and for a heavy one it can be a second or several on a mid-range phone, by our rough estimate. So server-first beats universal rendering by the amount of unneeded script a site would otherwise send. Its plainest benefit is that it makes sending unneeded script hard.
+
+**What each does on a click.** A server-first site comes in kinds. In Astro, every click loads a new page of HTML from the server, or fetches that HTML in the background and swaps it in. With React's server components, a click asks the server to render the server's parts of the next page and send back a description of them, which React merges into the live page, while parts marked for the browser render there and keep their state. In both, a page that depends on who is signed in means a worker renders on every click.
+
+Universal rendering also calls the server on a click, whenever the next page needs fresh data. Either way it is one round trip. What differs is the work and the payload.
+
+| | Universal rendering | Server-first |
+|---|---|---|
+| What the worker does | runs the query | runs the query and renders the interface |
+| What crosses the wire | the data | the rendered result, which is larger |
+| Who pays for the rendering | the person's device | our worker, billed by processor time |
+| A page already visited | can show at once from the store, with no request | usually asks the server again, unless cached |
+
+Rendering on a server is also compute that a host sells. The engineering case for server-first stands on its own, and the commercial interest of a framework's owner points the same way, with nothing in the market pulling against it.
+
+**Where that leaves us.** Our site has both visitors. One signs in and moves from post to post for an hour. Another arrives cold from a shared link, reads one post and closes the tab, and everyone is that second visitor before they are the first. The two see the same pages. Universal rendering is already the arrangement that serves both: the server renders for the cold arrival, and the browser takes over for whoever stays. Its weakness shrinks with the size of the first page's script, which is ours to keep small. Choosing server-first route by route is possible in several candidates, but it would mean deciding for each kind of page which visitor matters more, and for a post the answer is both. So we stay with universal rendering.
+
+| Candidate | Universal rendering | |
+|---|---|---|
+| Nuxt | yes, by default | its documentation uses the term |
+| SvelteKit | yes, by default | a client router takes over after the first page, and a single page can switch off its client code |
+| React Router | yes, by default | its scaffold's config says `ssr: true` |
+| TanStack Start | yes, its main model | server components are optional and experimental |
+| Solid 2 | yes | in its full stack template; its simpler templates render in the browser only |
+| Next.js | only in its older router | the scaffolder makes the server components kind, and no longer offers the other |
+| Astro | no | its client router swaps in HTML from the server, and it has no mode where the browser renders the next page from data |
+
+Astro was kept on the list for a time as the one candidate built the other way, since it is large, well liked, and useful to understand beside the rest. We have since set it aside, for this reason first.
+
+**To measure later.** We have settled this by reasoning, and a measurement would be better. When candidates reach the counter challenge, we fetch a page like a post cold, on a slowed connection, and record the bytes sent, the script run, and how soon the page answers a tap.
+
+### Cloudflare's tooling
+
+Cloudflare is replacing wrangler, the command line tool we use for Workers, with a new one named `cf`. `cf` covers the whole of Cloudflare's platform, has its own config file, `cloudflare.config.ts`, and its own build output folder. It reached 1.0 on December 8, 2026. Cloudflare says it will maintain wrangler for 18 months after that, and its documentation says to use `cf` for new projects and to keep an existing project on the tool it already uses.
+
+**We stay on wrangler, and look again in June 2027.** `cf` is installed on the workstation, with its telemetry off, for exploring, and is not what factor2 builds or deploys with. factor2 is committed to a modern stack, and for now wrangler is that stack. The tool that replaces it is days old, and the frameworks and modules it has to work with are older than it is and haven't caught up.
+
+What decided it was checking each thing we use wrangler for against `cf`.
+
+- Deploying, running a worker locally, generating types, setting a secret, the local variables file and the unit tests in workerd all have an equivalent, most of them under a different name or with a different config.
+- **Nuxt has no path.** Nuxt's worker is packaged by Nitro, and `cf` can't deploy Nitro's output. Nitro's support for it is an unmerged draft aimed at Nitro 3.
+- **SvelteKit has no path.** `cf` exits saying it doesn't support SvelteKit projects yet.
+- **Starting a worker from a script has no path.** Our early warning system does this through a wrangler function that Cloudflare now calls deprecated, and its replacement is marked experimental.
+- React Router and TanStack Start are the two frameworks `cf` fully supports today.
+
+Staying on wrangler has consequences for the candidates, since their integrations are on different sides of this change.
+
+- React Router and TanStack Start use Cloudflare's plugin for Vite. Version 2 of that plugin is the new side and no longer reads a wrangler config, so on wrangler we pin version 1, as Cloudflare's own scaffolder does. Version 1 is still published, with no stated end.
+- SvelteKit's current Cloudflare adapter is already built on version 2 and writes the new output format. Wrangler says it can't deploy what version 2 builds, and `cf` doesn't take SvelteKit. We packed and ran SvelteKit's worker by pointing wrangler at the adapter's output by hand, which worked and isn't a documented way to deploy. We then installed `cf` on the workstation to test the other way: build with SvelteKit's own command, and hand the finished output to `cf` with its `--prebuilt` option, which skips the step that refuses SvelteKit. `cf workers check --prebuilt` and `cf deploy --prebuilt --dry-run` both accepted it, the second going through a deploy's checks without uploading. So SvelteKit does have a route to Workers this month, and it is through the new tool. cold3 is evidence for the older route too: for a year it ran a small SvelteKit site on Workers, on SvelteKit 2 with version 7 of the same adapter, built with Vite and deployed with `wrangler deploy`, and that was straightforward. The change is in the adapter's newer major versions, which moved to the new side. Choosing SvelteKit would mean using `cf` to deploy, which reopens this decision for that one case. No real deploy has been made this way.
+- Nuxt, through Nitro 2, is on wrangler entirely, and nothing changes for it.
 
 ### User identity
 
@@ -343,6 +422,7 @@ The counter tells us how a candidate renders, and we try it each of these ways.
 - **Left and returned to.** No request goes out, because the store still has the number.
 - **Shown twice on one page.** One request serves both, and pressing the button in one changes the number in the other, because both read the store.
 - **Pressed.** The POST reaches the server, the write is awaited, and the new number comes back.
+- **Fetched cold on a slowed connection,** as a stranger arriving from a shared link would. We record the bytes sent, the script the browser runs, and how soon the page answers a tap, which is the measurement the section on where rendering happens asks for.
 
 For each candidate we record how much of the counter is plain JavaScript and how much is the framework's, and whether the pattern for data that the server render may or may not need came from the documentation. In cold3 it didn't. The store that feeds the counter carries an essay on what was tried and what finally worked, and it calls the result hand-rolled and suspects a better idiom exists. A candidate where this is an ordinary, documented thing has an advantage that matters every day.
 
@@ -398,7 +478,7 @@ We wanted a list no single source decided, so we drew names from several and not
 - **The edges of the field.** Server frameworks, the batteries-included frameworks in the manner of Rails, HTML over the wire, and what launched in 2025 and 2026, so that nothing was left out unseen.
 - **Coverage by family.** For each interface library we named its full stack frameworks: React, Vue, Svelte, Solid, Angular, Qwik and Preact.
 
-A framework is a candidate when it is open source, alive and released, takes a site from the page to the server, can render universally as the counter challenge defines it, and reaches Cloudflare Workers and other serverless hosts by a supported path.
+A framework is a candidate when it is open source, alive and released, takes a site from the page to the server, can render universally as the counter challenge defines it, and reaches Cloudflare Workers and other serverless hosts by a supported path. Astro was on the list as an exception to the rendering test, and has since been set aside for it.
 
 | Candidate | Interface | Weekly downloads | Used, 2026 | Satisfied, 2026 | 1.0 | Current major since | Other hosts listing it, of five | Maintainers employed by |
 |---|---|---|---|---|---|---|---|---|
@@ -420,7 +500,7 @@ The survey's direction over three years is as telling as its level. Next.js's us
 
 "The Full-Stack Vue Framework", and the one cold3 runs on. Version 4.7.1, with 4.0 released in July 2025 and Nuxt 3 at the end of its support since July 2026. Universal rendering is its default and its mainstream use. It is built on Vite, Nitro and h3, with Vue Router, and Pinia is the store Vue recommends. Its host adapter is a preset inside Nitro, kept by the same team, and Nitro has presets for some two dozen hosts. Every host we checked lists Nuxt, though Firebase lists it as community supported. Its team joined Vercel in July 2025, with a written promise of the MIT license, open governance and a vendor-neutral Nitro.
 
-To watch: Nuxt 5 is scheduled, estimated for the end of 2026 and not yet released, and it is built on Nitro 3, still a release candidate, and h3 2. That move changes server APIs and the syntax of route rules, and it lands inside our two years. Its documentation is in TypeScript. Cloudflare lists it below the fold in its guides and fourth among the frameworks its tool configures unaided.
+To watch: Nuxt 5 is scheduled, estimated for the end of 2026 and not yet released, and it is built on Nitro 3, still a release candidate, and h3 2. That move changes server APIs and the syntax of route rules, and it lands inside our two years. Its documentation is in TypeScript. Cloudflare lists it below the fold in its guides and fourth among the frameworks its tool configures unaided. Nuxt reaches Workers through Nitro's own preset, where the other candidates use Cloudflare's plugin for Vite, which also runs a site's server code in workerd during development. Whether Nitro 3 will build on that plugin for Workers is something we'd want answered by Nitro and Cloudflare themselves, as a stated and supported path, before leaning on it.
 
 #### SvelteKit
 
@@ -430,14 +510,6 @@ To watch: Nuxt 5 is scheduled, estimated for the end of 2026 and not yet release
 
 To watch: 3.0 is ten weeks old. Remote functions and asynchronous components, which the team calls its top priority, are still experimental behind flags, so its way of fetching data may be about to gain a second generation. Svelte 5 itself changed how components declare reactivity in 2024. Some of its core team has worked at Vercel, which we couldn't confirm for 2026.
 
-#### Next.js
-
-[nextjs.org](https://nextjs.org) · [GitHub](https://github.com/vercel/next.js) · [npm](https://www.npmjs.com/package/next)
-
-"A React framework for building full-stack web applications", and the most used by a wide margin. Version 16.5.2. Its default is the App Router, built on server components. The older Pages Router does classic universal rendering and is "still supported and being improved". It is built on Turbopack with its own server and router, and Vercel maintains it.
-
-To watch: it is the hardest candidate to square with our slice. Its own documentation lists only Vercel and Bun as verified adapters and says Cloudflare and Netlify are working on theirs. On Workers today it runs through [OpenNext](https://opennext.js.org/cloudflare), a community adapter, or [vinext](https://github.com/cloudflare/vinext), Cloudflare's reimplementation of its API on Vite, which Cloudflare recommends and whose own notes say to use it in production with caution. Universal rendering as we mean it is its older, second road. It was at the center of the severe server components vulnerability of December 2025 and has had a monthly security release since July 2026. It stays a candidate because it is the mainstream, and every other candidate is measured against the crowd it has.
-
 #### React Router
 
 [reactrouter.com](https://reactrouter.com) · [GitHub](https://github.com/remix-run/react-router) · [npm](https://www.npmjs.com/package/react-router) · [npm, framework package](https://www.npmjs.com/package/@react-router/dev)
@@ -446,7 +518,7 @@ To watch: it is the hardest candidate to square with our slice. Its own document
 
 To watch: the library has 85 million weekly downloads, most of them as a router inside other things, and its framework package has 4.7 million, which is the fairer measure. Only two of the five other hosts list it by name. Its own team's attention is now divided with Remix 3.
 
-#### TanStack Start
+#### TanStack Start, with React
 
 [tanstack.com/start](https://tanstack.com/start) · [GitHub](https://github.com/TanStack/router) · [npm](https://www.npmjs.com/package/@tanstack/react-start)
 
@@ -454,21 +526,69 @@ To watch: the library has 85 million weekly downloads, most of them as a router 
 
 To watch: it was declared stable on October 13, 2026, two months ago, which makes it the bet the section on maturity describes. Its 18 million weekly downloads look high beside its age. The likely reason, from one source, is that Lovable, which builds applications with an agent, switched its new projects to TanStack Start in May 2026, so many of those installs are generated applications and not teams that chose it. That is real use, and a different kind of crowd from the one the section on popularity has in mind. Its typed routing is the feature it is proudest of, so it is likely at the intended level for TypeScript. It had a cross-site scripting vulnerability in September 2026.
 
-#### Astro
+#### TanStack Start, with Solid
 
-[astro.build](https://astro.build) · [GitHub](https://github.com/withastro/astro) · [npm](https://www.npmjs.com/package/astro)
+[tanstack.com/start](https://tanstack.com/start) · [GitHub](https://github.com/TanStack/router) · [npm](https://www.npmjs.com/package/@tanstack/solid-start) · [Solid](https://www.solidjs.com)
 
-"The web framework for content-driven websites." Version 7.5.2, with 1.0 in August 2022. It is the second most used full stack framework in the survey and the best liked, and it takes components from any interface library as islands in a page. Its team maintains its Cloudflare adapter, and since January 2026 its team works at Cloudflare.
+The same framework as the entry above, with Solid in place of React as the interface library, and for our purposes a separate candidate, evaluated on its own. TanStack's scaffolder asks which of the two as its first question, and everything else about the project is the same: the router, the server functions, the build, and the path to Workers.
 
-To watch: its model is not ours. A page is static by default, with server rendering by request, and its client router fetches the next page's HTML and swaps it in, where universal rendering fetches only data and renders in the browser. Its own documentation sets it apart from frameworks for signed-in applications. It is a candidate because of its size and its standing on our host, and the question for the short list is whether a destination site with accounts is on its main road at all.
+Solid looks like React on the page, since it uses JSX, and works differently underneath. A component runs once, and each reactive value updates only the parts of the page that read it, so there is no re-rendering to manage. In the scaffolds that showed as script: the same starter page sent 52 kB gzipped with Solid and 112 kB with React, and the worker packed to 140 KiB against 212.
 
-#### Solid 2
+To watch: this is Solid 1. The scaffold installs `solid-js` 1.9, the generation that Solid 2.0 replaced in November 2026, and TanStack's support for Solid 2 appears on npm only as a release candidate. So choosing this is choosing the previous generation of the library for now, with a move to the next one ahead. It is also a small part of a large project: the Solid package has about 194,000 weekly downloads to the React package's 18 million, so the shared machinery has the big crowd and the Solid layer doesn't. Libraries of components and sign-in made for React don't work with it. And code in it looks enough like React that an agent's React habits are a hazard, which Solid's own guidance for agents names as the main source of bugs.
 
-[solidjs.com](https://www.solidjs.com) · [docs](https://docs.solidjs.com) · [GitHub](https://github.com/solidjs/solid) · [npm](https://www.npmjs.com/package/solid-js) · [SolidStart on npm](https://www.npmjs.com/package/@solidjs/start)
+### React Router or TanStack Start
 
-Solid has had the highest satisfaction of any interface library in the State of JS surveys for years, 91.5% in 2026, with 13.9% of respondents having used it. Its full stack framework was SolidStart, 1.0 in May 2024. Solid 2.0 became stable in November 2026 and folded the framework in: "Fullstack is now built in. Everything SolidStart did ships with Solid 2." It builds on Vite, with Nitro optional, and reaches Workers through Cloudflare's Vite plugin. Volunteers maintain it, funded by sponsors.
+Two of the candidates carry React, and only one needs to go forward, so this is a comparison of its own that we haven't made yet. Both grew out of a router, both render universally by default, and both reach Workers through Cloudflare's plugin, so the scaffolds alone don't separate them.
 
-To watch: it has been through two major transitions in four months, its ecosystem is still moving to version 2, and Cloudflare's own guide still describes version 1 and calls its support beta. It is the smallest crowd on this list by far, and the plainest case of loved and not adopted: SolidStart's use in the survey went from 3.0% to 4.4% in three years.
+What we want to understand before choosing between them:
+
+- **What each adds to the other.** React Router in framework mode is close to a first-party choice, the router most React applications already use, extended to a full stack. TanStack Start brings its own router, server functions, typed routes and a family of companion libraries. We want a plain account of what TanStack Start does that React Router doesn't, and whether we'd use it.
+- **What each community says of the other.** One side may ask why the extra machinery is needed, and the other why anyone would run a router without a framework around it. We look for those disagreements out in the world, since the people in them have used both.
+- **How each handles data.** Loaders and actions in one, server functions and a recommended data library in the other, and what that means for the counter challenge's cases.
+- **Age against momentum.** React Router has the longer history and the steadier company. TanStack Start was declared stable in October 2026 and is the one people are moving to.
+- **Plain JavaScript.** Both scaffold in TypeScript and build without it. TanStack Start leans on types hardest.
+
+### What scaffolding found
+
+We scaffolded all seven of the original candidates in a throwaway folder, each with its own tool and its mainstream answers, built each once, and audited what each installed. TanStack Start was scaffolded twice, with React and with Solid. The scaffolding notes hold the commands, every question each scaffolder asked, and the full comparison. The short of it:
+
+| | Packages installed | Size installed | JavaScript sent, gzipped | Build warnings | Unreleased principal modules | Trouble |
+|---|---|---|---|---|---|---|
+| SvelteKit | 47 | 43 MB | about 35 kB | 0 | none | none |
+| Next.js | 23, with most of its dependencies compiled inside | 329 MB | about 183 kB | 0 | none | none |
+| React Router | 176 | 107 MB | about 116 kB | 0 | none | none |
+| TanStack Start, React | 158 | 147 MB | 112 kB | 21 | Nitro 3 beta, h3 2 release candidate | a failed setup step |
+| TanStack Start, Solid | 163 | 136 MB | 52 kB | 1 | the same | a failed setup step |
+| Astro | 189 | 141 MB | none | 0 | none | none |
+| Solid 2 | 159 | 150 MB | about 69 kB, for a small application | 0 | two small ones before 1.0 | none |
+| Nuxt | 460 | 167 MB | 68 kB | 2 | none | none |
+
+- **Every candidate but Next.js builds on Vite 8.** The pipeline is close to the same whichever of the others we choose.
+- **SvelteKit's scaffold is the smallest, the quietest, and the one that took plain JavaScript most readily.**
+- **Nuxt's is the largest tree,** and its versions are current.
+- **TanStack Start's default server engine is a beta of Nitro 3,** the same unreleased major that Nuxt 5 waits for, and its scaffold was the only one with trouble. With Solid it installs Solid 1, the previous generation.
+- **The React scaffolds send two to five times the script of the others** for one starter page.
+- **Next.js no longer offers its older router at the door,** so universal rendering as we mean it is off its delivered path, and it turns on by default a caching feature its Workers path doesn't yet support.
+- **Astro builds a file and sends no script,** which is what it is for.
+- **All seven build as plain JavaScript,** as the section on TypeScript's role records.
+
+We then built each for Cloudflare Workers by its own documented path, packed each worker without deploying, and ran each once in workerd.
+
+| | Worker, gzipped | Runs in workerd |
+|---|---|---|
+| SvelteKit | 70 KiB | yes |
+| Astro | 118 KiB | yes |
+| TanStack Start, Solid | 140 KiB | yes |
+| Nuxt | 142 KiB | yes |
+| React Router | 163 KiB | yes |
+| Solid 2 | 178 KiB, for its small application | yes |
+| TanStack Start, React | 212 KiB | yes |
+| Next.js, through OpenNext | 890 KiB | only with its caching defaults turned off |
+
+- **Every candidate reaches Workers,** and seven of the eight without a fight.
+- **TanStack Start's trouble was Nitro's.** Its Cloudflare path doesn't use Nitro, and there its warnings and its unreleased server engine are gone.
+- **Next.js as delivered does not run on Workers through OpenNext.** With Cache Components on, which is its scaffolder's default, the worker hangs on the first request.
+- **Cloudflare's own tooling is mid-change,** from wrangler to a new command line tool with a new config file and output format. SvelteKit's and Astro's adapters have moved, and the documentation for most of the others describes steps that no longer work as written. For now the host is the least settled part of the stack.
 
 ### Identified and not included
 
@@ -497,3 +617,66 @@ These came up in the search and are outside what we're choosing, each for a plai
 - **Not ready:** Foldkit is at version 0 and tells people to wait for its successor, Effect UI, which isn't released.
 - **Dormant or gone:** Blitz, Enhance, Brisa, Nue, Rakkas, and `@lazarv/react-server`, whose repository was archived in September 2026.
 - **For another job:** Expo, for mobile apps; Hydrogen, for Shopify stores; rari, which needs a Rust server.
+
+## Evaluated and set aside
+
+A candidate that we took into the evaluation and then decided against is recorded here, with the whole of the reasoning, so that the decision can be checked later and reopened if what it rested on changes. This is different from the list of frameworks identified and not included, which never entered the evaluation.
+
+### Next.js
+
+Next.js was a candidate through the research and the scaffolding, and it was the first we set aside. It stays in the tables above as a measure of the mainstream, since it is the most used framework by a wide margin and every other candidate is compared with the crowd it has.
+
+[nextjs.org](https://nextjs.org) · [GitHub](https://github.com/vercel/next.js) · [npm](https://www.npmjs.com/package/next) · [OpenNext for Cloudflare](https://opennext.js.org/cloudflare) · [vinext](https://github.com/cloudflare/vinext)
+
+What decided it was the build for our host. The rest was already known and weighed against it.
+
+- **As delivered, it doesn't run on Cloudflare Workers.** We built the scaffold for Workers through OpenNext and served it in workerd, and the home page returned a 500, with the runtime reporting that the worker's code "had hung and would never generate a response". The cause is Cache Components, a setting the Next.js scaffolder turns on by default. OpenNext's own build warns that "Cache Components are not fully supported on Cloudflare yet". With that setting off, and Partial Prefetching off with it since one requires the other, the page renders. So the framework's newest model, the one its own tool now starts every project on, is the one its path to our host can't run.
+- **Both of its paths to Workers are made by someone else.** OpenNext is a community adapter that converts the output of a Next.js build. vinext is Cloudflare's reimplementation of the Next.js interface on Vite, which doesn't use the Next.js build at all, lacks Cache Components too, and whose own notes say to use it in production with caution. Next.js's documentation lists only its maker's host and one runtime as having verified adapters, and says Cloudflare's is being worked on. For every other candidate, the path to Workers is the framework's own or Cloudflare's own.
+- **Universal rendering is off its delivered road.** The scaffolder makes a project on the App Router, built on server components, and no longer offers the older Pages Router, which is the one that renders as the counter challenge defines. Using Next.js our way would mean building on the router its makers have stopped leading with, while its new features arrive only in the other.
+- **It is the heaviest of the eight by every measure we took.** Its worker packs to 890 KiB gzipped, against 70 to 212 for the others. It sends about 183 kB of script, gzipped, for one starter page, against 35 to 116. It installs 329 MB, most of it the framework's own package with its dependencies compiled inside.
+- **It stands apart from the shared pipeline.** Every other candidate builds on Vite. Next.js builds on its own bundler, so a tool like Tailwind reaches it through a package made for that bundler alone, and nothing learned or configured for it carries to another framework.
+- **It is the least settled.** Cache Components is its third model of caching. Its scaffolder offers a file for coding agents that opens "This is NOT the Next.js you know", and its dev server writes that file back if it is removed. By default it also enlists the developer's agent to prepare feedback for its makers.
+- **Its users are leaving it in their answers if not yet in their projects.** In State of JS its use rose to 60.4% in 2026 while the share of its users who would choose it again fell to 49.9%, from 68.7% two years before. "Next.js issues" was the second most named trouble with full stack frameworks in 2025, behind only cognitive overload. Most of the published accounts of changing frameworks that we read were accounts of leaving it.
+- **One company holds the framework, the bundler and the host it runs best on.** That is the arrangement the section on sovereign frameworks says to stay out of, and it showed in small ways in the scaffold, down to the starter page's links to its maker's templates and deploy pages.
+
+What we give up is the largest crowd in the field: about 95 million weekly downloads, the most answers to any question, and the most that any coding agent has read. The React ecosystem itself stays within reach through React Router and TanStack Start, which do render universally and do reach Workers directly.
+
+In fairness to it, the scaffold was clean. It accepted plain JavaScript without friction, built in under two seconds with no warnings, and its tool explained each question well. The decision is about fit to our rendering, our host and our values, and a team rendering on the server and deploying to its maker's host would weigh all of this differently.
+
+What would reopen the question: an adapter for Workers that Next.js itself verifies, built on the adapter interface it shipped in 2026, with Cache Components working there.
+
+### Solid 2
+
+Solid 2 was a candidate through the research and the scaffolding, as the full stack framework that the Solid library now carries inside itself. We set it aside for being too new and too small, and not for anything wrong in it. Solid as a library stays in the evaluation another way, inside TanStack Start, which is a separate candidate.
+
+[solidjs.com](https://www.solidjs.com) · [docs](https://docs.solidjs.com) · [GitHub](https://github.com/solidjs/solid) · [npm](https://www.npmjs.com/package/solid-js)
+
+- **It is one month old.** Solid 2.0 became stable in November 2026. The section on mature frameworks describes this as the first way to miss: the ways a new framework fails are mostly still unknown, and whoever builds on it finds them.
+- **It has just been through a generational transformation.** Version 2 retired SolidStart, the separate framework that came before, and changed a great deal of the library's own interface. Its file for coding agents carries a table of some two dozen corrections under the line "Nothing in the left column exists in 2.0". Its site asks readers to check each project in its ecosystem for that project's 2.0 status. Its scaffolder still offers the previous generation in two of its four kinds of project, and writes a setting whose own comment says to remove it once 2.0 is stable.
+- **Its full stack side has the smallest crowd of any candidate.** About 4% of respondents to State of JS 2026 had used its framework, and that package has about 285,000 weekly downloads. The library is the best liked in that survey and has been for years, with 91.5% of its users satisfied, and about 14% of respondents have used it. It is the plainest case of loved and not adopted.
+- **It is maintained by volunteers and funded by donations,** with its founder employed elsewhere.
+- **Its path to our host is its own team's and not the host's.** Solid's documentation gives the setup for Workers, and it worked. Cloudflare's page for Solid still describes the retired framework and marks it beta, and Cloudflare's plugin names only TanStack Start and React Router as officially supported.
+- **Its front door is unfinished.** The scaffolder is at version 0.13. Its default template renders in the browser only, and the one template with a server render is a small demonstration application, with users, sessions and a stand-in database to remove before starting. That demo is why its worker refused to start for us until given a session secret, and why its sizes in our tables are for an application and not a page.
+- **Its ecosystem is small and separate.** Libraries of components and of sign-in made for React don't work with it.
+- **An agent is the wrong kind of fluent in it.** Its code looks like React and follows different rules, and its own guidance says "Pattern-matching from either is the dominant bug source."
+
+In its favor, and there is a good deal. Its model is the best of the candidates technically, with components that run once and nothing re-rendered. It sent the least script of any candidate that uses JSX. Plain JavaScript was a first-class answer at its scaffolder, and it set up the same linter and test runner factor2 uses. Its build was quiet, its errors were clear, and its worker ran in workerd. It has no session system of its own, on purpose, so there is nothing to decline. Its guidance for agents was the most careful of any we read.
+
+What would reopen the question: a year of Solid 2 being stable, TanStack's support for Solid 2 released, and Cloudflare naming Solid as supported.
+
+### Astro
+
+Astro was a candidate through the research and the scaffolding, kept as a stated exception to our test for rendering because it is large and well liked and we wanted to understand it. Having scaffolded it, built it for Workers and run it, we understand it, and it is not a match for factor2. The reasons are in what Astro is, and none of them is a defect.
+
+[astro.build](https://astro.build) · [GitHub](https://github.com/withastro/astro) · [npm](https://www.npmjs.com/package/astro)
+
+- **It renders the other way, and has no mode that renders ours.** In Astro the server produces every page. Its client router fetches the next page's HTML from the server and swaps it in. There is no arrangement in which the browser, already loaded, renders the next page from data, which is the half of universal rendering that serves a person who stays. For a signed-in person moving from post to post, every click would be a worker rendering a page.
+- **It says what it is for, and it isn't this.** Its own description is "the web framework for content-driven websites", and its documentation sets it apart from frameworks made for applications like a signed-in dashboard. Two of the four templates at its scaffolder are a blog and a documentation site. Its starter builds to a single HTML file and sends no script at all, which is the right answer for a page that is read and left, and the opposite of an application.
+- **Anything that responds needs a second framework inside it.** Astro's own components run on the server only. An interactive part is an island, written in React, Vue, Svelte or Solid and placed in an Astro page. So a site like ours, where most of what a signed-in person touches responds, would be written mostly in another library's components, held in pages of a framework built to avoid them, with state to carry between islands that a single application would simply share.
+- **It has a session system of its own, and its adapter fills it from the host.** We don't use a framework's sessions. One cookie identifies the browser, and everything else is rows in our own database. Astro has built-in sessions, and its Cloudflare adapter, unasked, gives them Cloudflare's key-value store, and adds Cloudflare's image service as well, to a project with no page that uses either. A deploy would create both on the account. One line switches each off. The default still shows the adapter's instinct, which is to reach for the host's services, and that is the tie the section on compatible frameworks warns about.
+- **Changing the store is not what we mean by portable.** Astro's sessions sit behind an interface with several stores to choose among, so a site could leave Cloudflare's for files on a disk, or for a separate store of its own. That makes a dependency easier to move. We mean something stricter: we do the thing ourselves, on the common base, and depend on no such service anywhere.
+- **One company now holds the framework, the bundler beneath it and the host.** Astro's team has worked at Cloudflare since January 2026, and Vite's since June. That is the arrangement the section on sovereign frameworks says to watch for, and the adapter's defaults are a first small sign of what it produces.
+
+In its favor. It is the best liked full stack framework in the surveys, with 95.6% of its users satisfied in 2026, and the second most used. Its scaffold was the simplest of all, three questions and one dependency, and built with no warnings. Its worker was among the smallest. Its documentation is honest about what it is for, which is why this decision was easy to make and fair to make. For a site of articles, it is very likely the right choice.
+
+What would reopen the question: nothing we can foresee, since this is about fit and not readiness. A part of factor2 that is purely content, like public documentation, could be an Astro site of its own beside the application.
