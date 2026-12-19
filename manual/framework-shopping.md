@@ -550,7 +550,7 @@ What we want to understand before choosing between them:
 
 ### What scaffolding found
 
-We scaffolded all seven of the original candidates in a throwaway folder, each with its own tool and its mainstream answers, built each once, and audited what each installed. TanStack Start was scaffolded twice, with React and with Solid. The scaffolding notes hold the commands, every question each scaffolder asked, and the full comparison. The short of it:
+We scaffolded all seven of the original candidates in a throwaway folder, each with its own tool and its mainstream answers, built each once, and audited what each installed. TanStack Start was scaffolded twice, with React and with Solid. The scaffolding notes hold how each scaffold was made, where we left a scaffolder's defaults, and the full comparison. The short of it:
 
 | | Packages installed | Size installed | JavaScript sent, gzipped | Build warnings | Unreleased principal modules | Trouble |
 |---|---|---|---|---|---|---|
