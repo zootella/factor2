@@ -14,6 +14,18 @@ We also plan to use whichever framework we choose lightly. Our application logic
 
 Each value below is named for a quality we want, and its section says what that quality gives us and how we'd recognize it in a candidate. The values come from two places: how teams out in the world evaluate frameworks this year, which we researched first, and what we learned building cold3.
 
+### Where it came out
+
+We set out to choose one framework and are carrying two forward: **Nuxt, with Pinia**, and **TanStack Start, with React and a small store of our own**. The rest of this document is how we got there, in the order we worked.
+
+- **We stated values,** the sections that follow, and what the site has to be: universally rendered throughout, with pages that hold a snapshot and never keep a connection open, as `start2.md` describes.
+- **We searched the field** and took seven frameworks into the evaluation, with the rest listed further down and the reason each was left out.
+- **We scaffolded each one,** built it for Cloudflare Workers and ran it there.
+- **We built the same small site in each, in passes:** a counter, then counters with names, each written by an agent that saw only its own scaffold, and then cleaned up with all of them in view. The scaffolding notes hold what each pass showed.
+- **We set candidates aside as we learned,** each with its reasons and what would reopen it, in the last part of this document: Next.js, Solid 2, Astro, SvelteKit, React Router, and TanStack Start with Solid. Two store libraries, Zustand and TanStack Query, were tried and not taken.
+
+Two go forward, and not one, because the question still open between them is the one a counter can't answer. Nuxt did everything we asked with the least code, on a framework and an interface library whose crowds are steady and small. TanStack Start did it nearly as plainly, on React, whose modules are the largest ecosystem there is. Whether that ecosystem is worth what React costs shows only in the challenges that lean on other people's modules: components, sharing cards and a sign-in through another site. So both take those challenges, and a deploy, and the choice between them comes after.
+
 ### Two years from now
 
 Websites age badly. Take almost any site that is five years old, whatever it was built from and however good the choices looked at the time. Nobody on the team wants to touch it. A small change in one place breaks something in another. The people who knew its stack have moved on, and hiring for it is hard. When that site needs real work, the team usually finds that the faster and safer path is to start over.
@@ -521,7 +533,7 @@ A framework is a candidate when it is open source, alive and released, takes a s
 
 The survey's direction over three years is as telling as its level. Next.js's use rose from 54.5% to 60.4% while its satisfaction fell from 68.7% to 49.9%, so that half of the people who have used it now would not choose it again. Astro's use rose from 23.0% to 34.6% with satisfaction steady near 95%. SvelteKit rose from 16.6% to 20.9% and Nuxt from 22.7% to 24.0%, with Nuxt's satisfaction slipping from 81.6% to 76.6%. TanStack Start entered the survey in 2026 already at 14.8%, after leading the write-in answers the year before. State of JS has never listed React Router as a framework; under its old name, Remix, satisfaction fell from 80.2% to 56.8%, and in State of React 2025 React Router itself had 82.7%.
 
-### Candidates this round
+### The two that go forward
 
 #### Nuxt
 
@@ -531,15 +543,9 @@ The survey's direction over three years is as telling as its level. Next.js's us
 
 To watch: Nuxt 5 is scheduled, estimated for the end of 2026 and not yet released, and it is built on Nitro 3, still a release candidate, and h3 2. That move changes server APIs and the syntax of route rules, and it lands inside our two years. Its documentation is in TypeScript. Cloudflare lists it below the fold in its guides and fourth among the frameworks its tool configures unaided. Nuxt reaches Workers through Nitro's own preset, where the other candidates use Cloudflare's plugin for Vite, which also runs a site's server code in workerd during development. Whether Nitro 3 will build on that plugin for Workers is something we'd want answered by Nitro and Cloudflare themselves, as a stated and supported path, before leaning on it.
 
-#### React Router
+What the evaluation showed: Nuxt took our way of holding data with the least code of any candidate and nothing switched off. Its store is a Pinia store of about twenty lines, Pinia carried the store's state from the server's render to the browser without a line of ours, and we declined Nuxt's own composables for fetching and sharing data with no setting and no warning. A page says what the server should wait for in one line. Two things to carry with it: Vue's server renders sibling components at the same moment, so the wait belongs in the page and not in a component, as the scaffolding notes tell; and a component uses the store, the helpers and other components with no import, so a reader has to know where Nuxt finds each name.
 
-[reactrouter.com](https://reactrouter.com) · [GitHub](https://github.com/remix-run/react-router) · [npm](https://www.npmjs.com/package/react-router) · [npm, framework package](https://www.npmjs.com/package/@react-router/dev)
-
-"A multi-strategy router for React. You can use it maximally as a React framework or as minimally as you want." In framework mode it is what Remix became: Remix 1 and 2 were merged into React Router 7 in November 2024. Version 8.5.4, with 8.0 released in June 2026. Server render with client navigation, through loaders and actions, is its default, and server components are marked unstable, so universal rendering is its main road. It is a Vite plugin with its own router, and the server is ours to choose. On Workers it uses Cloudflare's Vite plugin, with a template and guide that Cloudflare maintains. The Remix team at Shopify maintains it, under open governance since June 2025.
-
-To watch: the library has 85 million weekly downloads, most of them as a router inside other things, and its framework package has 4.7 million, which is the fairer measure. Only two of the five other hosts list it by name. Its own team's attention is now divided with Remix 3.
-
-#### TanStack Start, with React
+#### TanStack Start
 
 [tanstack.com/start](https://tanstack.com/start) · [GitHub](https://github.com/TanStack/router) · [npm](https://www.npmjs.com/package/@tanstack/react-start)
 
@@ -547,27 +553,9 @@ To watch: the library has 85 million weekly downloads, most of them as a router 
 
 To watch: it was declared stable on October 13, 2026, two months ago, which makes it the bet the section on maturity describes. Its 18 million weekly downloads look high beside its age. The likely reason, from one source, is that Lovable, which builds applications with an agent, switched its new projects to TanStack Start in May 2026, so many of those installs are generated applications and not teams that chose it. That is real use, and a different kind of crowd from the one the section on popularity has in mind. Its typed routing is the feature it is proudest of, so it is likely at the intended level for TypeScript. It had a cross-site scripting vulnerability in September 2026.
 
-#### TanStack Start, with Solid
+What the evaluation showed: TanStack Start held our way of holding data in React with nothing written to restrain it. A route's loader runs on the server and in the browser, so a page says what it needs once, in one line, and a helper of ours returns the wait only on the server. The router is made once for each request and once for a tab, and has documented options for carrying state of ours from one to the other, so a store is made with the router and crosses in two lines. The store is ours: a general part of about twenty-five lines that holds values, tells components when one changes and fetches only what is missing, and a part for each kind of data on top. It ships guidance for agents inside its packages at the installed version, which our agents read and followed. We go forward without TanStack Query, which three quarters of its projects have and which worked for us with its defaults switched off, and without Zustand. Either can be added later, a file at a time.
 
-[tanstack.com/start](https://tanstack.com/start) · [GitHub](https://github.com/TanStack/router) · [npm](https://www.npmjs.com/package/@tanstack/solid-start) · [Solid](https://www.solidjs.com)
-
-The same framework as the entry above, with Solid in place of React as the interface library, and for our purposes a separate candidate, evaluated on its own. TanStack's scaffolder asks which of the two as its first question, and everything else about the project is the same: the router, the server functions, the build, and the path to Workers.
-
-Solid looks like React on the page, since it uses JSX, and works differently underneath. A component runs once, and each reactive value updates only the parts of the page that read it, so there is no re-rendering to manage. In the scaffolds that showed as script: the same starter page sent 52 kB gzipped with Solid and 112 kB with React, and the worker packed to 140 KiB against 212.
-
-To watch: this is Solid 1. The scaffold installs `solid-js` 1.9, the generation that Solid 2.0 replaced in November 2026, and TanStack's support for Solid 2 appears on npm only as a release candidate. So choosing this is choosing the previous generation of the library for now, with a move to the next one ahead. It is also a small part of a large project: the Solid package has about 194,000 weekly downloads to the React package's 18 million, so the shared machinery has the big crowd and the Solid layer doesn't. Libraries of components and sign-in made for React don't work with it. And code in it looks enough like React that an agent's React habits are a hazard, which Solid's own guidance for agents names as the main source of bugs.
-
-### React Router or TanStack Start
-
-Two of the candidates carry React, and only one needs to go forward, so this is a comparison of its own that we haven't made yet. Both grew out of a router, both render universally by default, and both reach Workers through Cloudflare's plugin, so the scaffolds alone don't separate them.
-
-What we want to understand before choosing between them:
-
-- **What each adds to the other.** React Router in framework mode is close to a first-party choice, the router most React applications already use, extended to a full stack. TanStack Start brings its own router, server functions, typed routes and a family of companion libraries. We want a plain account of what TanStack Start does that React Router doesn't, and whether we'd use it.
-- **What each community says of the other.** One side may ask why the extra machinery is needed, and the other why anyone would run a router without a framework around it. We look for those disagreements out in the world, since the people in them have used both.
-- **How each handles data.** Loaders and actions in one, server functions and a recommended data library in the other, and what that means for the counter challenge's cases.
-- **Age against momentum.** React Router has the longer history and the steadier company. TanStack Start was declared stable in October 2026 and is the one people are moving to.
-- **Plain JavaScript.** Both scaffold in TypeScript and build without it. TanStack Start leans on types hardest.
+To watch, beyond the paragraph above: its core is two people by a quarter's commits, with a large backlog of issues. Part of its crowd is one company's default. We own a small store, with failed reads and answers that arrive out of order still to decide. And the React stack we chose is a small share of React's projects, as the section on the whole field says.
 
 ### Size and momentum in React stacks
 
@@ -697,7 +685,7 @@ These counts are public repositories only, GitHub gives them approximately, and 
 
 ### The whole field, by size
 
-This puts every stack we scaffolded on one board. It counts the public projects on GitHub whose `package.json` declares each framework, read on December 20, 2026: about 2.8 million projects in all. The two React frameworks are divided by which store library a project names with them, as the section above counts them. Bold marks a scaffold still in the evaluation.
+This puts every stack we scaffolded on one board. It counts the public projects on GitHub whose `package.json` declares each framework, read on December 20, 2026: about 2.8 million projects in all. The two React frameworks are divided by which store library a project names with them, as the section above counts them. Bold marks the two that go forward.
 
 | Rank | Stack | Public projects | Share | Our scaffold |
 |---|---|---|---|---|
@@ -705,15 +693,15 @@ This puts every stack we scaffolded on one board. It counts the public projects 
 | 2 | Astro | 188,416 | 6.7% | `astro`, set aside |
 | 3 | SvelteKit | 111,488 | 4.0% | `sveltekit`, set aside |
 | 4 | Nuxt | 70,272 | 2.5% | **`nuxt`** |
-| 5 | TanStack Start with Query | 33,344 | 1.2% | **`tanstackquery`** |
+| 5 | TanStack Start with Query | 33,344 | 1.2% | `tanstackquery`, not taken |
 | 6 | Remix 1 and 2, the old packages | 20,480 | 0.7% | |
-| 7 | React Router alone | 16,050 | 0.6% | **`reactrouter`** |
+| 7 | React Router alone | 16,050 | 0.6% | `reactrouter`, set aside |
 | 8 | TanStack Start alone | 10,504 | 0.4% | **`tanstack`** |
 | 9 | SolidStart, the older Solid framework | 3,920 | 0.14% | |
 | 10 | React Router with Query | 3,084 | 0.11% | |
 | 11 | Solid 2 | 2,240 | 0.08% | `solid`, set aside |
-| 12 | React Router with Zustand | 1,250 | 0.04% | **`zustand`** |
-| 13 | TanStack Start with Solid | 727 | 0.03% | **`tanstacksolid`** |
+| 12 | React Router with Zustand | 1,250 | 0.04% | `zustand`, set aside |
+| 13 | TanStack Start with Solid | 727 | 0.03% | `tanstacksolid`, set aside |
 | 14 | TanStack Start with Zustand | 504 | 0.02% | |
 
 - **This counts what exists, and not what is being started.** A framework from 2016 has had ten years to gather projects, and TanStack Start has been stable for two months. By this week's installs on npm the order below the top differs: TanStack Start with Query is about three times Nuxt, and TanStack Start alone is level with it.
@@ -721,7 +709,7 @@ This puts every stack we scaffolded on one board. It counts the public projects 
 
 #### Why what remains is far down the board
 
-A reader who has followed this document to here has a fair objection. We say there is safety in numbers. Then we set aside the top three stacks on this board, which hold 94% of it, and what remains starts at 2.5%. And we kept React in the evaluation for the sake of its crowd, while the React stacks still standing are each smaller than Nuxt. Both are true, and here is why we think they are consistent.
+A reader who has followed this document to here has a fair objection. We say there is safety in numbers. Then we set aside the top three stacks on this board, which hold 94% of it, and the larger of the two we carry forward has 2.5%. And we kept React for the sake of its crowd, while the React stack we chose has a seventh of Nuxt's projects. Both are true, and here is why we think they are consistent.
 
 - **A crowd protects the people on the same road.** The section on popular frameworks says a framework's numbers thin out by host and by configuration, and that a very popular framework used in a way few of its users pick can leave a site in a smaller crowd than a less popular one used the way nearly everyone uses it. That is what we found at the top of this board. Next.js as its tool delivers it didn't run on our host, reaches that host only through an adapter its makers don't write, and renders our way only in the router it has stopped leading with. Astro doesn't render our way at all. SvelteKit's data moves the opposite way from ours. Being inside a figure of 83.5% would not have put us among people doing what we do.
 - **A site stands in more than one crowd.** One is the framework's: the people who meet its bugs, write about its routing and its build, and keep its path to a host working. Another is the interface library's: the people who make and use the components, the wallet and sign-in modules, and every other package a real site brings in. These are different sizes for different stacks, and this board measures only the first.
@@ -731,157 +719,215 @@ A reader who has followed this document to here has a fair objection. We say the
 
 So the numbers we look for are the ones on our own road: our host, our way of rendering, our way of holding data. On that road the choices are all small, and we would rather know that and say it than count ourselves part of a crowd that is going somewhere else.
 
-### The React scaffolds, side by side
+### The stores, side by side
 
-Four of the scaffolds are React, and they came out of the counter's third pass, which the scaffolding notes describe, as four different answers to the same three questions: what holds the count, what makes the server wait for it, and how it gets from the server's render to the browser. All four pass every check, so what follows is about how each reads. The code is each scaffold's own, as it stood on December 20, 2026, with its comments trimmed.
+The last example we built in the scaffolds is counters with names, which the scaffolding notes describe: the server holds a count for each name, every answer is a snapshot that carries the total across all of them, a list fills the store, and the tab keeps a tally the server never hears. Five scaffolds have it. Each was first written by an agent alone, and then we cleaned up all five with each in view of the others and gave them the same names for the same things, so they can be read line against line. The code below is each scaffold's own as it stood on December 21, 2026, with its comments trimmed.
 
-#### `reactrouter`: React Router, no library
+Every store has the same parts: `take` applies an answer, `load` reads a name the tab lacks, `list` reads the list, and `add` is a press.
 
-The store is React's own state, held in the root component and shared through Context. `app/count.js`:
+#### `nuxt`: Pinia
 
 ```js
-export const CountContext = createContext();
-let asked;
+export const useCounterStore = defineStore('counter', () => {
+  const counts = ref({})
+  const names = ref(null)
+  const total = ref(null)
+  const tally = ref(0)
+  const reads = {}
 
-export function useCount() {
-  const [count, setCount] = useContext(CountContext);
+  function take(answer) {
+    if (answer.counts) { Object.assign(counts.value, answer.counts); names.value = Object.keys(answer.counts) }
+    else counts.value[answer.name] = answer.count
+    total.value = answer.total
+  }
+  function read(address) { return reads[address] ??= $fetch(address).then(take) }
 
-  useEffect(() => {
-    if (count !== undefined) return;
-    asked ??= fetch("/count").then((response) => response.json());
-    asked.then(setCount);
-  }, []);
-
-  async function add() {
-    const response = await fetch("/count", { method: "POST" });
-    setCount(await response.json());
+  function load(name) { if (!(name in counts.value)) return read(`/api/count/${name}`) }
+  function list() { if (!names.value) return read('/api/count') }
+  async function add(name) {
+    take(await $fetch(`/api/count/${name}`, { method: 'POST' }))
+    tally.value++
   }
 
-  return [count, add];
-}
-```
-
-- **The server waits** in a route's loader, and the root component starts its state from that loader's data, which it finds by naming the route as a string.
-- **Holding the framework back:** a second loader for the browser, `clientLoader() { return null }`, so that the router doesn't call the server's loader on navigation.
-- **How it reads.** The store isn't a thing a reader can hold. It is a hook, so the logic lives inside React, with an effect to start the fetch and a variable at the top of the module to share it.
-
-#### `zustand`: React Router with Zustand
-
-The store is an object. `app/counter-store.js`:
-
-```js
-export function createCounterStore(count = null) {
-  let asked = count !== null;
-
-  return createStore((set, get) => ({
-    count,
-    async load() {
-      if (asked) return;
-      asked = true;
-      const response = await fetch("/count");
-      const answer = await response.json();
-      if (get().count === null) set({ count: answer.count });
-    },
-    async add() {
-      const response = await fetch("/count", { method: "POST" });
-      const answer = await response.json();
-      set({ count: answer.count });
-    },
-  }));
-}
-```
-
-- **The server waits** the same way as in `reactrouter`, and the root component creates the store from the loader's data.
-- **Holding the framework back:** the same loader that returns nothing.
-- **How it reads.** Like one of cold3's stores: state and actions together, in a plain file with no React in it. The component still needs an effect to call `load`.
-
-#### `tanstackquery`: TanStack Start with TanStack Query
-
-The whole of `src/count.js`:
-
-```js
-const getCount = createServerFn({ method: 'GET' }).handler(() => countRead())
-const addCount = createServerFn({ method: 'POST' }).handler(() => countAdd())
-
-export const countQuery = { queryKey: ['count'], queryFn: () => getCount() }
-
-export async function loadCount({ context }) {
-  if (import.meta.env.SSR) await context.queryClient.query(countQuery)
-}
-
-export async function addOne(queryClient) {
-  queryClient.setQueryData(countQuery.queryKey, await addCount())
-}
-```
-
-- **The server waits** in `loadCount`, by its `if`.
-- **The count reaches the browser** through Query's integration with the router, set up once where the router is made.
-- **Holding the framework back:** two settings on the Query client, once for the whole application, that say data is never stale and never thrown away.
-- **How it reads.** It is the shortest, and there is no store to read. The count lives in Query's cache under a key. Fetching once and sharing between counters happen inside Query, where the code doesn't show them, so a reader needs Query's model to follow it.
-
-#### `tanstack`: TanStack Start, no library
-
-The store, `src/count.js`:
-
-```js
-export function createCount() {
-  let count
-  let loading
-  let listeners = new Set()
-
-  function set(n) {
-    count = n
-    for (let listener of listeners) listener()
-  }
-
-  return {
-    get: () => count,
-    set,
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-    load() {
-      if (count === undefined) loading ??= getCount().then(set)
-      return loading
-    },
-    add: () => addCount().then(set),
-  }
-}
-```
-
-The router is made with one of these, and two of the router's own options carry the count across, in `src/router.tsx`:
-
-```js
-const count = createCount()
-return createTanStackRouter({
-  routeTree,
-  scrollRestoration: true,
-  context: { count },
-  dehydrate: () => ({ count: count.get() }),
-  hydrate: (sent) => count.set(sent.count),
+  return { counts, names, total, tally, load, list, add }
 })
 ```
 
-- **The server waits** in a loader that calls `load()` and returns its promise only on the server.
-- **Holding the framework back:** nothing.
-- **How it reads.** Everything is in view, and the only framework calls are the two server functions. About a third of the store is the subscription that React needs and that a signal would replace. The component needs no effect, since the loader starts the fetch.
+A page says what the server waits for in one line, and the same line starts the read in the browser:
 
-#### Across the four
+```js
+serverWaits(store.load('apples'), store.load('pears'))
+```
 
-| | `reactrouter` | `zustand` | `tanstackquery` | `tanstack` |
-|---|---|---|---|---|
-| The store is | a hook | an object | a key in Query's cache | an object |
-| Readable without knowing the library | needs React's hooks | mostly | needs Query's model | yes |
-| The fetch is started by | an effect in each counter | an effect in each counter | Query, on first read | the loader |
-| Calls to the server are | `fetch` to an endpoint | `fetch` to an endpoint | server functions | server functions |
-| Written only to hold the framework back | a loader that returns nothing | a loader that returns nothing | two settings | nothing |
-| Share of public projects | 0.6% | 0.04% | 1.2% | 0.4% |
+#### `tanstack`: TanStack Start, with a store of our own
 
-The frameworks differ here more than the stores do.
+The general part, `store.js`, which knows nothing about counters:
 
-- **TanStack Start's loader runs on both sides,** so one `if` decides who waits. React Router has a loader for the server and a loader for the browser as two functions, and in these scaffolds the second exists only to cancel the first.
-- **TanStack Start's router has a documented place to carry state of our own across,** its `dehydrate` and `hydrate` options. In React Router the count rides in a route's loader data, and the root component reads it by naming that route.
+```js
+export function createStore(values) {
+	let listeners = new Set()
+	let asking = {}
+
+	return {
+		values,
+		get: (key) => values[key],
+		set(changes) {
+			Object.assign(values, changes)
+			for (let listener of listeners) listener()
+		},
+		subscribe(listener) {
+			listeners.add(listener)
+			return () => listeners.delete(listener)
+		},
+		need(key, ask) {
+			if (values[key] === undefined) asking[key] ??= ask()
+			return asking[key]
+		},
+	}
+}
+
+export function useValue(store, key) {
+	let get = () => store.get(key)
+	return useSyncExternalStore(store.subscribe, get, get)
+}
+```
+
+The counters' part, `counts.js`:
+
+```js
+function take({ name, count, counts, total }) {
+	let changes = { total }
+	if (counts) changes.names = Object.keys(counts)
+	else counts = { [name]: count }
+	for (let n in counts) changes['count/' + n] = counts[n]
+	return changes
+}
+
+export function createCounts() {
+	let store = createStore({ tally: 0 })
+	return {
+		...store,
+		load: (name) => store.need('count/' + name, () => getCount({ data: name }).then((answer) => store.set(take(answer)))),
+		list: () => store.need('names', () => getList().then((answer) => store.set(take(answer)))),
+		add: (name) => addCount({ data: name }).then((answer) => store.set({ ...take(answer), tally: store.get('tally') + 1 })),
+	}
+}
+```
+
+The router is made with one of these, and carries what it holds to the browser:
+
+```js
+const counts = createCounts()
+return createTanStackRouter({
+  routeTree,
+  context: { counts },
+  dehydrate: () => counts.values,
+  hydrate: (sent) => counts.set(sent),
+})
+```
+
+A route says what the server waits for in its loader, which runs on both sides:
+
+```js
+loader: ({ context }) => serverWaits(context.counts.load('apples'), context.counts.load('pears')),
+```
+
+#### `tanstackquery`: TanStack Start with TanStack Query
+
+```js
+function take(client, { name, count, counts = { [name]: count }, total }) {
+	for (let n in counts) client.setQueryData(['count', n], counts[n])
+	client.setQueryData(totalKey, total)
+	return counts
+}
+
+export const countQuery = (name) => ({ queryKey: ['count', name], queryFn: async ({ client }) => take(client, await getCount({ data: name }))[name] })
+export const listQuery = { queryKey: ['list'], queryFn: async ({ client }) => Object.keys(take(client, await getList())) }
+export const totalKey = ['total']
+export const tallyKey = ['tally']
+
+export async function add(client, name) {
+	take(client, await addCount({ data: name }))
+	client.setQueryData(tallyKey, (tally = 0) => tally + 1)
+}
+```
+
+Its loader names the queries a page shows:
+
+```js
+loader: ({ context }) => serverWaits(context, countQuery('apples'), countQuery('pears')),
+```
+
+#### `zustand`: React Router with Zustand
+
+```js
+function take(state, { name, count, counts, total }) {
+  return {
+    ...state,
+    counts: { ...state.counts, ...(counts ?? { [name]: count }) },
+    names: counts ? Object.keys(counts) : state.names,
+    total,
+  };
+}
+
+export function createCounts(answers) {
+  const reads = {};
+  return createStore((set, get) => {
+    const read = (address) => (reads[address] ??= ask(address).then((answer) => set((state) => take(state, answer))));
+    return {
+      ...answers.reduce(take, blank),
+      load: (name) => name in get().counts || read("/api/count/" + name),
+      list: () => get().names || read("/api/count"),
+      add: (name) => ask("/api/count/" + name, { method: "POST" }).then((answer) => set((state) => ({ ...take(state, answer), tally: state.tally + 1 }))),
+    };
+  });
+}
+```
+
+#### `reactrouter`: React Router, with the same store of our own
+
+Its `store.js` is the same file as in `tanstack`, byte for byte, and its `counts.js` differs only in calling an endpoint with `fetch` where `tanstack` calls a server function, and in starting from the answers the server's loaders waited for.
+
+Under React Router, in both scaffolds, a page says what it needs in three places. A loader for the server:
+
+```js
+export async function loader() {
+  return Promise.all([countRead("apples"), countRead("pears")]);
+}
+```
+
+A loader for the browser, whose only job is to stop the router calling the first one on navigation:
+
+```js
+export const clientLoader = () => null;
+```
+
+And an effect in each component, which asks again in the browser for what the tab lacks:
+
+```js
+useEffect(() => void counts.load(name), [counts, name]);
+```
+
+#### Across the five
+
+Lines are lines of code, without comments and blanks.
+
+| | `nuxt` | `tanstack` | `tanstackquery` | `zustand` | `reactrouter` |
+|---|---|---|---|---|---|
+| Store, the part about counters | 20 | 25 | 21 | 28 | 18 |
+| General store of ours, written once | none | 25 | none | none | 25 |
+| Components | 23 | 31 | 29 | 36 | 34 |
+| Pages or routes | 54 | 66 | 66 | 71 | 72 |
+| A page's needs are stated | once | once | once | twice | twice |
+| Written only to hold the framework back | nothing | nothing | two settings | a loader that returns nothing, on each page | the same |
+| The store reaches the browser by | Pinia, unasked | two lines, once | Query's integration, once | loader answers, folded in at the root | the same |
+| One counter changing renders the others again | no | no | no | no | no |
+
+- **In their best form the stores are nearly the same code.** Our way of holding data carries to every stack, so the store is not what separates them, and neither is the count of lines.
+- **What separates them is how many things a person must hold in mind to add a page that shows data from the server.** Under React Router it is a loader for the server, a loader for the browser that cancels it, an effect in the component that asks for the same data again, the root component folding every route's answers into the store, and the fact that nothing ties the first to the third. Under TanStack Start and under Nuxt it is one line, which serves the server and the browser both.
+- **A principal module buys about twenty-five lines, once.** Pinia and Zustand each stand where the general store stands. TanStack Query stands there too and also does the bookkeeping by name. None of them changed the shape of the part about counters.
+- **TanStack Query fits better cleaned up than in its first draft.** With one `take` its store is as short as any. What stays particular to it is keys written as arrays in several places, a special token for reading an entry nothing fetches, and two defaults switched off for the whole application.
+- **TanStack Start is plain about what Nuxt does unseen.** Its store crosses to the browser in two lines a reader can point to, every name in a file is imported, and the wait happens in the route before anything renders. Nuxt needs less written and shows less.
 
 ### What scaffolding found
 
@@ -982,7 +1028,7 @@ What would reopen the question: an adapter for Workers that Next.js itself verif
 
 ### Solid 2
 
-Solid 2 was a candidate through the research and the scaffolding, as the full stack framework that the Solid library now carries inside itself. We set it aside for being too new and too small, and not for anything wrong in it. Solid as a library stays in the evaluation another way, inside TanStack Start, which is a separate candidate.
+Solid 2 was a candidate through the research and the scaffolding, as the full stack framework that the Solid library now carries inside itself. We set it aside for being too new and too small, and not for anything wrong in it. Solid as a library stayed in the evaluation another way, inside TanStack Start, which has its own section below.
 
 [solidjs.com](https://www.solidjs.com) · [docs](https://docs.solidjs.com) · [GitHub](https://github.com/solidjs/solid) · [npm](https://www.npmjs.com/package/solid-js)
 
@@ -1035,3 +1081,53 @@ Its ecosystem was not a reason. Ports of the popular component libraries exist f
 In its favor, and there is a good deal. It installed 47 packages where the next smallest real tree had three times that, sent the least script of any candidate that renders universally, and built with no warnings. Plain JavaScript was an answer at its scaffolder, and its documentation shows both languages. Svelte's compiler warned us, twice, about a real thing: that we were reading the server's value only once. Its usual way of writing a button's action is a form that works with script off, which no other candidate's draft did. Its state reads as plain variables, with less to remember than any of the others. In the surveys 89.1% of its users would choose it again. A team that wants each page to ask the server, and likes forms that work without script, would count the first reason above as a point for it.
 
 What would reopen the question: a supported way to have a route's server data fetched once for a tab and kept, without a list of routes kept apart from them; or a change in how we want pages to hold data. The second look should also check what we couldn't: each finding from the counter is one agent's attempt, and someone who knows SvelteKit well may know a cleaner way than ours.
+
+### React Router
+
+React Router was a candidate through the research, the scaffolding, the counter and the named counters, in two scaffolds: `reactrouter`, with no store library, and `zustand`, with one. It was the other React framework, and we set it aside in favor of TanStack Start when both had been through the same passes. Nothing in it failed. Every check passed in both scaffolds.
+
+[reactrouter.com](https://reactrouter.com) · [GitHub](https://github.com/remix-run/react-router) · [npm](https://www.npmjs.com/package/react-router) · [npm, framework package](https://www.npmjs.com/package/@react-router/dev)
+
+"A multi-strategy router for React. You can use it maximally as a React framework or as minimally as you want." In framework mode it is what Remix became: Remix 1 and 2 were merged into React Router 7 in November 2024. Version 8.5.4, with 8.0 released in June 2026. Server render with client navigation, through loaders and actions, is its default, and server components are marked unstable, so universal rendering is its main road. It is a Vite plugin with its own router, and the server is ours to choose. On Workers it uses Cloudflare's Vite plugin, with a template and guide that Cloudflare maintains. The Remix team at Shopify maintains it, under open governance since June 2025.
+
+- **A page that shows server data takes more to hold in mind.** The section on the stores side by side counts it: a loader for the server, a second loader for the browser that exists to cancel the first, an effect in each component that asks for the same data again, and nothing that checks the halves agree. A page that forgets the second loader waits on every navigation with no error, and a page whose loader misses a name renders dots in its HTML with no error. Under TanStack Start the same page is one line. This repeats on every page a site has, and it weighed most.
+- **It has no documented place for state of our own to cross from server to browser.** The count rides in each route's loader data, and the root component gathers every route's answers to start the store. It works, and it is our arrangement and not the framework's.
+- **A store library didn't change either of those.** Zustand gave `zustand` a tidy store, and the two loaders and the effect stayed.
+- **Its stewards are building something else.** The section on size and momentum has the record: the team at Shopify that maintains React Router released Remix 3, which is not React; one engineer made most of a quarter's commits to React Router; and Shopify's own package for it sat a major version behind for months with no maintainer's reply. React Router is maintained, with a next major version on the calendar, and it is no longer where its team's effort goes.
+- **Its share of React is falling,** from nearly half of React's installs to under a third in eighteen months, and its framework mode is in under 2% of them.
+
+In its favor. It has the longest history of anything here, the most contributors, and a small backlog of issues. React's own documentation recommends it second, after Next.js. Its documentation ships inside its package at the installed version. A plain endpoint called with `fetch` is its ordinary way to talk to a server, where TanStack Start's is a server function at a generated address. A member of its steering committee works at Cloudflare, and Cloudflare's tools support it fully. Its scaffold was clean and quiet.
+
+What would reopen the question: TanStack Start is the bet the section on mature frameworks describes, and React Router is where we'd go if the bet failed. The move would be small on our side, since the general store we wrote runs under React Router unchanged, as `reactrouter` shows.
+
+### TanStack Start, with Solid
+
+TanStack Start with Solid was a candidate through the scaffolding and the counter's three passes, as `tanstacksolid`. Its code was the best we saw. We set it aside for what surrounds the code.
+
+[tanstack.com/start](https://tanstack.com/start) · [GitHub](https://github.com/TanStack/router) · [npm](https://www.npmjs.com/package/@tanstack/solid-start) · [Solid](https://www.solidjs.com)
+
+The same framework as the one we chose, with Solid in place of React as the interface library, and for our purposes a separate candidate, evaluated on its own. TanStack's scaffolder asks which of the two as its first question, and everything else about the project is the same: the router, the server functions, the build, and the path to Workers.
+
+Solid looks like React on the page, since it uses JSX, and works differently underneath. A component runs once, and each reactive value updates only the parts of the page that read it, so there is no re-rendering to manage. In the scaffolds that showed as script: the same starter page sent 52 kB gzipped with Solid and 112 kB with React, and the worker packed to 140 KiB against 212.
+
+- **Its ecosystem is the thinnest of any candidate.** Modules made for React don't run in Solid, however alike the two look on the page, since a React component needs React's runtime. So each need is met by a port or by plain JavaScript. On npm in December 2026 Solid's icon set had 335,000 weekly downloads to React's 152 million and Vue's 1.7 million, its table adapter 89,000, and its wallet wrapper 509.
+- **It is the previous generation of its library.** TanStack Start installs Solid 1.9, and Solid 2 has been current since November 2026, with TanStack's support for it still a release candidate. Choosing it means a generational move inside our first year.
+- **Its common mistake is silent.** A Solid component runs once, so a value read in the wrong place renders correctly the first time and never updates, with no error. Vue's careless mistake costs extra rendering and the page stays right. Solid's own guidance names an agent's React habits as the main source of bugs. Our agents made no such mistake in three passes, each having been reminded, on a counter.
+- **It is a small part of a large project,** about a hundredth of TanStack Start's installs, and one of our agents met a fault in the Solid adapter that the React one doesn't have.
+
+In its favor. A Solid signal is reactive state that lives in a plain JavaScript file, so its store needed no subscription written by hand and no library, and was the cleanest of the counter's third pass. It sent less than half the script of its React twin. Nothing in it re-renders. It is the same framework as the one we chose, so what we learn there carries.
+
+What would reopen the question: TanStack's support for Solid 2 released, and a year of Solid 2 with its ecosystem moved across.
+
+### Zustand and TanStack Query
+
+These are store libraries and not frameworks. Each was the store in one scaffold, `zustand` and `tanstackquery`, through every pass, and each worked. We go forward on TanStack Start with a store of our own and with neither, and either can be added later, a file at a time.
+
+[Zustand](https://zustand.docs.pmnd.rs) · [npm](https://www.npmjs.com/package/zustand) · [TanStack Query](https://tanstack.com/query) · [npm](https://www.npmjs.com/package/@tanstack/react-query)
+
+- **Each stands where about twenty-five lines of ours stand.** The general store in `tanstack` holds values, tells components when one changes, and fetches only what is missing. Zustand does the first two, and TanStack Query all three. Neither changed the shape of the code that is about our data.
+- **Zustand's part is small and its fit is good.** It is a general store that holds anything, with state and actions together, as Pinia is. It is about a kilobyte, nearly finished software, and installed alongside React a third of the time. It gives selectors already written and tested. One thing to know: while the server renders and the browser takes over, it shows a store's first state, so the server's answers have to be in that first state and not applied after.
+- **TanStack Query is made for data that goes stale, and ours doesn't.** It keeps a cache by key and decides when to fetch again. We switch that off for the whole application, and then it does its bookkeeping by name for nothing, which is real. It has no idea of one answer feeding several entries, so a snapshot is spread across keys by a function of ours, and reading an entry nothing fetches takes a special token. It moves the code from ours toward calls into its API.
+- **Popularity points the other way for Query.** Three quarters of TanStack Start's public projects have it, so going without is the minority road on that framework, one project in four.
+
+What would bring either in: for Zustand, wanting its selectors or its devtools once a store holds many values, in place of our general store. For TanStack Query, a module we need that requires it, as the React hooks for wallets do, or data that really should be fetched again.
