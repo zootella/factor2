@@ -8,6 +8,31 @@ A session starting here reads this file whole, then `../fuji/constitution.md`, w
 
 factor2 is the successor to cold3. Like cold3, it's a full stack web2 plus web3 demonstration: a flexible build-out of what a traditional consumer social media site needs, with accounts and credentials, a database, messaging, media, and wallets. What factor2 builds follows cold3. How factor2 works, writes, and decides follows fuji. cold3 stays as it is: it never adopts the formatter and never switches to ergo, and factor2 does both.
 
+### The product
+
+Picture a site from the years of Web 2.0, like Tumblr, Pinterest or Twitter, at the pace of a blog. A person signs up, writes posts, uploads pictures and other media, and reads what others posted. An author adds something new every few days or weeks, and a reader clicks from page to page far more often than that.
+
+### Every page renders universally
+
+The server renders the first page a person requests, with its data in the HTML, so that a crawler, or the service that fetches a preview of a pasted link, gets real content without running any script. After that the application is loaded in the browser, and the browser renders each next page itself and asks the server only for data. Every route works this way. We don't render some routes one way and some another, since one way throughout is simpler to build and to reason about.
+
+### A page holds a snapshot
+
+The browser and the server talk when the person does something: a page is requested, a link is followed to something the browser doesn't have yet, a button is pressed. Each answer from the server is a snapshot, true when it was sent. The page keeps it in its store and shows it, and components that read the store update when a later answer changes it.
+
+Between those moments nothing keeps the two in step. factor2 holds no connection open between a page and the server, polls for nothing, and refreshes nothing in the background. So what a page shows may already be out of date, changed by another person or by the same person in a neighboring tab, and it stays that way until the person navigates, presses something or reloads. We accept that. The page's code and the server's code are both written knowing the page's copy may be old, and the server checks again whatever a request depends on.
+
+- **This is on purpose, and it is permanent.** factor2 doesn't show scores, prices or anything else that has to be live. A reader's own clicks bring fresh data often enough.
+- **It is simpler and more honest.** A system that keeps pages in step still has to cope when they fall out of step, so it carries the synchronizing and the coping both. We carry only the coping.
+- **An open tab costs nothing.** A worker runs when a person acts, and never because a tab was left open.
+- **We decline what a framework offers beyond this.** Many frameworks and their modules can refetch in the background, revalidate on a timer or when a tab regains focus, or hold a socket open. We switch those off or leave them unused, and how gracefully a framework takes that is something we judge it by.
+
+### Who a user is
+
+A user is a row of ours with a tag, and the tag is the user's identifier. Nothing else is: not an email address, not an account somewhere else. A user proves who they are in whichever ways they choose, for example an email address and a password, an account at another site through OAuth, or a wallet they control, and can hold several at once. In settings a user adds, changes and removes these, under rules of ours about what an account must keep. So one user has no email address, another has two, and a third signs in with a wallet alone.
+
+We build this ourselves, as cold3 did, and the framework shopping sprintdoc's section on user identity says what that asks of a framework.
+
 ## The neighbors
 
 Each neighbor is a public git repository in a folder beside this one, and each may be named in anything factor2 commits.

@@ -285,6 +285,18 @@ There is some evidence this happens, and no measurement. Lovable and Pluslide bo
 
 We have counterweights whichever we choose. The style guide states what we want, the linter enforces part of it, and the code already in the repository is the strongest influence of all, since an agent matches the text in front of it. And we can look. In each candidate, a session with a plain description of the components and the counter, and our style guide, writes a first draft, and we read what arrived that nobody asked for. One draft is a single sample, and we treat it as a hint.
 
+### The simple pattern inside a powerful toolset
+
+cold3 teaches a method as well as a result. Its site uses a powerful framework in a small way, and much of getting there was learning which of the framework's offerings to leave alone. Some of what a framework's guide teaches first, right after getting started, turned out in our experience to be where the trouble was. cold3's stores are the example: they fetch and hold data with a store, a flag that says whether the data has loaded, and one line that waits on the server and doesn't wait in the browser. They use none of the framework's composables for fetching data or sharing state. That shape came from a good deal of study and several refactors, and the essay in cold3's store for data a server render may or may not need tells what was tried first.
+
+So a few lines of our own JavaScript made layers of the framework's ceremony unnecessary, and what remained was short, and plain enough to read. We want that in whichever framework we choose: the capability, with as much clarity and as little machinery as we can manage.
+
+This shapes how we judge a challenge.
+
+- **A first draft is not the measure.** An agent asked to build something in a stack writes what that stack's users usually write. That shows us the stack's default, which matters, since it is what we'd keep pulling away from. It doesn't show how simple the stack can be made.
+- **Each candidate gets the same effort.** The framework cold3 runs on has had years of ours spent working it into this shape, so it looks good to us. Another candidate, given the same work, might look as good or better. So for each one we look for its own small pattern: which of its features to decline, and what few lines of ours would replace them. We don't hide what cold3 taught us when we work on its framework, and we don't treat cold3's pattern as finished either: the same search may find a better one there, or show that part of the old one was wrong.
+- **We record both.** The default draft, the simple version, and how far apart they are. A framework that takes the simple version gracefully scores well. One where the simple version is a fight, or leaves us far from what its community would recognize, costs us on every later task, as the section on what an agent writes by default describes.
+
 ### Where rendering happens
 
 Rendering has swung between the server and the browser, and the candidates sit at different points of that swing, so this cuts across all of them.
@@ -375,6 +387,23 @@ In the evaluation we run it in each candidate's fresh project, and it gives us t
 ## Challenges for evaluation
 
 These are the paces we put each candidate through. Research comes first and is cheap: we read about the whole field against the values above, and that narrows it to a short list. Building is dearer, so only the short list gets these. Each is small and chosen because it exercises a great deal, and we build the same ones the same way in every candidate and record the same facts, so the results can sit side by side. They run in this order, each on top of the one before.
+
+### How we weigh what a challenge shows
+
+We look for two things in each candidate, power and simplicity, and we look for them separately. Power is what the stack does for us: a modern behavior that people expect of a site, already built and working. Simplicity is how little of the stack we have to learn, manage and keep from tripping over to get it. The two can pull against each other, and they don't have to. A challenge puts each candidate somewhere on this grid.
+
+| | Simple | Complex |
+|---|---|---|
+| **Powerful** | The stack does the thing, and we can say how. This is what we're after. | The stack does the thing, behind an API large or opinionated enough that using it is work of its own. |
+| **Not powerful** | Nothing is in our way, and nothing is done for us, so we write the feature ourselves. | There is a great deal to manage, and the thing we need still isn't there. |
+
+- **Simplicity can come free with a lack of power.** A stack that offers nothing for a job is easy to read, and then the job is ours to code, test and keep. The counter shows this: where a stack keeps no data for a page the person has left, returning to that page without a request means writing a cache by hand.
+- **Power can arrive with complexity that hurts.** A stack that handles a job through machinery we can't see into asks us to trust it, and to learn its rules for the day it surprises us.
+- **Neither is an absolute.** We want both. Where a candidate gives only one, we say which, and decide with that in view, and code of our own is a fair answer when it is short and the alternative is a large part we'd use a corner of.
+
+A challenge measures one area of a stack, and a candidate's standing in it isn't its standing overall. A cost in code or in the size of what ships, found here, may be one we can accept for something the challenge doesn't touch. React is the example: it may buy nothing in a test of the store, and still bring the largest ecosystem, so that a later need is met by the module most people use and not by a port of it. The section on popular frameworks says how fast a crowd thins with each step away from the mainstream, and a site that takes two such steps at once, an unusual host and an unusual interface library, stands in a thin place. So the candidates we carry out of a round aren't simply the ones that did best in it. For each cost a challenge finds, we ask whether we could live with it.
+
+We also guard against our own familiarity. cold3 runs on one of the candidates, and a stack we know will look easier than it is. So each candidate's code for a challenge is written without reference to cold3 or to another candidate's version, from the same description, and judged by the same checks.
 
 ### Hello World
 
@@ -502,14 +531,6 @@ The survey's direction over three years is as telling as its level. Next.js's us
 
 To watch: Nuxt 5 is scheduled, estimated for the end of 2026 and not yet released, and it is built on Nitro 3, still a release candidate, and h3 2. That move changes server APIs and the syntax of route rules, and it lands inside our two years. Its documentation is in TypeScript. Cloudflare lists it below the fold in its guides and fourth among the frameworks its tool configures unaided. Nuxt reaches Workers through Nitro's own preset, where the other candidates use Cloudflare's plugin for Vite, which also runs a site's server code in workerd during development. Whether Nitro 3 will build on that plugin for Workers is something we'd want answered by Nitro and Cloudflare themselves, as a stated and supported path, before leaning on it.
 
-#### SvelteKit
-
-[svelte.dev](https://svelte.dev/docs/kit) · [GitHub](https://github.com/sveltejs/kit) · [npm](https://www.npmjs.com/package/@sveltejs/kit)
-
-"A framework for rapidly developing robust, performant web applications using Svelte." Version 3.5.3, with 3.0 released in October 2026 and 1.0 in December 2022. The server renders first and then a client router "takes over subsequent navigations", which is universal rendering as its default. It is built on Vite with its own server runtime and router, and state is Svelte's own runes with no separate store. The Svelte team maintains its Cloudflare adapter. Its documentation shows JavaScript and TypeScript both. Four of the five other hosts list it.
-
-To watch: 3.0 is ten weeks old. Remote functions and asynchronous components, which the team calls its top priority, are still experimental behind flags, so its way of fetching data may be about to gain a second generation. Svelte 5 itself changed how components declare reactivity in 2024. Some of its core team has worked at Vercel, which we couldn't confirm for 2026.
-
 #### React Router
 
 [reactrouter.com](https://reactrouter.com) · [GitHub](https://github.com/remix-run/react-router) · [npm](https://www.npmjs.com/package/react-router) · [npm, framework package](https://www.npmjs.com/package/@react-router/dev)
@@ -547,6 +568,320 @@ What we want to understand before choosing between them:
 - **How each handles data.** Loaders and actions in one, server functions and a recommended data library in the other, and what that means for the counter challenge's cases.
 - **Age against momentum.** React Router has the longer history and the steadier company. TanStack Start was declared stable in October 2026 and is the one people are moving to.
 - **Plain JavaScript.** Both scaffold in TypeScript and build without it. TanStack Start leans on types hardest.
+
+### Size and momentum in React stacks
+
+Popularity weighs more in choosing a React stack than in choosing among the others, because the crowd is the reason to choose React at all. A stack built on React that few people use has React's costs without the thing they buy. Only one React stack needs to go forward, so this section sizes up the ones we scaffolded: `reactrouter`, `zustand`, `tanstackquery` and `tanstack`. They are two frameworks, React Router and TanStack Start, each with and without a store library, and two such libraries, Zustand and TanStack Query. Everything here was read on December 20, 2026: downloads from npm, repository figures from GitHub, and each quotation from the page linked beside it.
+
+#### What happened, in order
+
+- **May 2014.** React Router's repository is created. It becomes the router most React applications use.
+- **October 2016.** Next.js 1.0.
+- **2019.** The repositories for TanStack's router, TanStack Query and Zustand are all created within the year.
+- **May 15, 2024.** The Remix team, at Shopify, [folds its framework into React Router](https://remix.run/blog/merging-remix-and-react-router):
+
+> What we planned to release as Remix v3 is now going to be released as React Router v7.
+
+> The Remix packages are going to take a little nap.
+
+- **November 2024.** React Router 7 is released with its framework mode. By December the same page carries a note: "We now recommend starting all new projects with React Router v7 and upgrading existing Remix apps."
+- **January 1, 2025.** Meta archives Recoil, its state library for React. The [repository's banner](https://github.com/facebookexperimental/Recoil) reads: "This repository was archived by the owner on Jan 1, 2025. It is now read-only."
+- **February 14, 2025.** React's own team [retires Create React App](https://react.dev/blog/2025/02/14/sunsetting-create-react-app), for years the standard way to start a React project:
+
+> Today, we're deprecating Create React App for new apps, and encouraging existing apps to migrate to a framework, or to migrate to a build tool like Vite, Parcel, or RSBuild.
+
+- **May 28, 2025.** Remix's founders [announce Remix 3](https://remix.run/blog/wake-up-remix), a new framework that is not React: "That means no critical dependencies, not even React." Of React Router the same post says:
+
+> It has a dedicated team, long-term backing, and an open governance model to keep it growing for years to come.
+
+- **October 23, 2025.** React Router's maintainers [propose version 8](https://github.com/remix-run/react-router/discussions/14468) under the heading "Less is More", with a major version about once a year "so application developers can prepare in advance".
+- **Winter 2025 to 2026.** [State of React 2025](https://2025.stateofreact.com/en-US/libraries/) lists Next.js at 80% by use and React Router at 72.2%, and says "TanStack Start made big waves despite being a relatively new project, going from 55% to 81% awareness in just one year!"
+- **May 13, 2026.** Lovable, which builds applications with an agent, [changes what it generates](https://lovable.dev/blog/building-apps-using-tanstack-start). Its table of the change shows the framework going from "Vite + React Router" to "TanStack Start (TanStack Router)":
+
+> Starting May 13, new projects are Server-Side Rendered (SSR) and powered by TanStack Start.
+
+- **June 2026.** React Router 8.0.
+- **July 6, 2026.** A user asks Shopify's own package for building Shopify apps on React Router [to support version 8](https://github.com/Shopify/shopify-app-js/issues/3319). In December the issue is open with no reply from a maintainer, and a commenter notes the package "still declares react-router ^7.6.2".
+- **October 2026.** Remix 3.0 is released. The [Remix newsletter](https://remix.run/newsletter/47) reports a talk on Shopify's Editions site, which is rebuilding on Remix 3 "without React". The same newsletter covers React Router 8.5 and says of APIs it deprecates: "The existing APIs will continue working in v8 and will be removed in v9 (estimated release mid-2027)."
+- **October 13, 2026.** TanStack [declares Start stable](https://tanstack.com/blog/tanstack-start-1-0), naming Netlify and Lovable among the partners that fund it:
+
+> TanStack Start 1.0 is finally stable. And we're really excited to officially call it ready for production.
+
+- **December 2026.** [React's documentation](https://react.dev/learn/creating-a-react-app) recommends, in this order, Next.js, React Router and Expo as full stack frameworks, and lists "TanStack Start (Beta)" under other frameworks, two months after it left beta.
+
+No maintainer of React Router, TanStack Start, Zustand or TanStack Query has told people to stop using it. The projects that were told to stop are the ones above: Create React App, Recoil and the old Remix packages.
+
+#### Installs, as a share of React's
+
+Raw download counts mislead this year. Every package below grew five to seven times in eighteen months, React itself from 42 million a week to 297 million, as agents began installing packages at scale. So the first table gives each package's weekly installs as a percentage of React's in the same month, which says how much of the React world carries it.
+
+| | Jul 2025 | Jan 2026 | May 2026 | Jul 2026 | Sep 2026 | Nov 2026 | Dec 2026 |
+|---|---|---|---|---|---|---|---|
+| Next.js | 29% | 35% | 28% | 31% | 33% | 35% | 32% |
+| `react-router`, the library | 46% | 34% | 38% | 32% | 31% | 30% | 29% |
+| `@tanstack/react-router`, the library | 1.7% | 2.4% | 12% | 14% | 12% | 10% | 12% |
+| `@react-router/dev`, React Router as a framework | 0.8% | 1.1% | 1.1% | 1.1% | 1.3% | 1.6% | 1.6% |
+| `@tanstack/react-start`, TanStack Start | 0.1% | 0.4% | 9.5% | 11% | 8.8% | 5.2% | 6.1% |
+| `@remix-run/react`, the old Remix | 1.0% | 0.6% | 0.7% | 0.6% | 0.3% | 0.3% | 0.4% |
+| Zustand | 21% | 26% | 28% | 29% | 32% | 36% | 35% |
+| TanStack Query | 27% | 23% | 41% | 39% | 37% | 33% | 34% |
+| Redux Toolkit | 13% | 14% | 15% | 16% | 17% | 19% | 19% |
+| Jotai | 4.3% | 3.7% | 3.3% | 3.4% | 3.5% | 3.9% | 4.0% |
+| Recoil | 1.3% | 0.7% | 0.4% | 0.3% | 0.3% | 0.2% | 0.2% |
+
+The same packages in millions of installs a week:
+
+| | Jul 2025 | Jan 2026 | Jul 2026 | Dec 2026 |
+|---|---|---|---|---|
+| React | 42.4 | 62.2 | 159.3 | 297.5 |
+| Next.js | 12.4 | 21.5 | 48.9 | 95.9 |
+| `react-router` | 19.4 | 21.4 | 51.3 | 87.1 |
+| `@tanstack/react-router` | 0.7 | 1.5 | 22.2 | 34.8 |
+| `@react-router/dev` | 0.3 | 0.7 | 1.8 | 4.9 |
+| `@tanstack/react-start` | 0.1 | 0.3 | 17.7 | 18.2 |
+| Zustand | 9.0 | 16.4 | 46.7 | 103.9 |
+| TanStack Query | 11.6 | 14.2 | 61.7 | 100.0 |
+
+#### The projects
+
+| | Stars | Contributors, all time | Commits, last 13 weeks | Commits, last 52 weeks | Open issues and pull requests |
+|---|---|---|---|---|---|
+| Next.js | 144,083 | | 1,795 | 5,428 | 4,293 |
+| React Router | 56,671 | 1,380 | 260 | 907 | 186 |
+| Remix, now Remix 3 | 33,500 | | 457 | 1,633 | 115 |
+| TanStack Router and Start | 15,476 | 763 | 248 | 1,347 | 964 |
+| Zustand | 59,135 | | 15 | 112 | 3 |
+| TanStack Query | 50,768 | | 995 | 1,951 | 191 |
+
+TanStack's router and Start share one repository, which also holds the Solid versions of both.
+
+#### Which combinations people run
+
+GitHub's search counts the public projects whose `package.json` names a package. Of 64,736 that name one of the two frameworks, this is how they divide by which of the two store libraries they name with it.
+
+| Combination | Projects | Share | Our scaffold |
+|---|---|---|---|
+| TanStack Start with Query | 29,192 | 45% | `tanstackquery` |
+| React Router alone | 16,050 | 25% | `reactrouter` |
+| TanStack Start alone | 10,504 | 16% | `tanstack` |
+| TanStack Start with Query and Zustand | 4,152 | 6% | |
+| React Router with Query | 1,794 | 3% | |
+| React Router with Query and Zustand | 1,290 | 2% | |
+| React Router with Zustand | 1,250 | 2% | `zustand` |
+| TanStack Start with Zustand | 504 | 1% | |
+
+- **Each framework has one mainstream arrangement:** TanStack Start with Query, three quarters of its projects, and React Router with neither library, about the same share of its own.
+- **TanStack Start alone is a real third,** one in four of that framework's projects.
+- **Zustand as the only store is rare under either framework.** Three quarters of the projects that have Zustand have Query too, the pairing in which Query holds what came from the server and Zustand holds what the browser owns.
+- **Most projects with Query don't join it to the server render.** Only 18% of TanStack Start's projects name the package that does that.
+
+These counts are public repositories only, GitHub gives them approximately, and they include generated applications in numbers we can't see.
+
+#### What this shows
+
+- **Next.js is the crowd, and we set it aside.** It holds about a third of React's installs and that share is steady. Whichever of the other two we take, we are a step off React's main road, in a community somewhere between one and six percent of React's installs.
+- **React Router the library is growing in installs and shrinking in share.** It went from nearly half of React's installs to under a third in eighteen months. It is still installed two and a half times as often as TanStack's router.
+- **React Router as a framework is small and growing slowly.** Its framework package is in under 2% of React's installs, about a quarter of TanStack Start's.
+- **TanStack Start's rise is one event.** Its share went from under 1% to nearly 10% in the month Lovable switched, and has moved between 5% and 11% since. Lovable was generating React Router applications before, which fits the dip in React Router's share that same summer. TanStack names Lovable among the partners that fund it. A base that arrived by one company's default can leave the same way.
+- **React Router's steward is building something else.** Shopify's Remix team maintains React Router, and its newer work, Remix 3, has left React. In the last quarter the Remix repository had nearly twice the commits of React Router's. Shopify's own package for React Router has sat a major version behind for five months without a maintainer's answer. Against that, React Router has a stated governance model, a yearly release plan and a version 9 on the calendar.
+- **TanStack is moving fast and is stretched.** Its repository has more commits over the year than React Router's and five times the open issues. It is independent, funded by partners that include hosts and Lovable.
+- **React's own documentation still ranks React Router first of the two,** and hasn't caught up with TanStack Start leaving beta.
+- **The stores are in the crowd either way.** Zustand and TanStack Query are each in about a third of React's installs, more than either framework by an order of magnitude, and Zustand's share has risen every quarter. Zustand's repository is nearly finished software: three open issues and about two commits a week.
+
+#### How far to trust this
+
+- **npm counts installs, not teams.** Automated builds and generated applications count the same as a person choosing a tool, and this year they are much of the total.
+- **A share of React's installs is our own measure.** It removes the general rise and can't tell a package installed alongside React from one installed in place of another.
+- **Stars measure attention over a project's whole life,** so they favor the older project.
+- **The survey figures are from a year ago,** before TanStack Start was stable and before Lovable's switch.
+
+### The whole field, by size
+
+This puts every stack we scaffolded on one board. It counts the public projects on GitHub whose `package.json` declares each framework, read on December 20, 2026: about 2.8 million projects in all. The two React frameworks are divided by which store library a project names with them, as the section above counts them. Bold marks a scaffold still in the evaluation.
+
+| Rank | Stack | Public projects | Share | Our scaffold |
+|---|---|---|---|---|
+| 1 | Next.js | 2,338,816 | 83.5% | `nextjs`, set aside |
+| 2 | Astro | 188,416 | 6.7% | `astro`, set aside |
+| 3 | SvelteKit | 111,488 | 4.0% | `sveltekit`, set aside |
+| 4 | Nuxt | 70,272 | 2.5% | **`nuxt`** |
+| 5 | TanStack Start with Query | 33,344 | 1.2% | **`tanstackquery`** |
+| 6 | Remix 1 and 2, the old packages | 20,480 | 0.7% | |
+| 7 | React Router alone | 16,050 | 0.6% | **`reactrouter`** |
+| 8 | TanStack Start alone | 10,504 | 0.4% | **`tanstack`** |
+| 9 | SolidStart, the older Solid framework | 3,920 | 0.14% | |
+| 10 | React Router with Query | 3,084 | 0.11% | |
+| 11 | Solid 2 | 2,240 | 0.08% | `solid`, set aside |
+| 12 | React Router with Zustand | 1,250 | 0.04% | **`zustand`** |
+| 13 | TanStack Start with Solid | 727 | 0.03% | **`tanstacksolid`** |
+| 14 | TanStack Start with Zustand | 504 | 0.02% | |
+
+- **This counts what exists, and not what is being started.** A framework from 2016 has had ten years to gather projects, and TanStack Start has been stable for two months. By this week's installs on npm the order below the top differs: TanStack Start with Query is about three times Nuxt, and TanStack Start alone is level with it.
+- **The counts are approximate.** They are public repositories only, GitHub rounds them, and Next.js, Nuxt and Astro are counted by the dev command in a project's scripts, since a search for a word as plain as "next" matches too much.
+
+#### Why what remains is far down the board
+
+A reader who has followed this document to here has a fair objection. We say there is safety in numbers. Then we set aside the top three stacks on this board, which hold 94% of it, and what remains starts at 2.5%. And we kept React in the evaluation for the sake of its crowd, while the React stacks still standing are each smaller than Nuxt. Both are true, and here is why we think they are consistent.
+
+- **A crowd protects the people on the same road.** The section on popular frameworks says a framework's numbers thin out by host and by configuration, and that a very popular framework used in a way few of its users pick can leave a site in a smaller crowd than a less popular one used the way nearly everyone uses it. That is what we found at the top of this board. Next.js as its tool delivers it didn't run on our host, reaches that host only through an adapter its makers don't write, and renders our way only in the router it has stopped leading with. Astro doesn't render our way at all. SvelteKit's data moves the opposite way from ours. Being inside a figure of 83.5% would not have put us among people doing what we do.
+- **A site stands in more than one crowd.** One is the framework's: the people who meet its bugs, write about its routing and its build, and keep its path to a host working. Another is the interface library's: the people who make and use the components, the wallet and sign-in modules, and every other package a real site brings in. These are different sizes for different stacks, and this board measures only the first.
+- **React's crowd is the second kind, and every React stack has all of it.** A React component or hook doesn't know which framework is around it. So a React stack at 0.4% of this board still draws on the largest module ecosystem there is, the one where a need is met by the package most people use. That is the crowd we kept React for. cold3's hardest stretches, its sharing cards and its sign-in through another site, were troubles of that kind and not of the framework's.
+- **Nuxt and a small React stack trade opposite ways.** Nuxt has the larger and steadier framework crowd of what remains, 2.5% of what exists and the same share of what is being installed, and a module ecosystem that is a few percent of React's, made of ports. A React stack on TanStack Start has the reverse: a framework crowd that is small and new, and the whole of React's modules. Neither has both, and none of the three stacks that do have both fit us.
+- **A small framework crowd is a cost, and we plan around it.** We keep the framework a thin layer over plain JavaScript, so that less of what we write depends on it. We weigh who else runs it where we do: Lovable, the largest user of TanStack Start, deploys every application it generates to our host. And we weigh what a framework ships to help an agent work in it at the version installed.
+
+So the numbers we look for are the ones on our own road: our host, our way of rendering, our way of holding data. On that road the choices are all small, and we would rather know that and say it than count ourselves part of a crowd that is going somewhere else.
+
+### The React scaffolds, side by side
+
+Four of the scaffolds are React, and they came out of the counter's third pass, which the scaffolding notes describe, as four different answers to the same three questions: what holds the count, what makes the server wait for it, and how it gets from the server's render to the browser. All four pass every check, so what follows is about how each reads. The code is each scaffold's own, as it stood on December 20, 2026, with its comments trimmed.
+
+#### `reactrouter`: React Router, no library
+
+The store is React's own state, held in the root component and shared through Context. `app/count.js`:
+
+```js
+export const CountContext = createContext();
+let asked;
+
+export function useCount() {
+  const [count, setCount] = useContext(CountContext);
+
+  useEffect(() => {
+    if (count !== undefined) return;
+    asked ??= fetch("/count").then((response) => response.json());
+    asked.then(setCount);
+  }, []);
+
+  async function add() {
+    const response = await fetch("/count", { method: "POST" });
+    setCount(await response.json());
+  }
+
+  return [count, add];
+}
+```
+
+- **The server waits** in a route's loader, and the root component starts its state from that loader's data, which it finds by naming the route as a string.
+- **Holding the framework back:** a second loader for the browser, `clientLoader() { return null }`, so that the router doesn't call the server's loader on navigation.
+- **How it reads.** The store isn't a thing a reader can hold. It is a hook, so the logic lives inside React, with an effect to start the fetch and a variable at the top of the module to share it.
+
+#### `zustand`: React Router with Zustand
+
+The store is an object. `app/counter-store.js`:
+
+```js
+export function createCounterStore(count = null) {
+  let asked = count !== null;
+
+  return createStore((set, get) => ({
+    count,
+    async load() {
+      if (asked) return;
+      asked = true;
+      const response = await fetch("/count");
+      const answer = await response.json();
+      if (get().count === null) set({ count: answer.count });
+    },
+    async add() {
+      const response = await fetch("/count", { method: "POST" });
+      const answer = await response.json();
+      set({ count: answer.count });
+    },
+  }));
+}
+```
+
+- **The server waits** the same way as in `reactrouter`, and the root component creates the store from the loader's data.
+- **Holding the framework back:** the same loader that returns nothing.
+- **How it reads.** Like one of cold3's stores: state and actions together, in a plain file with no React in it. The component still needs an effect to call `load`.
+
+#### `tanstackquery`: TanStack Start with TanStack Query
+
+The whole of `src/count.js`:
+
+```js
+const getCount = createServerFn({ method: 'GET' }).handler(() => countRead())
+const addCount = createServerFn({ method: 'POST' }).handler(() => countAdd())
+
+export const countQuery = { queryKey: ['count'], queryFn: () => getCount() }
+
+export async function loadCount({ context }) {
+  if (import.meta.env.SSR) await context.queryClient.query(countQuery)
+}
+
+export async function addOne(queryClient) {
+  queryClient.setQueryData(countQuery.queryKey, await addCount())
+}
+```
+
+- **The server waits** in `loadCount`, by its `if`.
+- **The count reaches the browser** through Query's integration with the router, set up once where the router is made.
+- **Holding the framework back:** two settings on the Query client, once for the whole application, that say data is never stale and never thrown away.
+- **How it reads.** It is the shortest, and there is no store to read. The count lives in Query's cache under a key. Fetching once and sharing between counters happen inside Query, where the code doesn't show them, so a reader needs Query's model to follow it.
+
+#### `tanstack`: TanStack Start, no library
+
+The store, `src/count.js`:
+
+```js
+export function createCount() {
+  let count
+  let loading
+  let listeners = new Set()
+
+  function set(n) {
+    count = n
+    for (let listener of listeners) listener()
+  }
+
+  return {
+    get: () => count,
+    set,
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    load() {
+      if (count === undefined) loading ??= getCount().then(set)
+      return loading
+    },
+    add: () => addCount().then(set),
+  }
+}
+```
+
+The router is made with one of these, and two of the router's own options carry the count across, in `src/router.tsx`:
+
+```js
+const count = createCount()
+return createTanStackRouter({
+  routeTree,
+  scrollRestoration: true,
+  context: { count },
+  dehydrate: () => ({ count: count.get() }),
+  hydrate: (sent) => count.set(sent.count),
+})
+```
+
+- **The server waits** in a loader that calls `load()` and returns its promise only on the server.
+- **Holding the framework back:** nothing.
+- **How it reads.** Everything is in view, and the only framework calls are the two server functions. About a third of the store is the subscription that React needs and that a signal would replace. The component needs no effect, since the loader starts the fetch.
+
+#### Across the four
+
+| | `reactrouter` | `zustand` | `tanstackquery` | `tanstack` |
+|---|---|---|---|---|
+| The store is | a hook | an object | a key in Query's cache | an object |
+| Readable without knowing the library | needs React's hooks | mostly | needs Query's model | yes |
+| The fetch is started by | an effect in each counter | an effect in each counter | Query, on first read | the loader |
+| Calls to the server are | `fetch` to an endpoint | `fetch` to an endpoint | server functions | server functions |
+| Written only to hold the framework back | a loader that returns nothing | a loader that returns nothing | two settings | nothing |
+| Share of public projects | 0.6% | 0.04% | 1.2% | 0.4% |
+
+The frameworks differ here more than the stores do.
+
+- **TanStack Start's loader runs on both sides,** so one `if` decides who waits. React Router has a loader for the server and a loader for the browser as two functions, and in these scaffolds the second exists only to cancel the first.
+- **TanStack Start's router has a documented place to carry state of our own across,** its `dehydrate` and `hydrate` options. In React Router the count rides in a route's loader data, and the root component reads it by naming that route.
 
 ### What scaffolding found
 
@@ -680,3 +1015,23 @@ Astro was a candidate through the research and the scaffolding, kept as a stated
 In its favor. It is the best liked full stack framework in the surveys, with 95.6% of its users satisfied in 2026, and the second most used. Its scaffold was the simplest of all, three questions and one dependency, and built with no warnings. Its worker was among the smallest. Its documentation is honest about what it is for, which is why this decision was easy to make and fair to make. For a site of articles, it is very likely the right choice.
 
 What would reopen the question: nothing we can foresee, since this is about fit and not readiness. A part of factor2 that is purely content, like public documentation, could be an Astro site of its own beside the application.
+
+### SvelteKit
+
+SvelteKit was a candidate through the research, the scaffolding and the counter, and we set it aside after the counter. Its scaffold was the smallest and quietest of all, and nothing in it was broken. What decided it was a mismatch between how SvelteKit means data to move and two decisions of ours.
+
+[svelte.dev](https://svelte.dev/docs/kit) · [GitHub](https://github.com/sveltejs/kit) · [npm](https://www.npmjs.com/package/@sveltejs/kit)
+
+"A framework for rapidly developing robust, performant web applications using Svelte." We evaluated version 3.5.3, with 3.0 released in October 2026 and 1.0 in December 2022, on Svelte 5.
+
+- **Its data model is the opposite of ours.** In SvelteKit a route's data comes from its `load` function, and `load` runs again each time a person navigates to that route. We want a page to hold a snapshot: the store fetches once, keeps what it has, and asks again only when the person acts, as `start2.md` describes. An agent asked to build the counter the usual SvelteKit way produced a site that asks the server on every arrival at a page with a counter, and judged that a cache in the browser would be fighting the stack. Its starter also fetches a page's data when the pointer rests on a link.
+- **Getting our pattern took working against it.** An agent asked for the simplest sound version reached the same small store as in every other candidate, a load that fetches once and an add that takes the server's answer. Around it SvelteKit needed more than any other: the server's read moved from the page to the root layout, a helper stops the framework running it again on navigation, and that one file lists every route that shows a counter, away from the pages themselves. The agent's own account was that a SvelteKit team would recognize the pieces and call the whole working against the framework's grain. In the same pass the framework cold3 runs on let us ignore its data layer entirely, with nothing switched off.
+- **Reactive state can't live in a plain JavaScript file.** Svelte's `$state` is syntax for its compiler, which reads only `.svelte` and `.svelte.js` files. So a store is a Svelte file. We keep as much of the application as we can in icarus, plain JavaScript that every bundle imports, and a store that has to be written in the framework's own dialect sits on the wrong side of that line.
+- **Its path to our host runs through the tool we've decided not to use yet.** Its Cloudflare adapter writes the new output format, which wrangler can't deploy, so choosing SvelteKit would reopen our decision to stay on wrangler until June 2027, for this one framework.
+- **It has changed generations recently and may again.** Svelte 5 replaced how a component declares reactive state in 2024, the scaffold still carries a setting that forces the new way, and much of what is written about Svelte is the old one. Remote functions and asynchronous components, which the team calls its top priority, are experimental behind flags, so its way of fetching data may be about to gain a second generation.
+
+Its ecosystem was not a reason. Ports of the popular component libraries exist for Svelte at about the size of Vue's, and on that measure the two stand together.
+
+In its favor, and there is a good deal. It installed 47 packages where the next smallest real tree had three times that, sent the least script of any candidate that renders universally, and built with no warnings. Plain JavaScript was an answer at its scaffolder, and its documentation shows both languages. Svelte's compiler warned us, twice, about a real thing: that we were reading the server's value only once. Its usual way of writing a button's action is a form that works with script off, which no other candidate's draft did. Its state reads as plain variables, with less to remember than any of the others. In the surveys 89.1% of its users would choose it again. A team that wants each page to ask the server, and likes forms that work without script, would count the first reason above as a point for it.
+
+What would reopen the question: a supported way to have a route's server data fetched once for a tab and kept, without a list of routes kept apart from them; or a change in how we want pages to hold data. The second look should also check what we couldn't: each finding from the counter is one agent's attempt, and someone who knows SvelteKit well may know a cleaner way than ours.

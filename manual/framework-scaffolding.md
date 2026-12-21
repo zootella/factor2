@@ -24,24 +24,22 @@ pnpm 12 fails an install over an install script nobody has approved. That is pnp
 ### How we measure
 
 - **The workstation** runs Node 26.15.0 and pnpm 12.29.0, since the scratch folder pins neither.
-- **The worker.** `measure.sh` in the scratch folder runs `wrangler deploy --dry-run`, which packs a worker as a deploy would and reports its size, and then serves the worker once in workerd and fetches the home page. Nothing is deployed and no account is touched.
+- **The worker.** `measure.js` in the scratch folder runs `wrangler deploy --dry-run`, which packs a worker as a deploy would and reports its size, and then serves the worker once in workerd and fetches the home page. Nothing is deployed and no account is touched.
 - **JavaScript sent to the browser.** We compress every `.js` file in the client's build output with gzip and sum them. A page may load fewer files than that, so the figure is an upper bound for one page, taken the same way for every scaffold.
 - **What a scaffold installed.** `sem.js` in the scratch folder is a report tool modeled on factor2's. `node sem.js` writes a `sem.yaml` into each scaffold and a comparison table, `sem.md`. It reads three rings of modules: those the scaffold declares, those one step below, and the whole installed tree, which it counts by size, by how each package offers its code, and by deprecation. It also lists each scaffold's principal modules by kind. It calls a package CommonJS only when the package offers no ES module build.
 
 ## The scaffolds
 
-These take the next challenge, the store. None holds anything of ours yet: no store, no second route and no endpoint. On December 19, 2026 we built each again, packed its worker and served it once in workerd, and every one built on the first try and returned a rendered page with status 200.
+These are the scaffolds still in the evaluation. Each began as its framework's starter page built for Cloudflare Workers, and each has since had the counter built in it three times over, as a later section tells. React has several of the rows because React is where the field disagrees about where shared state belongs, and each position is held by people who tell the others not to do it their way. In Vue and Solid one answer is mainstream.
 
-| Folder | Framework | Interface library | The store it will take | The position it stands for |
+| Folder | Framework | Interface library | Store | The position it stands for |
 |---|---|---|---|---|
 | `nuxt` | Nuxt 4.7.1 | Vue 3.5 | Pinia | the store Vue recommends, and the one cold3 uses |
-| `sveltekit` | SvelteKit 3.5.3 | Svelte 5.61 | Svelte's own runes, held in context | the language has reactive state built in, so no store module is needed |
-| `reactrouter` | React Router 8.5.4 | React 19.3 | none: loaders, actions and React's own Context | a framework's loaders make a store unnecessary |
-| `zustand` | React Router 8.5.4 | React 19.3 | Zustand | a small client store beside the router, the React community's default |
-| `tanstackreact` | TanStack Start 1.170.1 | React 19.3 | TanStack Query | a cache of server data, keyed by request, is the store |
-| `tanstacksolid` | TanStack Start 1.170.1 | Solid 1.9 | Solid's own signals and stores, held in context | the same as Svelte's, in JSX |
-
-React has several of the rows because React is where the field disagrees. In Vue, Svelte and Solid, one answer is mainstream. In React, each position is held by people who tell the others not to do it their way, and we want to see each of them work.
+| `reactrouter` | React Router 8.5.4 | React 19.3 | none | a framework's loaders make a store unnecessary |
+| `zustand` | React Router 8.5.4 | React 19.3 | Zustand | a small client store beside the router |
+| `tanstackquery` | TanStack Start 1.170.1 | React 19.3 | TanStack Query | a cache of server data, keyed by request, is the store |
+| `tanstack` | TanStack Start 1.170.1 | React 19.3 | none | the framework's own features and a few lines of ours are enough |
+| `tanstacksolid` | TanStack Start 1.170.1 | Solid 1.9 | none, Solid's own signals | the interface library has reactive state built in, so no store module is needed |
 
 ### nuxt
 
@@ -51,15 +49,6 @@ React has several of the rows because React is where the field disagrees. In Vue
 - **Unasked:** nothing.
 - **To Workers** in two small changes: one line in `nuxt.config.ts` naming Nitro's `cloudflare_module` preset, and a short `wrangler.jsonc`. The preset belongs to Nitro's own team.
 - **Trouble:** none. Every build prints one warning twice, about a deprecated Vite option that Nuxt sets and we don't.
-
-### sveltekit
-
-- **Made by** `pnpm dlx sv create`, with the minimal template, which is the default.
-- **Brings** five declared modules, all for development: SvelteKit, Svelte 5, Vite 8, Svelte's plugin for Vite, and a host adapter. It has its own router and its own server runtime. It is the smallest tree by a wide margin.
-- **Forks.** Its default is TypeScript, and we answered no types at all. It also offers JavaScript with types in comments, which we don't want, since it would put a second job on our comments. It offers a short list of official add-ons, mostly tools, and we took none.
-- **Unasked:** nothing. A comment in its `vite.config.js` marks a setting that forces runes, the current way to declare reactive state, and says it "can be removed in svelte 6". That is the previous generation still being switched off by hand.
-- **To Workers** by swapping `adapter-auto` for `@sveltejs/adapter-cloudflare` 10, the Svelte team's, and changing one import. It needs no config file for the host. The adapter writes Cloudflare's new output format, which a later section takes up.
-- **Trouble:** none. It answered pnpm's rule on install scripts by itself, with a `pnpm-workspace.yaml` of its own.
 
 ### reactrouter
 
@@ -75,7 +64,7 @@ React has several of the rows because React is where the field disagrees. In Vue
 - **Made by** copying the tracked files of `reactrouter` under a new package name and worker name. It is the same project until Zustand goes in, and it is committed that way so that the change which adds Zustand shows as a diff of its own.
 - **Named for its store** because it is the scaffold that has it.
 
-### tanstackreact
+### tanstackquery
 
 - **Made by** `pnpm create @tanstack/start@latest`, which opens by saying the command is deprecated in favor of `tanstack create`, and still runs.
 - **Brings** TanStack Start and TanStack Router, both pinned to exact versions, React 19 and Vite 8. Routes come from the names of files in `src/routes`, and the build writes a generated route tree, a TypeScript file, into our source folder.
@@ -84,6 +73,11 @@ React has several of the rows because React is where the field disagrees. In Vue
 - **As delivered, it rests on an unreleased server engine.** The default pins Nitro to a beta of version 3 from June 2026, with a release candidate of h3 beneath it. That build printed 21 warnings on a Hello World, twenty of them about a `"use client"` directive inside TanStack's own React router.
 - **To Workers** by removing Nitro, adding Cloudflare's plugin for Vite, pinned at version 1, and wrangler, changing two lines of `vite.config.ts`, and adding a `wrangler.jsonc`. On this path the beta, the release candidate and every warning are gone, so the scaffold we carry forward is quiet.
 - **Trouble** at the door: a setup step for agent guidance failed, and the tool's closing notes describe files it didn't write.
+
+### tanstack
+
+- **Made by** copying `tanstackquery` as it stood before the counter, under a new package name and worker name. It is TanStack Start with React and no query or store library, so that the pair shows exactly what TanStack Query adds and costs on the same framework.
+- **Brings** nothing beyond what `tanstackquery` started with.
 
 ### tanstacksolid
 
@@ -98,24 +92,20 @@ React has several of the rows because React is where the field disagrees. In Vue
 
 ### What we measured
 
-Built for Workers, on December 19, 2026.
+With the counter built, in its simplest version, on December 20, 2026.
 
-| | `nuxt` | `sveltekit` | `reactrouter` | `zustand` | `tanstackreact` | `tanstacksolid` |
+| | `nuxt` | `reactrouter` | `zustand` | `tanstackquery` | `tanstack` | `tanstacksolid` |
 |---|---|---|---|---|---|---|
-| JavaScript sent to the browser, gzipped | 63 kB | 34 kB | 116 kB | 116 kB | 111 kB | 51 kB |
-| The same, before compression | 173 kB | 88 kB | 363 kB | 363 kB | 348 kB | 148 kB |
-| Worker, gzipped | 142 KiB | 70 KiB | 163 KiB | 163 KiB | 212 KiB | 140 KiB |
-| Worker, packed | 525 KiB | 288 KiB | 767 KiB | 767 KiB | 961 KiB | 581 KiB |
-| HTML of the starter page | 27.9 kB | 4.0 kB | 7.0 kB | 7.0 kB | 1.6 kB | 2.2 kB |
-| Build, the whole command | 3.8 s | 1.5 s | 1.6 s | 1.2 s | 1.9 s | 2.1 s |
+| JavaScript sent to the browser, gzipped | 79 kB | 117 kB | 116 kB | 125 kB | 114 kB | 54 kB |
+| Worker, gzipped | 156 KiB | 162 KiB | 163 KiB | 253 KiB | 216 KiB | 145 KiB |
+| Worker, packed | 575 KiB | 771 KiB | 772 KiB | 1,129 KiB | 977 KiB | 596 KiB |
 | Build warnings | 2 | 0 | 0 | 0 | 0 | 0 |
-| Packages installed, with the host's tools | 460 | 130 | 185 | 176 | 240 | 229 |
-| Size installed, with the host's tools | 205 MB | 338 MB | 561 MB | 556 MB | 621 MB | 602 MB |
 
-- The starter pages differ, so the HTML sizes say more about each welcome page than about the framework. Nuxt's is a large illustrated one.
-- `reactrouter` and `zustand` are the same project. `reactrouter` shows more packages because its folder still holds earlier copies of a few of them, left from the install before we built it for Workers, and `zustand` was installed fresh.
-- Installed size is mostly wrangler and workerd, which every scaffold but Nuxt's installs, by declaring them or through its adapter. Nuxt's worker runs under the wrangler installed on the workstation.
-- A worker may be 64 MiB uncompressed on every plan, so none of these is near a limit. A worker's top-level code also has to finish starting within one second.
+- None of these is an outlier, and `size.md` says why we no longer choose by differences of this size.
+- TanStack Query accounts for the gap between `tanstackquery` and `tanstack`: about 11 kB of script and 37 KiB of worker.
+- Zustand adds nothing measurable to `reactrouter`.
+- Nuxt's two warnings are one deprecation notice about a Vite option, printed twice, that comes from inside Nuxt.
+- A worker may be 64 MiB uncompressed on every plan, and its top-level code has to finish starting within one second.
 
 ### As their tools made them
 
@@ -146,7 +136,7 @@ Before any change for a host, read on December 16 and 17, 2026. The three candid
 | `nuxt` | Vue 3.5.47, Vue Router 5.7.1 | Vite 8.4.4 with Rolldown, and Rollup 4 and esbuild as well | Nitro 2.14.0, h3 1.15.11 | a preset inside Nitro |
 | `sveltekit` | Svelte 5.61.1, with its own router | Vite 8.4.4 with Rolldown | its own | `@sveltejs/adapter-cloudflare` 10.0.1 |
 | `reactrouter` and `zustand` | React 19.3.1, React Router 8.5.4, Tailwind 4.3.5 | Vite 8.4.4 with Rolldown, Babel 7 | its own request handler, in a worker entry of ours | Cloudflare's plugin for Vite 1.72.2 |
-| `tanstackreact` | React 19.3.1, TanStack Router 1.171.0, Tailwind 4.3.5 | Vite 8.4.4 with Rolldown | its own server entry | Cloudflare's plugin for Vite 1.72.2 |
+| `tanstackquery` and `tanstack` | React 19.3.1, TanStack Router 1.171.0, Tailwind 4.3.5 | Vite 8.4.4 with Rolldown | its own server entry | Cloudflare's plugin for Vite 1.72.2 |
 | `tanstacksolid` | Solid 1.9.21, TanStack Router 1.170.44, Tailwind 4.3.5 | Vite 8.4.4 with Rolldown, Babel 7 | its own server entry | Cloudflare's plugin for Vite 1.72.2 |
 
 ### What stands out
@@ -185,7 +175,7 @@ This shaped every conversion for Workers, and none of the frameworks' pages had 
 - **A new tool.** Wrangler now opens every command with a banner: "USE `cf`, THE CLOUDFLARE CLI". `cf` has its own config file, `cloudflare.config.ts`, and its own output folder, `.cloudflare/output`.
 - **A new plugin.** Version 2 of Cloudflare's plugin for Vite, the current one, no longer reads `wrangler.jsonc`, and wrangler can't deploy what it builds.
 - **The adapters are on different sides.** SvelteKit's adapter has moved to the new side. The React Router and TanStack Start documentation still shows the old side, with an install command that, followed today, brings version 2 and a config file it ignores. Cloudflare's own scaffolder pins version 1 of the plugin for that reason, and so do we.
-- **So the scaffolds split.** `nuxt`, `reactrouter`, `zustand` and both TanStack Start scaffolds use wrangler and `wrangler.jsonc`. `sveltekit` writes the new output, and has a `measure.jsonc` that points wrangler at that output so we can measure it with the same yardstick.
+- **So the scaffolds split.** `nuxt`, `reactrouter`, `zustand` and every TanStack Start scaffold use wrangler and `wrangler.jsonc`. `sveltekit` writes the new output, and has a `measure.jsonc` that points wrangler at that output so we can measure it with the same yardstick.
 
 For now the host is the least settled part of the stack. The shopping document says why factor2 stays on wrangler and when we look again.
 
@@ -200,7 +190,9 @@ So the route for SvelteKit today is to build with its own command and deploy the
 
 `cf` and wrangler measure differently. `cf` reports the adapter's files as they stand, and wrangler's dry run bundles them again and drops what isn't used, so wrangler's figure is smaller. Our tables use wrangler's for every scaffold.
 
-## The store
+## The counter
+
+The counter is the shopping document's challenge for the store and for universal rendering. A page shows a number and a button, and pressing the button adds one. We built it in every scaffold, in passes, each written by an agent that saw only its own folder and the same brief as the others, so that no scaffold's code shaped another's. cold3's counter was kept out of it too, except where a pass says otherwise.
 
 ### The modules the stores bring
 
@@ -211,50 +203,82 @@ Weekly downloads and versions are npm's, read on December 18, 2026.
 | `pinia` | 4.1.1 | 8.2M | `nuxt` |
 | `@pinia/nuxt` | 1.0.4 | 1.5M | `nuxt`, as the wrapper that joins Pinia to Nuxt |
 | `zustand` | 5.1.0 | 105M | `zustand` |
-| `@tanstack/react-query` | 5.108.9 | 100M | `tanstackreact` |
-| `@tanstack/react-router-ssr-query` | 1.167.3 | 6.9M | `tanstackreact`, as the piece that joins Query to the router's server render |
+| `@tanstack/react-query` | 5.108.9 | 100M | `tanstackquery` |
+| `@tanstack/react-router-ssr-query` | 1.167.3 | 6.9M | `tanstackquery`, as the piece that joins Query to the router's server render |
 
-- `sveltekit`, `reactrouter` and `tanstacksolid` add no module.
-- Zustand's count is far larger than React Router's framework package, at 4.8M, so most of its installs are in other kinds of project. It is a plain React library and works the same under any framework.
-- `@pinia/nuxt` has passed 1.0 since cold3 pinned it at 0.11.3.
-- In `tanstackreact` we build the counter with the router's loaders alone first and commit that, and then add TanStack Query, so the diff between the two shows what Query brings.
+`reactrouter`, `tanstack` and `tanstacksolid` add no module. `@pinia/nuxt` has passed 1.0 since cold3 pinned it at 0.11.3.
 
 ### What each framework says about state
 
 - **Nuxt** says it "is not opinionated about state management". Its documentation teaches `useState`, a built-in composable for small shared state, and Pinia is what its users add for a store with actions.
-- **SvelteKit** marks `svelte/store` as legacy and recommends runes. For state shared under a server render it says to attach the state to the component tree with context, and it shows a variable at the top of a module as the thing never to do, since every visitor would share it.
 - **React Router** says state management in React is mostly managing a cache of server data, and that "most React Router applications forgo" a library for it. It points to loader data, the address's search parameters and cookies, and names no store for what remains.
-- **TanStack Start** names no state library in its overview, and offers TanStack Query as an add-on at the scaffolder.
-- **Solid** says what Svelte says: under a server render, provide state through context and never from a global.
-- **Zustand** is known for a global store that needs no provider. Under a server render its own guidance, as others quote it, is to create a store for each request and pass it through React's Context. We haven't read that page ourselves.
+- **TanStack Start** names no state library in its overview, and offers TanStack Query as an add-on at the scaffolder. The skills it ships inside its packages teach Query joined to the router, and say to write and then invalidate the router's data after a change.
+- **Solid** says to provide state through context under a server render, and never from a global.
+- **Zustand** is known for a global store that needs no provider. Under a server render its guidance is to create a store for each request and pass it through React's Context.
 
-### Left out of this pass
+### Left out
 
 - **Nuxt's `useState`.** Pinia is the row's mainstream once a store has actions.
 - **Pinia Colada.** A fetching and caching layer on top of Pinia, by Pinia's author. It is a later question, and not a rival store.
 - **TanStack Store.** Before 1.0, and installed mostly as a dependency of TanStack's router.
 - **TanStack DB.** A release candidate.
 - **Jotai and Redux Toolkit.** Zustand stands in for that family, since each is a client store outside the component tree.
-- **Zustand under TanStack Start.** Its code would be nearly the same as under React Router.
+- **Zustand under TanStack Start.** Its store would be much like the one under React Router.
 
-### The counter, first stage
+### How we test it
 
-Each scaffold gets the same small site, written from this description and that framework's own documentation. We don't write it from cold3's counter, so that a shape Pinia suggested there doesn't decide how the others look.
+Two scripts in the scratch folder judge every scaffold the same way, by a contract each keeps: the routes are `/`, `/one` and `/two`, with no counter, one and two; the links are named Home, One and Two; the button is named Add one; and each counter's number sits alone in an element whose class includes `count`.
 
-- **Routes.** A home page with no counter, a route with one counter, and a route with two.
-- **The component.** It shows an integer and a button. It doesn't know where it sits or how many of it are on the page.
-- **Pressing.** The button adds one, and every counter on the page shows the new number at once.
-- **Navigating.** The count survives a move from route to route within the tab, including through the home page, where no counter is mounted. A reload starts over, since nothing stores the count yet.
-- **A starting value the server chooses.** The count starts at the number in the address, so a request for the route with `?start=5` renders 5. Fetched with curl, the HTML holds 5. In a browser, the page takes over at 5 with no flicker and no warning. A second request without the parameter shows 0, which proves that one request's state didn't reach another's.
-- **The increment lives in a plain JavaScript file.** The component calls a function in an ordinary module, and that function changes the store. This is how icarus would reach a store, from outside every component.
+- **`database.js`** is the stand-in for the database, the same file in every scaffold. It holds one count on the server, takes about as long as a real query, and prints a line for each read and each add.
+- **`_browser/click.js`** starts a scaffold's dev server and walks the site in a browser without a window, with Playwright. At each step it checks the numbers on the page, counts the stand-in's lines to see how often the server went to its database, records what the page asked the server for, times how long a click took to show the next page, and collects every warning and error the page logged.
 
-There is no database and no endpoint at this stage. Those come with the full counter challenge in the shopping document, and this stage is its top half.
+### First pass: a count in the tab
 
-For each scaffold we record which store it used and whether the framework brought it, how many files and lines the counter took and how many of those lines call the framework's API, whether the store needs a provider wrapped around the application, whether the pattern came from the documentation, and what the first draft included that nobody asked for.
+The count lives in the browser only. All counters share it, it survives a move from route to route, and the server chooses its starting value from `?start=5` in the address. The brief asked for a simple solution that follows the stack's conventions.
+
+- **Every scaffold passed** by script. The developer also clicked through each one then built, and `tanstack`, added later, passed by script alone.
+- **Only Nuxt carried the state from server to browser by itself,** in Pinia's part of the page's payload. Every other scaffold read the starting value in a loader and seeded its store from it once.
+- **Per-request state means context.** Outside Nuxt, a store has to be created for each request and passed through the component tree, so only a component can reach it. A plain function that changes the store has to be handed the store.
+- **React without a store library grows one.** Both `reactrouter` and `tanstack` were told to use no library, and each agent wrote a small store by hand, with a get, a set and a subscribe.
+- **TanStack Query was forced at this stage,** since nothing on a server held the count. Its agent switched off Query's staleness and garbage collection and gave it a fetch function that fetches nothing.
+
+### Second pass: the count on the server
+
+The count moves to the stand-in database. A cold request gets the number in the HTML, the home page never reads the database, two counters share one read, and a press posts to the server. The brief again asked for the stack's conventions, and said to follow them wherever our wishes would mean fighting the stack.
+
+- **Every scaffold passed.**
+- **Every stack's default is to hold a navigation until its data arrives.** Each agent opted out, and each hit the same need: wait on the server so the cold HTML holds the number, and don't wait in the browser. Each solved it with one branch between server and browser.
+- **TanStack Query did what it is for.** Sharing one read between two counters came free, and the first pass's workarounds went away.
+- **TanStack's router, used as the store, reads again after a write.** Both `tanstack` and `tanstacksolid` posted and then fetched on each press, as the shipped skill says to, since the router has no documented way to put a returned value into its cache.
+- **React Router kept no data for a page the person had left,** so `reactrouter` wrote a cache by hand, and `zustand` moved the count between loader data and the store in three places.
+
+### Third pass: the simplest sound version
+
+We settled what we want, as `start2.md` now describes: the store loads the count once for a tab and keeps it, nothing refetches or preloads, and a press takes the number the server sends back. The brief for this pass steered the other way from the first two. It said to decline every feature the target doesn't need, that wiring isn't free, and that a few lines of our own plain JavaScript are welcome where they replace machinery. `click.js` fails a scaffold for reading the database when the tab already has the count.
+
+- **Every scaffold passed, and the agents converged.** Working alone, each wrote the same store: a load that fetches once and remembers that it asked, and an add that takes the server's answer. The server waits and the browser doesn't, by one small branch. That is the shape of cold3's stores, reached independently in every stack.
+- **What differs is what surrounds the store.**
+
+| | `nuxt` | `tanstacksolid` | `tanstack` | `tanstackquery` | `zustand` | `reactrouter` |
+|---|---|---|---|---|---|---|
+| Store and component, in lines | 14 and 12 | 25 and 14 | 27 and 16 | 22 and 16 | 27 and 21 | 29 and 12 |
+| The count reaches the browser by | Pinia, unasked | two lines in the router's setup | two lines in the router's setup | Query's integration | loader data, read once in the root | loader data, read once in the root |
+| The store reaches a component through | nothing we write | the router's context | the router's context | Query's provider | React's Context | React's Context |
+| Written only to hold the framework back | nothing | nothing | nothing | two settings | a loader that returns nothing | a loader that returns nothing |
+| The store is a plain `.js` file | yes | yes | yes | yes | yes | yes, with React's hooks in it |
+
+- **Nuxt took the simple version most gracefully.** It declined Nuxt's composables for fetching and sharing data with no switch and no warning.
+- **TanStack Start without Query holds the pattern in React.** `tanstack` creates its store with the router, so there is one for each request on the server and one for a tab, and the router's own `dehydrate` and `hydrate` options carry the count across. The same two lines did it in `tanstacksolid`. What React adds is a subscription written by hand, a few lines, where Solid has a signal.
+- **TanStack Query works with most of itself switched off.** Its agent expected an experienced team to ask why Query is there.
+- **Both React Router scaffolds need a loader whose only job is to return nothing,** so that the router doesn't ask the server on navigation. The Zustand agent's own account of what Zustand added was "Little".
+
+### What the counter taught us about cold3
+
+The agent in `nuxt` was allowed to read cold3's stores in the third pass, and found a fault in their pattern, which we then confirmed. cold3 guards a fetch with a flag that says the data has loaded. With two counters on a page fetched cold, the second sees the flag already set and renders before the data arrives. We put that pattern into the scaffold and fetched the page: the HTML held the number in the first counter and dots in the second. The server does not render sibling components one after another, as cold3's essay supposes. The repair every agent reached is to remember the promise of the one read, so that every caller waits on the same one, and then the flag isn't needed at all.
 
 ## Set aside
 
-These scaffolds are still in the scratch folder, as `nextjs`, `astro` and `solid`. The shopping document holds the reasons we set each candidate aside, and this is what its scaffold showed.
+These scaffolds are still in the scratch folder, as `nextjs`, `astro`, `solid` and `sveltekit`. The shopping document holds the reasons we set each candidate aside, and this is what its scaffold showed.
 
 ### nextjs
 
@@ -278,3 +302,13 @@ These scaffolds are still in the scratch folder, as `nextjs`, `astro` and `solid
 - **Brings** Solid 2 with its own router, and its own plugin for Vite doing the job a server engine does elsewhere. The template is a small application and not a Hello World, with users, sessions and a stand-in database, so its numbers aren't like for like with the others.
 - **Unasked:** oxlint and Vitest, the same linter and test runner factor2 uses, and an `AGENTS.md` that opens "Solid is not React, and 2.0 is not 1.x."
 - **To Workers** with Cloudflare's plugin for Vite and a `wrangler.jsonc`, as Solid's documentation gives it. The worker packed to 662 KiB, 178 KiB gzipped, and refused to start until given a session secret, which the demonstration application checks for at boot.
+
+### sveltekit
+
+- **Made by** `pnpm dlx sv create`, with the minimal template, which is the default.
+- **Brings** five declared modules, all for development: SvelteKit, Svelte 5, Vite 8, Svelte's plugin for Vite, and a host adapter. It has its own router and its own server runtime. It is the smallest tree by a wide margin.
+- **Forks.** Its default is TypeScript, and we answered no types at all. It also offers JavaScript with types in comments, which we don't want, since it would put a second job on our comments. It offers a short list of official add-ons, mostly tools, and we took none.
+- **Unasked:** nothing. A comment in its `vite.config.js` marks a setting that forces runes, the current way to declare reactive state, and says it "can be removed in svelte 6". That is the previous generation still being switched off by hand.
+- **To Workers** by swapping `adapter-auto` for `@sveltejs/adapter-cloudflare` 10, the Svelte team's, and changing one import. It needs no config file for the host. The adapter writes Cloudflare's new output format, which a later section takes up.
+- **Trouble:** none. It answered pnpm's rule on install scripts by itself, with a `pnpm-workspace.yaml` of its own.
+- **The counter.** It went through all three passes, and its folder holds them. The shopping document says what they showed and why we set it aside after them.
