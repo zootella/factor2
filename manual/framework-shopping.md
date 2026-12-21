@@ -1131,3 +1131,39 @@ These are store libraries and not frameworks. Each was the store in one scaffold
 - **Popularity points the other way for Query.** Three quarters of TanStack Start's public projects have it, so going without is the minority road on that framework, one project in four.
 
 What would bring either in: for Zustand, wanting its selectors or its devtools once a store holds many values, in place of our general store. For TanStack Query, a module we need that requires it, as the React hooks for wallets do, or data that really should be fetched again.
+
+## Looking ahead
+
+The evaluation continues in factor2 itself, with only the two that go forward. We put a Nuxt site and a TanStack Start site on top of icarus, as two workspaces, deploy each to a subdomain of cold3.cc, and build real functionality in both for a sprint. We won't keep two forever. For that sprint they show us, on real work, where each is easy and where it is hard, and the remaining challenges become ordinary tasks: a deploy, components, sharing cards and the OAuth proof flow.
+
+Having two also tests our factoring. Anything we find ourselves writing in both sites is logic that hasn't been factored down, and the place for it is icarus, which both import. A site's own layer should be thin enough that writing it twice is cheap.
+
+These are what the two sites will meet early.
+
+### How much of the store can live in icarus
+
+In `tanstack` the store's core is plain JavaScript, and one small function is all that touches React. The function that applies an answer, and the logic of loading, listing and adding, came out the same in every scaffold. So the first question for two sites is whether one definition of a store in icarus can serve both, with a thin binding for each framework: Pinia on one side and React's hook for outside stores on the other. We don't know the answer, and two sites are how to find it.
+
+### The language line in the TanStack Start site
+
+Its scaffold is TypeScript, and factor2 is JavaScript. The copy of it under `_js` in the scratch folder builds as plain JavaScript, with one generated TypeScript file that the framework writes back. The section on TypeScript's role gives our working answer, that a framework's thin layer may be written in the framework's language while icarus stays JavaScript. A real site tests it.
+
+### What is still open in the store's pattern
+
+The scaffolding notes list what every agent named: a read that fails is never tried again, answers are applied in the order they arrive, and nothing checks that the server waited for what a page shows. Real functionality will need a decision on each.
+
+### The first deploys
+
+Both scaffolds are on wrangler, with Cloudflare's plugin for Vite pinned at version 1 under TanStack Start, as the section on Cloudflare's tooling explains. Nothing has been deployed from factor2. It shares cold3's account, so a deploy from here changes what is live there, and the developer makes each one.
+
+### Secrets and the bundle
+
+Two items in `start2.md` have waited for a site and now have one coming: the wrapper rides whole into every bundle, so a page carries the encrypted secret keys, and the portability check so far loads only icarus and not a site's own bundle. cold3's `xray.md` maps where secrets travel through a site's build for Cloudflare, and is the thing to read when the first site exists.
+
+### What to take from the scratch folder
+
+Its `nuxt` and `tanstack` folders hold a working setup for Workers and the store's pattern, and its tag `concluded` marks them as they stood when the evaluation ended. The other scaffolds stay there too, each as the record of a candidate we set aside.
+
+### A fault to remember in cold3
+
+The scaffolding notes tell how the counter showed a fault in the pattern cold3's stores use: a page that shows the same data in two components, fetched cold, renders the second without it. cold3 is at rest and keeps the fault. factor2's stores remember the promise of a read where cold3's keep a flag, and wait in the page where cold3 waits in a component.
